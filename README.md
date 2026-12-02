@@ -9,8 +9,7 @@
 
 ## 바로 보기
 
-- GitHub Pages: 저장소 **Settings → Pages → Source: Deploy from a branch → Branch: `main` / `(root)`** 로 켜면
-  `https://cikhan.github.io/hanol-erp-demo/` 에서 열립니다.
+- **웹·모바일:** https://cikhan.github.io/hanol-erp-demo/
 - 로컬: `index.html`을 더블클릭하거나,
   ```bash
   python3 -m http.server 8000
@@ -59,6 +58,18 @@ hanol-erp-demo/
 ├── index.html   # 화면 + 스타일 + 로직 (단일 파일)
 └── README.md
 ```
+
+## 배포
+
+GitHub Pages가 `gh-pages` 브랜치를 소스로 빌드합니다(커밋 `main` → 배포 `gh-pages`).
+수정 사항을 올릴 때는 `main`에 커밋한 뒤 배포 브랜치도 같은 내용으로 맞춰 주세요.
+
+```bash
+git push origin main
+git push -f origin main:gh-pages   # gh-pages = 배포용 사본
+```
+
+또는 저장소 **Settings → Pages → Source**를 `main` / `(root)`로 바꾸면 `main` 푸시만으로 배포됩니다.
 
 ## 실제 시스템으로 확장할 때
 
