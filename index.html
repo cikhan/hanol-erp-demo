@@ -680,6 +680,60 @@
     .beam-filter .filter-actions .btn{flex:1}
   }
 
+  /* ============ 생산등록 ============ */
+  .prod-filter{
+    display:grid;
+    grid-template-columns:minmax(160px,1.2fr) minmax(215px,1.05fr) minmax(120px,auto) minmax(140px,auto) minmax(92px,auto) minmax(120px,auto) auto;
+    gap:10px;align-items:end;padding:14px 20px;background:#fbfcfe;border-bottom:1px solid var(--line);
+  }
+  .prod-filter .filter-actions{display:flex;gap:8px}
+  .prod-filter .field[hidden]{display:none}
+  .prod-table{min-width:1560px}
+  .prod-table.weave-table{min-width:1080px}
+  .prod-table thead th,.prod-table tbody td{padding-left:9px;padding-right:9px}
+  .prod-table td.name{font-weight:700;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+  .prod-table td.sub{color:#5b6b82;font-size:12px}
+  .prod-table td.slipno{font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+  .prod-table td.g{padding-top:7px;padding-bottom:7px}
+  .prod-table td.qcell{max-width:210px;overflow:hidden;text-overflow:ellipsis;color:#5b6b82;font-size:12px}
+  .g-pair{display:flex;flex-direction:column;line-height:1.22;text-align:right}
+  .g-pair b{font-weight:700;font-variant-numeric:tabular-nums}
+  .g-pair span{font-size:11px;color:#7b8aa0;font-variant-numeric:tabular-nums}
+  .g-pair.none b,.g-pair.none span{color:#c3cee0;font-weight:500}
+  .grade-sum{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;padding:13px 20px 15px}
+  .grade-sum .gs{border:1px solid #eef2f8;border-radius:10px;background:#fcfdff;padding:9px 11px;min-width:0}
+  .grade-sum .gs .gname{font-size:11.5px;font-weight:800;color:#1d4ed8;letter-spacing:.02em}
+  .grade-sum .gs .gvals{margin-top:4px;font-size:11.5px;color:#5b6b82;line-height:1.5;font-variant-numeric:tabular-nums}
+  .grade-sum .gs .gvals b{font-weight:700;color:#1f2a3d}
+  .grade-sum .gs .gvals .zero{color:#b6c1d1}
+  .grade-input{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
+  .grade-input th{background:#f7f9fc;color:#5b6b82;font-size:11px;font-weight:600;text-align:left;padding:7px 9px;border-bottom:1px solid var(--line)}
+  .grade-input th.num,.grade-input td.num{text-align:right}
+  .grade-input td{padding:5px 6px;border-bottom:1px solid #eef2f8}
+  .grade-input td.gname{font-weight:700;color:#1f2a3d;white-space:nowrap}
+  .grade-input td.gname small{display:block;font-size:10px;font-weight:500;color:#94a3b8}
+  .grade-input .input{height:34px;font-size:12.5px;text-align:right}
+  .grade-input tfoot td{background:#f7f9fc;font-weight:700;border-top:1px solid var(--line)}
+  .q-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 10px}
+  .q-grid .field > label{font-size:10.5px;color:#8a97aa}
+  .q-grid .input{height:34px;font-size:12.5px;text-align:right}
+  .link-list{display:flex;flex-direction:column;gap:6px}
+  .link-row{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid #eef2f8;border-radius:9px;background:#fff;font-size:12.5px}
+  .link-row .sp{flex:1}
+  @media (max-width:1200px){
+    .prod-filter{grid-template-columns:minmax(0,1.4fr) minmax(210px,1fr) repeat(2,minmax(110px,auto));row-gap:9px}
+    .prod-filter .filter-actions{grid-column:1/-1;justify-content:flex-end}
+    .grade-sum{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  @media (max-width:900px){
+    .prod-filter{grid-template-columns:1fr 1fr;padding:12px 14px;gap:9px}
+    .prod-filter .field.search,.prod-filter .field.period{grid-column:1/-1}
+    .prod-filter .filter-actions{grid-column:1/-1}
+    .prod-filter .filter-actions .btn{flex:1}
+    .grade-sum{grid-template-columns:repeat(2,minmax(0,1fr));padding:11px 14px 13px}
+    .q-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+
   /* ============ 기초코드 ============ */
   .modal-card.modal-lg{width:min(720px,100%)}
   .tabs{display:flex;gap:6px;padding:12px 20px 0}
@@ -848,7 +902,7 @@
       <button type="button" class="nav-item" data-view="customers">업체관리</button>
       <button type="button" class="nav-item" data-view="items">품목관리</button>
       <button type="button" class="nav-item" data-view="codes">기초코드</button>
-      <span class="nav-soon">생산등록</span>
+      <button type="button" class="nav-item" data-view="production">생산등록</button>
       <span class="nav-soon">임직료</span>
     </nav>
     <div class="account-menu" id="accountMenu">
@@ -858,6 +912,7 @@
       </div>
       <button type="button" data-menu="customers">업체관리</button>
       <button type="button" data-menu="beam">빔입고</button>
+      <button type="button" data-menu="production">생산등록</button>
       <button type="button" data-menu="items">품목관리</button>
       <button type="button" data-menu="codes">기초코드 관리</button>
       <button type="button" data-menu="refresh">DB에서 새로고침</button>
@@ -1257,6 +1312,205 @@
       </div>
       <div class="m-list" id="beamMList"></div>
       <div class="pager" id="beamPager"></div>
+    </section>
+  </main>
+
+  <!-- ================= 생산등록 ================= -->
+  <main class="app-main" id="viewProduction" hidden>
+    <div class="page-intro">
+      <div>
+        <h2>생산등록 (생산일보)</h2>
+        <p>직조 생산 LOT의 등급별(MA·A·B·C·자치·D) 척수·수량과 전표·직기별 직조 상세를 등록하고 조회합니다.</p>
+      </div>
+      <span class="today-chip" id="prodToday">오늘</span>
+    </div>
+
+    <section class="kpi-grid" aria-label="생산 현황">
+      <div class="kpi">
+        <div class="kpi-icon blue" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label" id="kpiProdCountLabel">조회 건수</div>
+          <div class="kpi-value" id="kpiProdCount">0<small>건</small></div>
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon violet" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">총 척수</div>
+          <div class="kpi-value" id="kpiProdRolls">0<small>척</small></div>
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon teal" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 7h7.5a2.5 2.5 0 0 1 0 5H9.5a2.5 2.5 0 0 0 0 5H17"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">총 수량</div>
+          <div class="kpi-value" id="kpiProdQty">0<small>YDS</small></div>
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon amber" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label" id="kpiProdExtraLabel">합계 금액</div>
+          <div class="kpi-value" id="kpiProdExtra">0<small>원</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="등급별 집계">
+      <div class="card-head">
+        <h3>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+          등급별 집계
+        </h3>
+        <span class="badge badge-gray" id="prodSumScope">생산 LOT 기준</span>
+        <div class="spacer"></div>
+        <span class="sync-note" id="prodSumNote"></span>
+      </div>
+      <div class="grade-sum" id="prodGradeSum"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="tabs" id="prodTabs" role="tablist" aria-label="생산등록 구분" style="padding:0">
+          <button type="button" class="tab active" id="prodTabLot" role="tab" aria-selected="true" data-ptab="lot">생산 LOT</button>
+          <button type="button" class="tab" id="prodTabWeave" role="tab" aria-selected="false" data-ptab="weave">직조 상세</button>
+        </div>
+        <span class="badge badge-gray" id="prodCountBadge">0건</span>
+        <div class="spacer"></div>
+        <span class="sync-note" id="prodSync"></span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnProdRefresh" title="DB에서 다시 조회">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          새로고침
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnProdCsv">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          CSV
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnProdNew">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          신규 생산LOT
+        </button>
+      </div>
+
+      <form class="prod-filter" id="prodFilterForm" autocomplete="off">
+        <div class="field search">
+          <label for="pq">통합검색</label>
+          <input class="input" id="pq" type="search" placeholder="전표 · LOT · 거래처명 · 품명 · 비고">
+        </div>
+        <div class="field period" data-ptab="lot">
+          <label for="pqFrom">기간</label>
+          <div class="range">
+            <input class="input" id="pqFrom" type="date" aria-label="조회 시작일">
+            <span class="tilde">~</span>
+            <input class="input" id="pqTo" type="date" aria-label="조회 종료일">
+          </div>
+        </div>
+        <div class="field" data-ptab="lot">
+          <label for="pqCust">거래처</label>
+          <select class="input" id="pqCust"><option value="">전체</option></select>
+        </div>
+        <div class="field" data-ptab="lot">
+          <label for="pqItem">생지품목</label>
+          <select class="input" id="pqItem"><option value="">전체</option></select>
+        </div>
+        <div class="field">
+          <label for="pqGrade">등급</label>
+          <select class="input" id="pqGrade"><option value="">전체</option></select>
+        </div>
+        <div class="field" data-ptab="lot">
+          <label for="pqSort">정렬</label>
+          <select class="input" id="pqSort">
+            <option value="slip_date:desc">일자 ↓</option>
+            <option value="slip_date:asc">일자 ↑</option>
+            <option value="seq_no:desc">전표 ↓</option>
+            <option value="seq_no:asc">전표 ↑</option>
+            <option value="lot_serial:asc">순번 ↑</option>
+            <option value="lot_no:asc">LOT NO ↑</option>
+            <option value="total_amount:desc">금액 ↓</option>
+            <option value="unit_price:desc">T단가 ↓</option>
+            <option value="density:desc">밀도 ↓</option>
+            <option value="updated_at:desc">최근 수정</option>
+          </select>
+        </div>
+        <div class="field" data-ptab="weave" hidden>
+          <label for="pqSortW">정렬</label>
+          <select class="input" id="pqSortW">
+            <option value="slip_no:desc">전표번호 ↓</option>
+            <option value="slip_no:asc">전표번호 ↑</option>
+            <option value="lot_no:asc">LOT NO ↑</option>
+            <option value="lot_ct:asc">LOT차수 ↑</option>
+            <option value="grade:asc">등급 ↑</option>
+            <option value="jingu:asc">직기 ↑</option>
+            <option value="seq_no:asc">일련번호 ↑</option>
+            <option value="rolls:desc">척수 ↓</option>
+            <option value="qty:desc">수량 ↓</option>
+            <option value="updated_at:desc">최근 수정</option>
+          </select>
+        </div>
+        <div class="filter-actions">
+          <button type="submit" class="btn btn-primary" id="btnProdSearch">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+            조회
+          </button>
+          <button type="button" class="btn btn-secondary" id="btnProdReset">초기화</button>
+        </div>
+      </form>
+
+      <div class="table-wrap" id="prodTableWrap">
+        <table class="data-table cust-table prod-table" id="prodLotTable">
+          <thead>
+            <tr>
+              <th scope="col" class="sortable" data-sort="slip_date">일자<span class="arw">↕</span></th>
+              <th scope="col" class="sortable" data-sort="seq_no">전표<span class="arw">↕</span></th>
+              <th scope="col" class="sortable num" data-sort="lot_serial">순번<span class="arw">↕</span></th>
+              <th scope="col">거래처</th>
+              <th scope="col">생지품명</th>
+              <th scope="col" class="sortable" data-sort="lot_no">LOT NO<span class="arw">↕</span></th>
+              <th scope="col" class="num">MA</th>
+              <th scope="col" class="num">A</th>
+              <th scope="col" class="num">B</th>
+              <th scope="col" class="num">C</th>
+              <th scope="col" class="num">자치</th>
+              <th scope="col" class="num">D</th>
+              <th scope="col" class="num">합계 척수</th>
+              <th scope="col" class="num">합계 수량</th>
+              <th scope="col" class="sortable num" data-sort="unit_price">T단가<span class="arw">↕</span></th>
+              <th scope="col" class="sortable num" data-sort="density">밀도<span class="arw">↕</span></th>
+              <th scope="col" class="sortable num" data-sort="total_amount">금액<span class="arw">↕</span></th>
+            </tr>
+          </thead>
+          <tbody id="prodLotTbody"></tbody>
+        </table>
+
+        <table class="data-table cust-table prod-table weave-table" id="prodWeaveTable" hidden>
+          <thead>
+            <tr>
+              <th scope="col" class="sortable" data-sort="slip_no">전표번호<span class="arw">↕</span></th>
+              <th scope="col">구분</th>
+              <th scope="col" class="sortable" data-sort="lot_no">LOT NO<span class="arw">↕</span></th>
+              <th scope="col" class="sortable" data-sort="lot_ct">LOT차수<span class="arw">↕</span></th>
+              <th scope="col" class="sortable" data-sort="grade">등급<span class="arw">↕</span></th>
+              <th scope="col" class="sortable" data-sort="jingu">직기<span class="arw">↕</span></th>
+              <th scope="col" class="sortable" data-sort="seq_no">일련<span class="arw">↕</span></th>
+              <th scope="col" class="sortable num" data-sort="rolls">척수<span class="arw">↕</span></th>
+              <th scope="col" class="sortable num" data-sort="qty">수량<span class="arw">↕</span></th>
+              <th scope="col">상세수량 (Q1~Q10)</th>
+              <th scope="col" class="sortable" data-sort="updated_at">수정일<span class="arw">↕</span></th>
+            </tr>
+          </thead>
+          <tbody id="prodWeaveTbody"></tbody>
+        </table>
+      </div>
+      <div class="m-list" id="prodMList"></div>
+      <div class="pager" id="prodPager"></div>
     </section>
   </main>
 
@@ -1673,6 +1927,287 @@
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 생산 LOT 상세 -->
+<div class="modal" id="prodLotDetailModal" aria-hidden="true">
+  <div class="modal-card modal-xl modal-x" role="dialog" aria-modal="true" aria-labelledby="prodLotDetailTitle">
+    <div class="modal-head-line">
+      <div class="mh-main">
+        <h3>
+          <span id="prodLotDetailTitle">생산 LOT</span>
+          <span class="badge badge-blue" id="prodLotDetailDate">—</span>
+          <span class="badge badge-gray" id="prodLotDetailSeq">—</span>
+        </h3>
+        <p id="prodLotDetailSub"></p>
+      </div>
+      <button type="button" class="icon-btn" data-close="prodLotDetailModal" aria-label="닫기">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="detail-scroll" id="prodLotDetailBody"></div>
+    <p class="kv-meta" id="prodLotDetailMeta"></p>
+    <div class="modal-foot cust-foot">
+      <button type="button" class="btn btn-danger btn-sm" id="prodLotDetailDelete">삭제</button>
+      <div class="spacer"></div>
+      <button type="button" class="btn btn-secondary" data-close="prodLotDetailModal">닫기</button>
+      <button type="button" class="btn btn-primary" id="prodLotDetailEdit">수정</button>
+    </div>
+  </div>
+</div>
+
+<!-- 생산 LOT 등록·수정 -->
+<div class="modal" id="prodLotEditModal" aria-hidden="true">
+  <div class="modal-card modal-xl modal-x" role="dialog" aria-modal="true" aria-labelledby="prodLotEditTitle">
+    <div class="modal-head-line">
+      <div class="mh-main">
+        <h3 id="prodLotEditTitle">신규 생산 LOT 등록</h3>
+        <p id="prodLotEditSub">일자·전표·LOT 순번이 같은 묶음은 중복 등록할 수 없습니다.</p>
+      </div>
+      <button type="button" class="icon-btn" data-close="prodLotEditModal" aria-label="닫기">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="prodLotForm" novalidate autocomplete="off" class="modal-x" style="min-height:0">
+      <div class="detail-scroll" id="prodLotFormScroll">
+        <div class="form-section">
+          <h4>전표 정보</h4>
+          <div class="form-grid cols-3">
+            <div class="field">
+              <label for="pldDate">일자 <span class="req">*</span></label>
+              <input class="input" id="pldDate" type="date" required>
+              <p class="field-hint" data-plderr="pldDate">원본 DAT</p>
+            </div>
+            <div class="field">
+              <label for="pldSeq">전표번호 <span class="req">*</span></label>
+              <input class="input" id="pldSeq" maxlength="20" placeholder="비우면 일자별 0001 자동">
+              <p class="field-hint" data-plderr="pldSeq">원본 SEQN_NUMB — 일자 안에서만 중복 금지</p>
+            </div>
+            <div class="field">
+              <label for="pldSerial">LOT 순번 <span class="req">*</span></label>
+              <input class="input" id="pldSerial" type="number" min="1" step="1" inputmode="numeric" placeholder="1">
+              <p class="field-hint" data-plderr="pldSerial">원본 LOTNO — 전표 안 순번</p>
+            </div>
+            <div class="field">
+              <label for="pldLotNo">LOT NO</label>
+              <input class="input" id="pldLotNo" maxlength="30" placeholder="예) LBT-250159/68차">
+              <p class="field-hint">원본 LOT — 출고·수불 참조 확인에 쓰입니다</p>
+            </div>
+            <div class="field">
+              <label for="pldConsType">소요타입</label>
+              <select class="input" id="pldConsType">
+                <option value="">— 미지정 —</option>
+                <option value="1">1 · 경사</option>
+                <option value="2">2 · 위사</option>
+              </select>
+              <p class="field-hint">원본 SOYO_TYPE — 의미 확인 필요</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h4>거래처 · 생지품목</h4>
+          <div class="form-grid cols-2">
+            <div class="field">
+              <label for="pldCust">거래처</label>
+              <input class="input" id="pldCust" list="partnerList" placeholder="거래처명 입력·선택">
+              <p class="field-hint" data-plderr="pldCust">원본 CUST_CODE</p>
+            </div>
+            <div class="field">
+              <label for="pldItem">생지품목</label>
+              <input class="input" id="pldItem" list="prodItemList" placeholder="품목명 입력·선택">
+              <p class="field-hint" data-plderr="pldItem">원본 IPUM_CODE — 품목관리와 연결</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h4>등급별 척수 · 수량</h4>
+          <table class="grade-input" aria-label="등급별 척수·수량">
+            <thead>
+              <tr><th scope="col">등급</th><th scope="col" class="num">척수 (ROLL)</th><th scope="col" class="num">수량 (QTY)</th></tr>
+            </thead>
+            <tbody id="pldGradeRows"></tbody>
+            <tfoot>
+              <tr><td>합계</td><td class="num" id="pldSumRolls">0</td><td class="num" id="pldSumQtys">0</td></tr>
+            </tfoot>
+          </table>
+          <p class="field-hint" style="margin-top:8px">원본 ROLL1~6 · QTY1~6 — 차례대로 MA·A·B·C·자치·D. 빈 값은 0으로 저장합니다.</p>
+        </div>
+
+        <div class="form-section">
+          <h4>금액 · 기타</h4>
+          <div class="form-grid cols-3">
+            <div class="field">
+              <label for="pldUnitPrice">T단가</label>
+              <div class="input-unit">
+                <input class="input" id="pldUnitPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
+                <span>원</span>
+              </div>
+              <p class="field-hint" data-plderr="pldUnitPrice">원본 UNT</p>
+            </div>
+            <div class="field">
+              <label for="pldDensity">밀도</label>
+              <input class="input" id="pldDensity" type="number" min="0" step="0.001" inputmode="decimal" placeholder="0.000">
+              <p class="field-hint" data-plderr="pldDensity">원본 MIL — 밀도로 추정</p>
+            </div>
+            <div class="field">
+              <label for="pldTotalAmount">총금액</label>
+              <div class="input-unit">
+                <input class="input" id="pldTotalAmount" type="number" step="0.01" inputmode="decimal" placeholder="0.00">
+                <span>원</span>
+              </div>
+              <p class="field-hint" data-plderr="pldTotalAmount">원본 TUNT — 자동 계산하지 않습니다</p>
+            </div>
+            <div class="field">
+              <label for="pldWorkQty">작업수량</label>
+              <input class="input" id="pldWorkQty" type="number" min="0" step="1" inputmode="numeric" placeholder="0">
+              <p class="field-hint" data-plderr="pldWorkQty">원본 WORK_MQTY</p>
+            </div>
+            <div class="field">
+              <label for="pldSjunt">SJUNT</label>
+              <input class="input" id="pldSjunt" type="number" step="0.001" inputmode="decimal" placeholder="0.000">
+              <p class="field-hint" data-plderr="pldSjunt">원본 SJUNT — 의미 확인 필요</p>
+            </div>
+            <div class="field" style="grid-column:1/-1">
+              <label for="pldNote">비고</label>
+              <input class="input" id="pldNote" maxlength="200" placeholder="원본 ETC">
+              <p class="field-hint"></p>
+            </div>
+          </div>
+          <p class="beam-calc-note" id="pldCalcNote" style="margin:4px 0 10px">
+            총금액은 원본 화면처럼 직접 입력한 값만 저장합니다.
+          </p>
+        </div>
+      </div>
+      <div class="modal-foot cust-foot">
+        <span class="sync-note" id="prodLotFormNote"></span>
+        <div class="spacer"></div>
+        <button type="button" class="btn btn-secondary" data-close="prodLotEditModal">취소</button>
+        <button type="submit" class="btn btn-primary" id="prodLotFormSave">저장</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 직조 상세 상세 -->
+<div class="modal" id="prodWeaveDetailModal" aria-hidden="true">
+  <div class="modal-card modal-xl modal-x" role="dialog" aria-modal="true" aria-labelledby="prodWeaveDetailTitle">
+    <div class="modal-head-line">
+      <div class="mh-main">
+        <h3>
+          <span id="prodWeaveDetailTitle">직조 상세</span>
+          <span class="badge badge-blue" id="prodWeaveDetailSlip">—</span>
+          <span class="badge badge-gray" id="prodWeaveDetailGrade">—</span>
+        </h3>
+        <p id="prodWeaveDetailSub"></p>
+      </div>
+      <button type="button" class="icon-btn" data-close="prodWeaveDetailModal" aria-label="닫기">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="detail-scroll" id="prodWeaveDetailBody"></div>
+    <p class="kv-meta" id="prodWeaveDetailMeta"></p>
+    <div class="modal-foot cust-foot">
+      <button type="button" class="btn btn-danger btn-sm" id="prodWeaveDetailDelete">삭제</button>
+      <div class="spacer"></div>
+      <button type="button" class="btn btn-secondary" data-close="prodWeaveDetailModal">닫기</button>
+      <button type="button" class="btn btn-primary" id="prodWeaveDetailEdit">수정</button>
+    </div>
+  </div>
+</div>
+
+<!-- 직조 상세 등록·수정 -->
+<div class="modal" id="prodWeaveEditModal" aria-hidden="true">
+  <div class="modal-card modal-xl modal-x" role="dialog" aria-modal="true" aria-labelledby="prodWeaveEditTitle">
+    <div class="modal-head-line">
+      <div class="mh-main">
+        <h3 id="prodWeaveEditTitle">신규 직조 상세 등록</h3>
+        <p id="prodWeaveEditSub">전표·LOT차수·등급·직기·일련번호 조합은 중복 등록할 수 없습니다.</p>
+      </div>
+      <button type="button" class="icon-btn" data-close="prodWeaveEditModal" aria-label="닫기">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="prodWeaveForm" novalidate autocomplete="off" class="modal-x" style="min-height:0">
+      <div class="detail-scroll" id="prodWeaveFormScroll">
+        <div class="form-section">
+          <h4>전표 정보</h4>
+          <div class="form-grid cols-3">
+            <div class="field">
+              <label for="pwdSlipNo">전표번호 <span class="req">*</span></label>
+              <input class="input" id="pwdSlipNo" maxlength="20" placeholder="비우면 YYMM-0001 자동">
+              <p class="field-hint" data-pwderr="pwdSlipNo">원본 ILNO</p>
+            </div>
+            <div class="field">
+              <label for="pwdGubun">구분 <span class="req">*</span></label>
+              <input class="input" id="pwdGubun" maxlength="10" list="prodGubunList" placeholder="예) 생산">
+              <p class="field-hint" data-pwderr="pwdGubun">원본 GUBN</p>
+            </div>
+            <div class="field">
+              <label for="pwdSeq">일련번호 <span class="req">*</span></label>
+              <input class="input" id="pwdSeq" maxlength="10" placeholder="비우면 전표 안에서 자동">
+              <p class="field-hint" data-pwderr="pwdSeq">원본 SEQN_NUMB — 전표 안 순번</p>
+            </div>
+            <div class="field">
+              <label for="pwdLotNo">LOT NO</label>
+              <input class="input" id="pwdLotNo" maxlength="30" placeholder="예) LBT-250159/68차">
+              <p class="field-hint">원본 LOT</p>
+            </div>
+            <div class="field">
+              <label for="pwdLotCt">LOT 차수 <span class="req">*</span></label>
+              <input class="input" id="pwdLotCt" maxlength="20" placeholder="원본 LOTCT">
+              <p class="field-hint" data-pwderr="pwdLotCt">로트 차수로 추정 — 확인 필요</p>
+            </div>
+            <div class="field">
+              <label for="pwdGrade">등급 <span class="req">*</span></label>
+              <select class="input" id="pwdGrade"></select>
+              <p class="field-hint" data-pwderr="pwdGrade">원본 GRADE</p>
+            </div>
+            <div class="field">
+              <label for="pwdJingu">직기 (JINGU) <span class="req">*</span></label>
+              <input class="input" id="pwdJingu" maxlength="20" placeholder="예) 1-2, 3">
+              <p class="field-hint" data-pwderr="pwdJingu">직구분/직기 코드로 추정 — 확인 필요</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h4>수량</h4>
+          <div class="form-grid cols-3">
+            <div class="field">
+              <label for="pwdRolls">척수 (ROLL)</label>
+              <div class="input-unit">
+                <input class="input" id="pwdRolls" type="number" min="0" step="1" inputmode="numeric" placeholder="0">
+                <span>척</span>
+              </div>
+              <p class="field-hint" data-pwderr="pwdRolls">원본 ROLL</p>
+            </div>
+            <div class="field">
+              <label for="pwdQty">수량 (QTY)</label>
+              <div class="input-unit">
+                <input class="input" id="pwdQty" type="number" min="0" step="1" inputmode="numeric" placeholder="0">
+                <span>YDS</span>
+              </div>
+              <p class="field-hint" data-pwderr="pwdQty">원본 QTY</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h4>상세 수량 (Q1~Q10)</h4>
+          <div class="q-grid" id="pwdQGrid"></div>
+          <p class="field-hint" style="margin-top:8px">원본 배열 Q1~Q10 — 업무 의미가 확정되지 않아 임의 계산 없이 입력값을 그대로 저장합니다.</p>
+        </div>
+      </div>
+      <div class="modal-foot cust-foot">
+        <span class="sync-note" id="prodWeaveFormNote"></span>
+        <div class="spacer"></div>
+        <button type="button" class="btn btn-secondary" data-close="prodWeaveEditModal">취소</button>
+        <button type="submit" class="btn btn-primary" id="prodWeaveFormSave">저장</button>
+      </div>
+    </form>
+  </div>
+</div>
 
 <!-- 확인 -->
 <div class="modal" id="confirmModal" aria-hidden="true">
@@ -2501,6 +3036,8 @@
 <datalist id="partnerList"></datalist>
 <datalist id="siteList"></datalist>
 <datalist id="yarnList"></datalist>
+<datalist id="prodItemList"></datalist>
+<datalist id="prodGubunList"></datalist>
 <datalist id="custClassList"></datalist>
 <datalist id="custOptKeys"></datalist>
 <datalist id="itemSubList"></datalist>
@@ -2566,6 +3103,21 @@
       sort: "sort", dir: "asc", page: 1, size: 20,
       loaded: false, loading: false, truncated: false,
       edit: null, groupEdit: null
+    },
+    prod: {
+      tab: "lot",
+      lot: {
+        rows: [], total: 0, page: 1, size: 20, sort: "slip_date", dir: "desc",
+        loaded: false, loading: false, selected: null, editing: null, capped: false
+      },
+      weave: {
+        rows: [], total: 0, page: 1, size: 20, sort: "slip_no", dir: "desc",
+        loaded: false, loading: false, selected: null, editing: null
+      },
+      q: "", from: "", to: "", customer: "", item: "", grade: "",
+      sums: { count: 0, rolls: [0, 0, 0, 0, 0, 0], qtys: [0, 0, 0, 0, 0, 0], amount: 0, capped: false },
+      wsums: { count: 0, rolls: 0, qty: 0, slips: 0, byGrade: {}, capped: false },
+      preview: { lot: [], weave: [] }
     },
     supplierCache: {}
   };
@@ -2646,6 +3198,7 @@
   var VIEW_SUBTITLE = {
     yarn: "임직원사 입고 등록 · 조회",
     beam: "경사빔 입고 · 빔입고 관리",
+    production: "직조 생산일보 · 생산등록",
     customers: "거래처 마스터 · 업체관리",
     items: "품목 마스터 · 품목관리",
     codes: "공통코드 · 기초코드"
@@ -2653,9 +3206,10 @@
   function viewSubtitle() { return VIEW_SUBTITLE[state.view] || VIEW_SUBTITLE.yarn; }
 
   function setView(v) {
-    state.view = (v === "beam" || v === "customers" || v === "items" || v === "codes") ? v : "yarn";
+    state.view = (v === "beam" || v === "production" || v === "customers" || v === "items" || v === "codes") ? v : "yarn";
     $("viewYarn").hidden = state.view !== "yarn";
     $("viewBeam").hidden = state.view !== "beam";
+    $("viewProduction").hidden = state.view !== "production";
     $("viewCustomers").hidden = state.view !== "customers";
     $("viewItems").hidden = state.view !== "items";
     $("viewCodes").hidden = state.view !== "codes";
@@ -2668,6 +3222,11 @@
       loadBeams(true);
       loadBeamGubuns();
       buildBeamCustOptions();
+    }
+    if (state.view === "production") {
+      initProdScreen();
+      if (!state.prod.lot.loaded && state.prod.tab === "lot") loadProdLot(true);
+      if (!state.prod.weave.loaded && state.prod.tab === "weave") loadProdWeave(true);
     }
     if (state.view === "customers" && !state.cust.loaded) {
       loadCustomers(true);
@@ -2807,6 +3366,11 @@
     state.beam.rows = []; state.beam.total = 0; state.beam.page = 1;
     state.beam.loaded = false; state.beam.selected = null; state.beam.editing = null;
     state.beam.sums = { bon: 0, qty: 0, weight: 0, tax: 0, capped: false };
+    state.prod.tab = "lot";
+    state.prod.lot.rows = []; state.prod.lot.total = 0; state.prod.lot.page = 1;
+    state.prod.lot.loaded = false; state.prod.lot.selected = null; state.prod.lot.editing = null;
+    state.prod.weave.rows = []; state.prod.weave.total = 0; state.prod.weave.page = 1;
+    state.prod.weave.loaded = false; state.prod.weave.selected = null; state.prod.weave.editing = null;
     state.codes.all = []; state.codes.groups = []; state.codes.loaded = false;
     state.codes.group = ""; state.codes.edit = null; state.codes.groupEdit = null;
     state.supplierCache = {};
@@ -3189,6 +3753,8 @@
     fill("partnerList", names);
     fill("siteList", names);
     fill("yarnList", state.items.map(function (i) { return i.name; }));
+    var prodList = $("prodItemList");
+    if (prodList) fill("prodItemList", state.items.map(function (i) { return i.name; }));
   }
 
   /* ============================================================
@@ -6518,6 +7084,1407 @@
   }
 
   /* ============================================================
+   *  생산등록 (fabric_grades + weaving_logs)
+   * ============================================================ */
+  var PROD_GRADES = ["MA", "A", "B", "C", "자치", "D"];
+  var PROD_LOT_SORTS = { slip_date: 1, seq_no: 1, lot_serial: 1, lot_no: 1, total_amount: 1, unit_price: 1, density: 1, updated_at: 1 };
+  var PROD_WEAVE_SORTS = { slip_no: 1, lot_no: 1, lot_ct: 1, grade: 1, jingu: 1, seq_no: 1, rolls: 1, qty: 1, updated_at: 1 };
+  var PROD_LOT_REFS = [["fabric_outbound", "생지 출고"], ["fabric_balances", "생지 수불"]];
+  var PROD_WEAVE_REFS = [["fabric_outbound", "생지 출고"], ["fabric_balances", "생지 수불"]];
+  var PROD_CAP = 20000;
+
+  function prodGradeName(g) { return codeName("등급", g) || String(g || ""); }
+  function prodCustName(id) { return beamCustName(id); }
+  function prodItemName(id) { return beamItemName(id); }
+  function prodItemLabel(id) { return beamItemLabel(id); }
+  function arrAt(a, i) {
+    if (!a || !a.length) return null;
+    var v = a[i];
+    if (v == null || v === "") return null;
+    var n = Number(v);
+    return isNaN(n) ? null : n;
+  }
+  function sumArr(a) {
+    var s = 0;
+    if (a) Array.prototype.forEach.call(a, function (v) { s += Number(v) || 0; });
+    return s;
+  }
+  function prodGradeIndex(g) { return PROD_GRADES.indexOf(String(g || "")); }
+  function prodQtyText(r) {
+    var a = r && r.detail_qty;
+    if (!a || !a.length) return "";
+    var out = [];
+    Array.prototype.forEach.call(a, function (v, i) {
+      var n = Number(v) || 0;
+      if (n) out.push("Q" + (i + 1) + " " + fmtInt(n));
+    });
+    return out.join(" · ");
+  }
+
+  /* ---------- 화면 초기 구성 ---------- */
+  function buildProdGradeInputs() {
+    $("pldGradeRows").innerHTML = PROD_GRADES.map(function (g, i) {
+      return '<tr>' +
+        '<td class="gname">' + esc(prodGradeName(g)) + '<small>ROLL' + (i + 1) + ' · QTY' + (i + 1) + '</small></td>' +
+        '<td class="num"><input class="input" id="pldR' + i + '" type="number" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="' + esc(prodGradeName(g) + " 척수") + '"></td>' +
+        '<td class="num"><input class="input" id="pldQ' + i + '" type="number" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="' + esc(prodGradeName(g) + " 수량") + '"></td>' +
+        '</tr>';
+    }).join("");
+    Array.prototype.forEach.call(document.querySelectorAll("#pldGradeRows .input"), function (el) {
+      el.addEventListener("input", prodLotCalc);
+    });
+  }
+
+  function buildProdQInputs() {
+    var html = "";
+    for (var i = 0; i < 10; i++) {
+      html += '<div class="field"><label for="pwdQ' + i + '">Q' + (i + 1) + '</label>' +
+        '<input class="input" id="pwdQ' + i + '" type="number" step="1" inputmode="numeric" placeholder="0" aria-label="Q' + (i + 1) + '"></div>';
+    }
+    $("pwdQGrid").innerHTML = html;
+  }
+
+  function prodGradeOptionHtml(selected, blankLabel) {
+    var html = blankLabel == null ? "" : '<option value="">' + esc(blankLabel) + '</option>';
+    PROD_GRADES.forEach(function (g) {
+      html += '<option value="' + esc(g) + '"' + (selected === g ? " selected" : "") + '>' + esc(prodGradeName(g)) + '</option>';
+    });
+    return html;
+  }
+
+  function buildProdGradeSelect() {
+    $("pqGrade").innerHTML = prodGradeOptionHtml("", "전체");
+    $("pqGrade").value = state.prod.grade || "";
+    $("pwdGrade").innerHTML = prodGradeOptionHtml("", "— 선택 —");
+  }
+
+  function buildProdCustOptions() {
+    var cur = state.prod.customer;
+    var html = '<option value="">전체</option><option value="__none">거래처 없음</option>';
+    state.customers.slice().sort(function (a, b) { return String(a.name || "").localeCompare(String(b.name || ""), "ko"); })
+      .forEach(function (c) {
+        html += '<option value="' + esc(c.id) + '">' + esc(c.name) + (c.code ? " (" + esc(c.code) + ")" : "") + '</option>';
+      });
+    $("pqCust").innerHTML = html;
+    $("pqCust").value = cur || "";
+  }
+
+  function buildProdItemOptions() {
+    var cur = state.prod.item;
+    var html = '<option value="">전체</option><option value="__none">품목 없음</option>';
+    state.items.slice().sort(function (a, b) { return String(a.name || "").localeCompare(String(b.name || ""), "ko"); })
+      .forEach(function (it) {
+        html += '<option value="' + esc(it.id) + '">' + esc(it.name) + (it.category ? " · " + esc(it.category) : "") + '</option>';
+      });
+    $("pqItem").innerHTML = html;
+    $("pqItem").value = cur || "";
+  }
+
+  function initProdScreen() {
+    var c = state.prod;
+    if (!c.ready) {
+      buildProdGradeInputs();
+      buildProdQInputs();
+      buildProdGradeSelect();
+      c.ready = true;
+      loadProdGubuns();
+    }
+    buildProdCustOptions();
+    buildProdItemOptions();
+    $("pqSort").value = c.lot.sort + ":" + c.lot.dir;
+    $("pqSortW").value = c.weave.sort + ":" + c.weave.dir;
+    renderProd();
+  }
+
+  async function loadProdGubuns() {
+    var list = ["생산", "임직"];
+    try {
+      if (!PREVIEW && state.sb) {
+        var res = await state.sb.from("weaving_logs").select("gubun").not("gubun", "is", null).limit(1000);
+        var seen = { "생산": 1, "임직": 1 };
+        (res.error ? [] : (res.data || [])).forEach(function (r) {
+          var v = String(r.gubun || "").trim();
+          if (v && !seen[v]) { seen[v] = 1; list.push(v); }
+        });
+      }
+    } catch (e) {}
+    var el = $("prodGubunList");
+    if (el) el.innerHTML = list.map(function (v) { return '<option value="' + esc(v) + '"></option>'; }).join("");
+  }
+
+  /* ---------- 미리보기 샘플 ---------- */
+  function previewProdLot() {
+    var base = { created_at: "2025-08-19T09:10:00+09:00", updated_at: "2025-08-19T18:20:00+09:00", consumption_type: 1, work_qty: 0, sjunt: null, note: "" };
+    return [
+      { id: "pfl-1", slip_date: "2025-08-19", seq_no: "0001", lot_serial: 1, lot_no: "LBT-250159/68차", customer_id: "pv-2", product_item_id: "pi-8", grade_rolls: [7, 0, 0, 0, 0, 0], grade_qtys: [808, 0, 0, 0, 0, 0], total_amount: 639936, density: 132, unit_price: 6, note: "" },
+      { id: "pfl-2", slip_date: "2025-08-19", seq_no: "0001", lot_serial: 2, lot_no: "LBT-250146", customer_id: "pv-2", product_item_id: "pi-9", grade_rolls: [2, 1, 0, 0, 0, 0], grade_qtys: [211, 60, 0, 0, 0, 0], total_amount: 0, density: 110, unit_price: 0, note: "" },
+      { id: "pfl-3", slip_date: "2025-08-19", seq_no: "0002", lot_serial: 1, lot_no: "G-0300", customer_id: "pv-1", product_item_id: "pi-8", grade_rolls: [1, 0, 0, 0, 0, 0], grade_qtys: [215, 0, 0, 0, 0, 0], total_amount: 161336, density: 112, unit_price: 6.7, note: "재직" }
+    ].map(function (r) { return Object.assign({}, base, r); });
+  }
+
+  function previewProdWeave() {
+    var base = { created_at: "2025-08-19T09:10:00+09:00", updated_at: "2025-08-19T18:20:00+09:00" };
+    return [
+      { id: "pfw-1", gubun: "생산", slip_no: "2508-0011", lot_no: "LBT-250159/68차", lot_ct: "1", grade: "MA", jingu: "1-2", seq_no: "001", detail_qty: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], rolls: 7, qty: 808 },
+      { id: "pfw-2", gubun: "생산", slip_no: "2508-0011", lot_no: "LBT-250146", lot_ct: "1", grade: "MA", jingu: "2", seq_no: "002", detail_qty: [120, 91, 0, 0, 0, 0, 0, 0, 0, 0], rolls: 2, qty: 211 },
+      { id: "pfw-3", gubun: "임직", slip_no: "2508-0012", lot_no: "G-0300", lot_ct: "1", grade: "A", jingu: "3", seq_no: "001", detail_qty: [], rolls: 1, qty: 215 }
+    ].map(function (r) { return Object.assign({}, base, r); });
+  }
+
+  function prodPreviewFilter(rows, kind) {
+    var c = state.prod;
+    var t = String(c.q || "").trim().toLowerCase();
+    var idx = c.grade ? prodGradeIndex(c.grade) : -1;
+    var list = rows.filter(function (r) {
+      if (kind === "lot") {
+        if (c.from && String(r.slip_date || "") < c.from) return false;
+        if (c.to && String(r.slip_date || "") > c.to) return false;
+        if (c.customer === "__none" && r.customer_id) return false;
+        if (c.customer && c.customer !== "__none" && r.customer_id !== c.customer) return false;
+        if (c.item === "__none" && r.product_item_id) return false;
+        if (c.item && c.item !== "__none" && r.product_item_id !== c.item) return false;
+        if (idx > -1 && !((arrAt(r.grade_rolls, idx) || 0) > 0 || (arrAt(r.grade_qtys, idx) || 0) > 0)) return false;
+        if (!t) return true;
+        var hay = [r.seq_no, r.lot_no, r.note, prodCustName(r.customer_id), prodItemName(r.product_item_id)].join(" ").toLowerCase();
+        return hay.indexOf(t) > -1;
+      }
+      if (c.grade && String(r.grade || "") !== c.grade) return false;
+      if (!t) return true;
+      var hay2 = [r.slip_no, r.gubun, r.lot_no, r.lot_ct, r.grade, r.jingu, r.seq_no].join(" ").toLowerCase();
+      return hay2.indexOf(t) > -1;
+    });
+    var sort = kind === "lot" ? c.lot.sort : c.weave.sort;
+    var dir = kind === "lot" ? c.lot.dir : c.weave.dir;
+    list.sort(function (a, b) {
+      var av = a[sort], bv = b[sort];
+      if (av == null) av = "";
+      if (bv == null) bv = "";
+      if (av < bv) return dir === "desc" ? 1 : -1;
+      if (av > bv) return dir === "desc" ? -1 : 1;
+      return 0;
+    });
+    return list;
+  }
+
+  function prodPreviewPage(kind) {
+    var c = kind === "lot" ? state.prod.lot : state.prod.weave;
+    var list = prodPreviewFilter(kind === "lot" ? state.prod.preview.lot : state.prod.preview.weave, kind);
+    c.total = list.length;
+    var pages = Math.max(1, Math.ceil(c.total / c.size));
+    if (c.page > pages) c.page = pages;
+    var from = (c.page - 1) * c.size;
+    return list.slice(from, from + c.size);
+  }
+
+  /* ---------- 조회 조건 ---------- */
+  function prodLotFilters(q) {
+    var c = state.prod;
+    if (c.from) q = q.gte("slip_date", c.from);
+    if (c.to) q = q.lte("slip_date", c.to);
+    if (c.customer === "__none") q = q.is("customer_id", null);
+    else if (c.customer) q = q.eq("customer_id", c.customer);
+    if (c.item === "__none") q = q.is("product_item_id", null);
+    else if (c.item) q = q.eq("product_item_id", c.item);
+    var t = custSanitize(c.q);
+    if (t) {
+      var like = "%" + t + "%";
+      var conds = ["seq_no", "lot_no", "note"].map(function (f) { return f + ".ilike." + like; });
+      var lt = t.toLowerCase();
+      var cids = state.customers.filter(function (m) {
+        return String(m.name || "").toLowerCase().indexOf(lt) > -1 || String(m.short_name || "").toLowerCase().indexOf(lt) > -1 || String(m.code || "").toLowerCase().indexOf(lt) > -1;
+      }).slice(0, 40).map(function (m) { return m.id; });
+      if (cids.length) conds.push("customer_id.in.(" + cids.join(",") + ")");
+      var iids = state.items.filter(function (m) {
+        return String(m.name || "").toLowerCase().indexOf(lt) > -1 || String(m.code || "").toLowerCase().indexOf(lt) > -1;
+      }).slice(0, 40).map(function (m) { return m.id; });
+      if (iids.length) conds.push("product_item_id.in.(" + iids.join(",") + ")");
+      q = q.or(conds.join(","));
+    }
+    return q;
+  }
+
+  function prodWeaveFilters(q) {
+    var c = state.prod;
+    if (c.grade) q = q.eq("grade", c.grade);
+    var t = custSanitize(c.q);
+    if (t) {
+      var like = "%" + t + "%";
+      var conds = ["slip_no", "lot_no", "lot_ct", "grade", "jingu", "seq_no"].map(function (f) { return f + ".ilike." + like; });
+      q = q.or(conds.join(","));
+    }
+    return q;
+  }
+
+  function prodLotOrder(q) {
+    var c = state.prod.lot;
+    q = q.order(c.sort, { ascending: c.dir !== "desc", nullsFirst: false });
+    if (c.sort !== "lot_serial") q = q.order("lot_serial", { ascending: true, nullsFirst: false });
+    return q;
+  }
+
+  function prodWeaveOrder(q) {
+    var c = state.prod.weave;
+    q = q.order(c.sort, { ascending: c.dir !== "desc", nullsFirst: false });
+    if (c.sort !== "seq_no") q = q.order("seq_no", { ascending: true, nullsFirst: false });
+    return q;
+  }
+
+  /* ---------- 조회 ---------- */
+  async function loadProdLot(quiet) {
+    var c = state.prod.lot;
+    if (!state.profile) return;
+    var note = $("prodSync");
+    if (PREVIEW) {
+      c.rows = prodPreviewPage("lot");
+      c.loaded = true;
+      c.capped = false;
+      renderProd();
+      loadProdLotTotals();
+      return;
+    }
+    c.loading = true;
+    if (note) note.textContent = "불러오는 중…";
+    try {
+      var idx = state.prod.grade ? prodGradeIndex(state.prod.grade) : -1;
+      var rows = [], total = 0, capped = false;
+      if (idx > -1) {
+        var all = [], start = 0, step = 1000;
+        while (start < PROD_CAP) {
+          var rs = await prodLotOrder(prodLotFilters(state.sb.from("fabric_grades").select("*"))).range(start, start + step - 1);
+          if (rs.error) throw rs.error;
+          var batch = rs.data || [];
+          all = all.concat(batch);
+          if (batch.length < step) break;
+          start += step;
+        }
+        capped = all.length >= PROD_CAP;
+        all = all.filter(function (r) {
+          return (arrAt(r.grade_rolls, idx) || 0) > 0 || (arrAt(r.grade_qtys, idx) || 0) > 0;
+        });
+        total = all.length;
+        var pages = Math.max(1, Math.ceil(total / c.size));
+        if (c.page > pages) c.page = pages;
+        rows = all.slice((c.page - 1) * c.size, c.page * c.size);
+      } else {
+        var from = (c.page - 1) * c.size;
+        var res = await prodLotOrder(prodLotFilters(state.sb.from("fabric_grades").select("*", { count: "exact" }))).range(from, from + c.size - 1);
+        if (res.error) throw res.error;
+        rows = res.data || [];
+        total = typeof res.count === "number" ? res.count : rows.length;
+        if (!rows.length && c.page > 1) {
+          c.page = Math.max(1, Math.ceil(total / c.size));
+          return loadProdLot(quiet);
+        }
+      }
+      c.rows = rows;
+      c.total = total;
+      c.capped = capped;
+      c.loaded = true;
+      renderProd();
+      if (note) note.textContent = capped ? "등급 필터는 최대 2만 건까지 확인합니다" : "";
+      if (!quiet) toast("생산 LOT " + fmtInt(total) + "건을 불러왔습니다.");
+      loadProdLotTotals();
+    } catch (err) {
+      if (note) note.textContent = "";
+      var st = err && (err.status || err.statusCode);
+      if ((st === 416 || (err && err.code === "PGRST103")) && c.page > 1) {
+        c.page = 1;
+        return loadProdLot(quiet);
+      }
+      if (isMissingSchema(err)) { showSetup("noschema"); return; }
+      toast(errorText(err));
+    } finally {
+      c.loading = false;
+    }
+  }
+
+  async function loadProdWeave(quiet) {
+    var c = state.prod.weave;
+    if (!state.profile) return;
+    var note = $("prodSync");
+    if (PREVIEW) {
+      c.rows = prodPreviewPage("weave");
+      c.loaded = true;
+      renderProd();
+      loadProdWeaveTotals();
+      return;
+    }
+    c.loading = true;
+    if (note) note.textContent = "불러오는 중…";
+    try {
+      var from = (c.page - 1) * c.size;
+      var res = await prodWeaveOrder(prodWeaveFilters(state.sb.from("weaving_logs").select("*", { count: "exact" }))).range(from, from + c.size - 1);
+      if (res.error) throw res.error;
+      c.rows = res.data || [];
+      c.total = typeof res.count === "number" ? res.count : c.rows.length;
+      if (!c.rows.length && c.page > 1) {
+        c.page = Math.max(1, Math.ceil(c.total / c.size));
+        return loadProdWeave(quiet);
+      }
+      c.loaded = true;
+      renderProd();
+      if (note) note.textContent = "";
+      if (!quiet) toast("직조 상세 " + fmtInt(c.total) + "건을 불러왔습니다.");
+      loadProdWeaveTotals();
+    } catch (err) {
+      if (note) note.textContent = "";
+      var st = err && (err.status || err.statusCode);
+      if ((st === 416 || (err && err.code === "PGRST103")) && c.page > 1) {
+        c.page = 1;
+        return loadProdWeave(quiet);
+      }
+      if (isMissingSchema(err)) { showSetup("noschema"); return; }
+      toast(errorText(err));
+    } finally {
+      c.loading = false;
+    }
+  }
+
+  async function loadProdLotTotals() {
+    var c = state.prod;
+    var out = { count: 0, rolls: [0, 0, 0, 0, 0, 0], qtys: [0, 0, 0, 0, 0, 0], amount: 0, capped: false };
+    var idx = c.grade ? prodGradeIndex(c.grade) : -1;
+    function add(r) {
+      for (var i = 0; i < PROD_GRADES.length; i++) {
+        out.rolls[i] += arrAt(r.grade_rolls, i) || 0;
+        out.qtys[i] += arrAt(r.grade_qtys, i) || 0;
+      }
+      out.amount += Number(r.total_amount) || 0;
+      out.count++;
+    }
+    if (PREVIEW) {
+      prodPreviewFilter(c.preview.lot, "lot").forEach(add);
+      c.sums = out;
+      renderProdSummaries();
+      return;
+    }
+    try {
+      var start = 0, step = 1000;
+      while (start < PROD_CAP) {
+        var res = await prodLotOrder(prodLotFilters(state.sb.from("fabric_grades").select("grade_rolls,grade_qtys,total_amount"))).range(start, start + step - 1);
+        if (res.error) throw res.error;
+        var rows = res.data || [];
+        rows.forEach(function (r) {
+          if (idx > -1 && !((arrAt(r.grade_rolls, idx) || 0) > 0 || (arrAt(r.grade_qtys, idx) || 0) > 0)) return;
+          add(r);
+        });
+        if (rows.length < step) break;
+        start += step;
+        if (start >= PROD_CAP) out.capped = true;
+      }
+    } catch (e) { return; }
+    c.sums = out;
+    renderProdSummaries();
+  }
+
+  async function loadProdWeaveTotals() {
+    var c = state.prod;
+    var out = { count: 0, rolls: 0, qty: 0, slips: 0, byGrade: {}, capped: false };
+    var slipSet = {};
+    function add(r) {
+      out.count++;
+      out.rolls += Number(r.rolls) || 0;
+      out.qty += Number(r.qty) || 0;
+      if (r.slip_no) slipSet[r.slip_no] = 1;
+      var g = String(r.grade || "—");
+      if (!out.byGrade[g]) out.byGrade[g] = { rolls: 0, qty: 0 };
+      out.byGrade[g].rolls += Number(r.rolls) || 0;
+      out.byGrade[g].qty += Number(r.qty) || 0;
+    }
+    if (PREVIEW) {
+      prodPreviewFilter(c.preview.weave, "weave").forEach(add);
+      out.slips = Object.keys(slipSet).length;
+      c.wsums = out;
+      renderProdSummaries();
+      return;
+    }
+    try {
+      var start = 0, step = 1000;
+      while (start < PROD_CAP) {
+        var res = await prodWeaveOrder(prodWeaveFilters(state.sb.from("weaving_logs").select("grade,rolls,qty,slip_no"))).range(start, start + step - 1);
+        if (res.error) throw res.error;
+        var rows = res.data || [];
+        rows.forEach(add);
+        if (rows.length < step) break;
+        start += step;
+        if (start >= PROD_CAP) out.capped = true;
+      }
+    } catch (e) { return; }
+    out.slips = Object.keys(slipSet).length;
+    c.wsums = out;
+    renderProdSummaries();
+  }
+
+  /* ---------- 화면 렌더 ---------- */
+  function renderProd() {
+    var c = state.prod;
+    var lot = c.tab === "lot";
+    $("prodTabLot").classList.toggle("active", lot);
+    $("prodTabWeave").classList.toggle("active", !lot);
+    $("prodTabLot").setAttribute("aria-selected", lot ? "true" : "false");
+    $("prodTabWeave").setAttribute("aria-selected", lot ? "false" : "true");
+    $("prodLotTable").hidden = !lot;
+    $("prodWeaveTable").hidden = lot;
+    $("btnProdNew").textContent = lot ? "신규 생산LOT" : "신규 직조상세";
+    Array.prototype.forEach.call(document.querySelectorAll("#prodFilterForm [data-ptab]"), function (el) {
+      el.hidden = el.getAttribute("data-ptab") !== c.tab;
+    });
+    $("pq").placeholder = lot ? "전표 · LOT · 거래처명 · 품명 · 비고" : "전표번호 · LOT · LOT차수 · 등급 · 직기";
+    $("pqSort").value = c.lot.sort + ":" + c.lot.dir;
+    $("pqSortW").value = c.weave.sort + ":" + c.weave.dir;
+    var total = lot ? c.lot.total : c.weave.total;
+    $("prodCountBadge").textContent = fmtInt(total) + "건";
+    $("btnProdNew").hidden = !canEdit();
+    var table = lot ? $("prodLotTable") : $("prodWeaveTable");
+    var sort = lot ? c.lot.sort : c.weave.sort;
+    var dir = lot ? c.lot.dir : c.weave.dir;
+    Array.prototype.forEach.call(table.querySelectorAll("th.sortable"), function (th) {
+      var on = th.getAttribute("data-sort") === sort;
+      th.classList.toggle("on", on);
+      var arw = th.querySelector(".arw");
+      if (arw) arw.textContent = on ? (dir === "desc" ? "↓" : "↑") : "↕";
+    });
+    if (lot) renderProdLotTable(); else renderProdWeaveTable();
+    renderProdCards();
+    renderProdPager();
+    renderProdSummaries();
+  }
+
+  function renderProdSummaries() {
+    var c = state.prod;
+    var lot = c.tab === "lot";
+    $("kpiProdCount").innerHTML = fmtInt(lot ? c.lot.total : c.weave.total) + "<small>건</small>";
+    if (lot) {
+      var s = c.sums;
+      var rolls = s.rolls.reduce(function (a, b) { return a + b; }, 0);
+      var qtys = s.qtys.reduce(function (a, b) { return a + b; }, 0);
+      $("kpiProdRolls").innerHTML = fmtInt(rolls) + "<small>척</small>";
+      $("kpiProdQty").innerHTML = fmtInt(qtys) + "<small>YDS</small>";
+      $("kpiProdExtraLabel").textContent = "합계 금액";
+      $("kpiProdExtra").innerHTML = fmtInt(Math.round(s.amount)) + "<small>원</small>";
+    } else {
+      var w = c.wsums;
+      $("kpiProdRolls").innerHTML = fmtInt(w.rolls) + "<small>척</small>";
+      $("kpiProdQty").innerHTML = fmtInt(w.qty) + "<small>YDS</small>";
+      $("kpiProdExtraLabel").textContent = "전표 수";
+      $("kpiProdExtra").innerHTML = fmtInt(w.slips) + "<small>건</small>";
+    }
+    var rolls2 = [], qtys2 = [];
+    for (var i = 0; i < PROD_GRADES.length; i++) {
+      if (lot) {
+        rolls2.push(c.sums.rolls[i] || 0);
+        qtys2.push(c.sums.qtys[i] || 0);
+      } else {
+        var b = c.wsums.byGrade[PROD_GRADES[i]] || { rolls: 0, qty: 0 };
+        rolls2.push(b.rolls);
+        qtys2.push(b.qty);
+      }
+    }
+    $("prodGradeSum").innerHTML = PROD_GRADES.map(function (g, k) {
+      var r = rolls2[k], q = qtys2[k];
+      return '<div class="gs"><div class="gname">' + esc(prodGradeName(g)) + '</div>' +
+        '<div class="gvals">척수 <b class="' + (r ? "" : "zero") + '">' + fmtInt(r) + '</b><br>수량 <b class="' + (q ? "" : "zero") + '">' + fmtInt(q) + '</b></div></div>';
+    }).join("");
+    $("prodSumScope").textContent = lot ? "생산 LOT 기준" : "직조 상세 기준";
+    $("prodSumNote").textContent = (lot ? c.sums.capped : c.wsums.capped) ? "합계는 최대 2만 건 기준" : "";
+  }
+
+  function prodHasTerms() {
+    var c = state.prod;
+    return !!(c.q || c.from || c.to || c.customer || c.item || c.grade);
+  }
+
+  function renderProdLotTable() {
+    var rows = state.prod.lot.rows;
+    if (!rows.length) {
+      $("prodLotTbody").innerHTML = '<tr class="empty-row"><td colspan="17"><div class="empty-state">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>' +
+        '<strong>' + (prodHasTerms() ? "조건에 맞는 생산 LOT이 없습니다" : "등록된 생산 LOT이 없습니다") + '</strong>' +
+        '<span>' + (prodHasTerms() ? "검색어나 기간·등급을 바꿔 보세요." : "[신규 생산LOT]로 첫 생산일보를 등록하세요.") + '</span></div></td></tr>';
+      return;
+    }
+    $("prodLotTbody").innerHTML = rows.map(function (r) {
+      var cells = PROD_GRADES.map(function (g, i) {
+        var ro = arrAt(r.grade_rolls, i), q = arrAt(r.grade_qtys, i);
+        var has = (ro || 0) > 0 || (q || 0) > 0;
+        return '<td class="num g"><div class="g-pair' + (has ? "" : " none") + '"><b>' + (has ? fmtInt(ro) : "—") + '</b><span>' + (has ? fmtInt(q) : "") + '</span></div></td>';
+      }).join("");
+      return '<tr data-pid="' + esc(r.id) + '" tabindex="0">' +
+        '<td class="code nowrap">' + esc(r.slip_date || "") + '</td>' +
+        '<td class="code nowrap">' + esc(r.seq_no || "—") + '</td>' +
+        '<td class="num">' + (r.lot_serial == null ? "—" : esc(String(r.lot_serial))) + '</td>' +
+        '<td class="name nowrap">' + esc(prodCustName(r.customer_id) || "—") + '</td>' +
+        '<td class="nowrap sub">' + esc(prodItemName(r.product_item_id) || "—") + '</td>' +
+        '<td class="code nowrap">' + esc(r.lot_no || "—") + '</td>' + cells +
+        '<td class="num">' + fmtInt(sumArr(r.grade_rolls)) + '</td>' +
+        '<td class="num">' + fmtInt(sumArr(r.grade_qtys)) + '</td>' +
+        '<td class="num">' + (r.unit_price == null ? "—" : esc(fmtMoney(r.unit_price))) + '</td>' +
+        '<td class="num">' + (r.density == null ? "—" : esc(String(r.density))) + '</td>' +
+        '<td class="num">' + (r.total_amount == null ? "—" : esc(fmtMoney(r.total_amount))) + '</td>' +
+      '</tr>';
+    }).join("");
+  }
+
+  function renderProdWeaveTable() {
+    var rows = state.prod.weave.rows;
+    if (!rows.length) {
+      $("prodWeaveTbody").innerHTML = '<tr class="empty-row"><td colspan="11"><div class="empty-state">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg>' +
+        '<strong>' + (prodHasTerms() ? "조건에 맞는 직조 상세가 없습니다" : "등록된 직조 상세가 없습니다") + '</strong>' +
+        '<span>' + (prodHasTerms() ? "검색어나 등급을 바꿔 보세요." : "[신규 직조상세]로 전표·직기별 생산을 등록하세요.") + '</span></div></td></tr>';
+      return;
+    }
+    $("prodWeaveTbody").innerHTML = rows.map(function (r) {
+      var qt = prodQtyText(r);
+      return '<tr data-wid="' + esc(r.id) + '" tabindex="0">' +
+        '<td class="slipno nowrap">' + esc(r.slip_no || "—") + '</td>' +
+        '<td class="nowrap">' + esc(r.gubun || "—") + '</td>' +
+        '<td class="code nowrap">' + esc(r.lot_no || "—") + '</td>' +
+        '<td class="code nowrap">' + esc(r.lot_ct || "—") + '</td>' +
+        '<td class="nowrap"><span class="badge badge-blue">' + esc(prodGradeName(r.grade) || "—") + '</span></td>' +
+        '<td class="nowrap">' + esc(r.jingu || "—") + '</td>' +
+        '<td class="code nowrap">' + esc(r.seq_no || "—") + '</td>' +
+        '<td class="num">' + (r.rolls == null ? "—" : fmtInt(r.rolls)) + '</td>' +
+        '<td class="num">' + (r.qty == null ? "—" : fmtInt(r.qty)) + '</td>' +
+        '<td class="qcell" title="' + esc(qt) + '">' + esc(qt || "—") + '</td>' +
+        '<td class="code nowrap">' + esc(String(r.updated_at || "").slice(0, 10) || "—") + '</td>' +
+      '</tr>';
+    }).join("");
+  }
+
+  function renderProdCards() {
+    var c = state.prod;
+    var lot = c.tab === "lot";
+    var rows = lot ? c.lot.rows : c.weave.rows;
+    if (!rows.length) {
+      $("prodMList").innerHTML = '<div class="empty-state" style="background:#fff;border:1px dashed #dfe6f1;border-radius:13px">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>' +
+        '<strong>' + (prodHasTerms() ? "조건에 맞는 내역이 없습니다" : (lot ? "등록된 생산 LOT이 없습니다" : "등록된 직조 상세가 없습니다")) + '</strong>' +
+        '<span>' + (prodHasTerms() ? "검색어나 기간을 바꿔 보세요." : (lot ? "[신규 생산LOT]로 첫 전표를 등록하세요." : "[신규 직조상세]로 첫 줄을 등록하세요.")) + '</span></div>';
+      return;
+    }
+    if (lot) {
+      $("prodMList").innerHTML = rows.map(function (r) {
+        var chips = PROD_GRADES.map(function (g, i) {
+          var ro = arrAt(r.grade_rolls, i), q = arrAt(r.grade_qtys, i);
+          if (!((ro || 0) > 0 || (q || 0) > 0)) return "";
+          return '<span class="chip accent">' + esc(prodGradeName(g)) + ' <b>' + fmtInt(ro) + '</b>/' + fmtInt(q) + '</span>';
+        }).join("");
+        return '<article class="m-card" data-pid="' + esc(r.id) + '" role="button" tabindex="0" aria-label="' + esc("생산 LOT " + (r.lot_no || r.seq_no || "")) + '">' +
+          '<div class="m-top"><span class="m-date">' + esc(r.slip_date || "") + '</span>' +
+            '<span class="badge badge-blue">' + esc(r.seq_no || "전표—") + (r.lot_serial == null ? "" : " · " + esc(String(r.lot_serial))) + '</span>' +
+          '</div>' +
+          '<div class="m-yarn">' + esc(r.lot_no || "LOT 미지정") + '</div>' +
+          '<div class="m-route"><span>' + esc(prodCustName(r.customer_id) || "거래처 없음") + '</span><span class="arrow">·</span><span>' + esc(prodItemName(r.product_item_id) || "품목 없음") + '</span></div>' +
+          '<div class="m-stats">' + (chips || '<span class="chip">등급 수량 없음</span>') + '</div>' +
+          '<div class="m-foot"><span>합계 ' + fmtInt(sumArr(r.grade_rolls)) + '척 · ' + fmtInt(sumArr(r.grade_qtys)) + '</span><span>' + (r.total_amount == null ? "" : esc(fmtMoney(r.total_amount)) + "원") + '</span></div>' +
+        '</article>';
+      }).join("");
+    } else {
+      $("prodMList").innerHTML = rows.map(function (r) {
+        var qt = prodQtyText(r);
+        return '<article class="m-card" data-wid="' + esc(r.id) + '" role="button" tabindex="0" aria-label="' + esc("직조 상세 " + (r.slip_no || "")) + '">' +
+          '<div class="m-top"><span class="m-date">' + esc(r.slip_no || "") + '</span>' +
+            '<span class="badge badge-blue">' + esc(prodGradeName(r.grade) || "등급 없음") + '</span>' +
+          '</div>' +
+          '<div class="m-yarn">' + esc(r.lot_no || "LOT 미지정") + (r.lot_ct ? ' <span class="badge badge-gray">차수 ' + esc(r.lot_ct) + '</span>' : '') + '</div>' +
+          '<div class="m-route"><span>' + esc(r.gubun || "구분 없음") + '</span><span class="arrow">·</span><span>직기 ' + esc(r.jingu || "—") + '</span><span class="arrow">·</span><span>일련 ' + esc(r.seq_no || "—") + '</span></div>' +
+          '<div class="m-stats">' +
+            (r.rolls != null ? '<span class="chip">척수 <b>' + fmtInt(r.rolls) + '</b></span>' : '') +
+            (r.qty != null ? '<span class="chip accent">수량 <b>' + fmtInt(r.qty) + '</b></span>' : '') +
+            (qt ? '<span class="chip">' + esc(qt) + '</span>' : '') +
+          '</div>' +
+        '</article>';
+      }).join("");
+    }
+  }
+
+  function renderProdPager() {
+    var c = state.prod.tab === "lot" ? state.prod.lot : state.prod.weave;
+    var pages = Math.max(1, Math.ceil(c.total / c.size));
+    var start = c.total ? (c.page - 1) * c.size + 1 : 0;
+    var end = Math.min(c.total, c.page * c.size);
+    $("prodPager").innerHTML =
+      '<span class="pager-info">' + (c.total ? start + "–" + end + " / " : "") + fmtInt(c.total) + '건</span>' +
+      '<span class="spacer"></span>' +
+      '<label class="sync-note" for="prodPageSize">표시</label>' +
+      '<select class="input" id="prodPageSize">' + [20, 50, 100].map(function (n) {
+        return '<option value="' + n + '"' + (n === c.size ? " selected" : "") + '>' + n + '건</option>';
+      }).join("") + '</select>' +
+      '<button type="button" class="page-btn" id="prodPrev" aria-label="이전 페이지"' + (c.page <= 1 ? " disabled" : "") + '>‹</button>' +
+      '<span class="pager-info">' + c.page + ' / ' + pages + '</span>' +
+      '<button type="button" class="page-btn" id="prodNext" aria-label="다음 페이지"' + (c.page >= pages ? " disabled" : "") + '>›</button>';
+    $("prodPrev").addEventListener("click", function () {
+      if (c.page > 1) { c.page--; reloadProd(); }
+    });
+    $("prodNext").addEventListener("click", function () {
+      if (c.page < pages) { c.page++; reloadProd(); }
+    });
+    $("prodPageSize").addEventListener("change", function () {
+      c.size = toInt(this.value) || 20;
+      c.page = 1;
+      reloadProd();
+    });
+  }
+
+  function reloadProd() { if (state.prod.tab === "lot") loadProdLot(true); else loadProdWeave(true); }
+
+  /* ---------- 공통 찾기 ---------- */
+  function prodLotFind(id) {
+    var pools = [state.prod.lot.rows, state.prod.preview.lot];
+    for (var p = 0; p < pools.length; p++) {
+      for (var i = 0; i < pools[p].length; i++) if (pools[p][i].id === id) return pools[p][i];
+    }
+    return null;
+  }
+  function prodWeaveFind(id) {
+    var pools = [state.prod.weave.rows, state.prod.preview.weave];
+    for (var p = 0; p < pools.length; p++) {
+      for (var i = 0; i < pools[p].length; i++) if (pools[p][i].id === id) return pools[p][i];
+    }
+    return null;
+  }
+
+  /* ---------- 참조 확인 ---------- */
+  async function prodLotReferences(r) {
+    if (PREVIEW) return [];
+    var lot = String(r.lot_no || "").trim();
+    if (!lot) return [];
+    var jobs = PROD_LOT_REFS.map(function (ref) {
+      return state.sb.from(ref[0]).select("id", { count: "exact", head: true }).eq("lot_no", lot)
+        .then(function (res) { return { label: ref[1], count: res.error ? 0 : (res.count || 0) }; })
+        .catch(function () { return { label: ref[1], count: 0 }; });
+    });
+    return (await Promise.all(jobs)).filter(function (x) { return x.count > 0; });
+  }
+
+  async function prodLinkedWeave(r) {
+    var lot = String(r.lot_no || "").trim();
+    if (!lot) return { count: 0, rows: [] };
+    if (PREVIEW) {
+      var list = (state.prod.preview.weave || []).filter(function (x) { return String(x.lot_no || "") === lot; });
+      return { count: list.length, rows: list }; };
+    var head = await state.sb.from("weaving_logs").select("id", { count: "exact", head: true }).eq("lot_no", lot);
+    var count = head.error ? 0 : (head.count || 0);
+    var rows = [];
+    if (count) {
+      var res = await state.sb.from("weaving_logs")
+        .select("id,slip_no,gubun,lot_ct,grade,jingu,seq_no,rolls,qty")
+        .eq("lot_no", lot).order("slip_no", { ascending: true }).limit(10);
+      rows = res.error ? [] : (res.data || []);
+    }
+    return { count: count, rows: rows };
+  }
+
+  /* ---------- 상세 ---------- */
+  async function openProdLotDetail(id) {
+    var r = prodLotFind(id);
+    if (!r) return;
+    state.prod.lot.selected = r;
+    $("prodLotDetailTitle").textContent = "LOT " + (r.lot_no || "—");
+    $("prodLotDetailDate").textContent = r.slip_date || "일자 없음";
+    $("prodLotDetailSeq").textContent = "전표 " + (r.seq_no || "—") + (r.lot_serial == null ? "" : " · 순번 " + r.lot_serial);
+    $("prodLotDetailSub").textContent = [prodCustName(r.customer_id), prodItemName(r.product_item_id)].filter(Boolean).join(" · ") || "생산일보 상세";
+
+    var gradeCells = PROD_GRADES.map(function (g, i) {
+      var ro = arrAt(r.grade_rolls, i), q = arrAt(r.grade_qtys, i);
+      var has = (ro || 0) > 0 || (q || 0) > 0;
+      return kvCell(prodGradeName(g), has ? fmtInt(ro) + "척 · " + fmtInt(q) + "수" : "");
+    }).join("");
+    $("prodLotDetailBody").innerHTML =
+      '<div class="kv-section"><h4>전표 정보</h4><div class="kv-grid">' +
+        kvCell("일자", r.slip_date) +
+        kvCell("전표번호", r.seq_no) +
+        kvCell("LOT 순번", r.lot_serial == null ? "" : String(r.lot_serial)) +
+        kvCell("LOT NO", r.lot_no) +
+        kvCell("소요타입", r.consumption_type == null ? "" : (Number(r.consumption_type) === 1 ? "1 · 경사" : Number(r.consumption_type) === 2 ? "2 · 위사" : String(r.consumption_type))) +
+        kvCell("등록일", fmtDateTime(r.created_at)) +
+      '</div></div>' +
+      '<div class="kv-section"><h4>거래처 · 생지품목</h4><div class="kv-grid">' +
+        kvCell("거래처", prodCustName(r.customer_id), "wide") +
+        kvCell("생지품목", prodItemLabel(r.product_item_id), "wide") +
+      '</div></div>' +
+      '<div class="kv-section"><h4>등급별 척수 · 수량</h4><div class="kv-grid">' + gradeCells + '</div>' +
+        '<div class="kv-grid" style="margin-top:7px">' +
+          kvCell("합계 척수", fmtInt(sumArr(r.grade_rolls)) + " 척") +
+          kvCell("합계 수량", fmtInt(sumArr(r.grade_qtys))) +
+        '</div>' +
+      '</div>' +
+      '<div class="kv-section"><h4>금액 · 기타</h4><div class="kv-grid">' +
+        kvCell("T단가", r.unit_price == null ? "" : fmtMoney(r.unit_price) + " 원") +
+        kvCell("밀도", r.density == null ? "" : String(r.density)) +
+        kvCell("총금액", r.total_amount == null ? "" : fmtMoney(r.total_amount) + " 원") +
+        kvCell("작업수량", r.work_qty == null ? "" : fmtInt(r.work_qty)) +
+        kvCell("SJUNT", r.sjunt == null ? "" : String(r.sjunt)) +
+        kvCell("비고", r.note, "full") +
+      '</div></div>' +
+      '<div class="kv-section" id="prodLotLinkSection" hidden><h4>연결 직조 상세 (weaving_logs)</h4>' +
+        '<div class="link-list" id="prodLotLinkBox"></div>' +
+      '</div>';
+
+    $("prodLotDetailMeta").textContent = "등록 " + fmtDateTime(r.created_at) + " · 최근 수정 " + fmtDateTime(r.updated_at);
+    $("prodLotDetailDelete").hidden = !canDelete();
+    $("prodLotDetailEdit").hidden = !canEdit();
+    openModal("prodLotDetailModal");
+
+    var linked = await prodLinkedWeave(r);
+    var refs = await prodLotReferences(r);
+    var total = refs.reduce(function (n, x) { return n + x.count; }, 0);
+    var meta = $("prodLotDetailMeta");
+    if (meta) {
+      meta.textContent = "등록 " + fmtDateTime(r.created_at) + " · 최근 수정 " + fmtDateTime(r.updated_at) +
+        (total ? " · 같은 LOT 참조 " + refs.map(function (x) { return x.label + " " + fmtInt(x.count) + "건"; }).join(" · ") : " · 참조하는 출고·수불 기록이 없습니다");
+    }
+    if (!linked.count) return;
+    var sec = $("prodLotLinkSection");
+    if (!sec || !state.prod.lot.selected || state.prod.lot.selected.id !== r.id) return;
+    sec.hidden = false;
+    $("prodLotLinkBox").innerHTML = linked.rows.map(function (x) {
+      return '<div class="link-row"><span class="badge badge-gray">' + esc(x.grade || "—") + '</span>' +
+        '<span>' + esc(x.slip_no || "") + '</span><span class="sub">직기 ' + esc(x.jingu || "—") + ' · 일련 ' + esc(x.seq_no || "—") + '</span>' +
+        '<span class="sp"></span><span>' + fmtInt(x.rolls) + '척 · ' + fmtInt(x.qty) + '</span></div>';
+    }).join("") + (linked.count > linked.rows.length ? '<div class="link-row"><span class="sub">외 ' + fmtInt(linked.count - linked.rows.length) + '건</span></div>' : "");
+  }
+
+  async function openProdWeaveDetail(id) {
+    var r = prodWeaveFind(id);
+    if (!r) return;
+    state.prod.weave.selected = r;
+    $("prodWeaveDetailTitle").textContent = "직조 상세";
+    $("prodWeaveDetailSlip").textContent = r.slip_no || "전표—";
+    $("prodWeaveDetailGrade").textContent = prodGradeName(r.grade) || "등급—";
+    $("prodWeaveDetailSub").textContent = [r.lot_no, r.gubun ? "구분 " + r.gubun : "", r.jingu ? "직기 " + r.jingu : ""].filter(Boolean).join(" · ") || "직조 생산 상세";
+
+    var qs = [];
+    if (r.detail_qty && r.detail_qty.length) {
+      Array.prototype.forEach.call(r.detail_qty, function (v, i) {
+        if (v != null && Number(v) !== 0) qs.push(kvCell("Q" + (i + 1), fmtInt(v)));
+      });
+    }
+    if (!qs.length) qs.push(kvCell("상세 수량", "", "full"));
+    $("prodWeaveDetailBody").innerHTML =
+      '<div class="kv-section"><h4>전표 정보</h4><div class="kv-grid">' +
+        kvCell("전표번호", r.slip_no) +
+        kvCell("구분", r.gubun) +
+        kvCell("일련번호", r.seq_no) +
+        kvCell("LOT NO", r.lot_no) +
+        kvCell("LOT 차수", r.lot_ct) +
+        kvCell("등급", prodGradeName(r.grade)) +
+        kvCell("직기 (JINGU)", r.jingu) +
+        kvCell("등록일", fmtDateTime(r.created_at)) +
+      '</div></div>' +
+      '<div class="kv-section"><h4>수량</h4><div class="kv-grid">' +
+        kvCell("척수", r.rolls == null ? "" : fmtInt(r.rolls) + " 척") +
+        kvCell("수량", r.qty == null ? "" : fmtInt(r.qty)) +
+      '</div></div>' +
+      '<div class="kv-section"><h4>상세 수량 (Q1~Q10)</h4><div class="kv-grid">' + qs.join("") + '</div></div>';
+    $("prodWeaveDetailMeta").textContent = "등록 " + fmtDateTime(r.created_at) + " · 최근 수정 " + fmtDateTime(r.updated_at);
+    $("prodWeaveDetailDelete").hidden = !canDelete();
+    $("prodWeaveDetailEdit").hidden = !canEdit();
+    openModal("prodWeaveDetailModal");
+  }
+
+  /* ---------- 등록·수정 : 생산 LOT ---------- */
+  function clearProdLotErrors() {
+    Array.prototype.forEach.call(document.querySelectorAll("#prodLotForm [data-plderr]"), function (el) { el.textContent = ""; });
+    Array.prototype.forEach.call(document.querySelectorAll("#prodLotForm .input.invalid"), function (el) { el.classList.remove("invalid"); });
+  }
+  function setProdLotError(id, msg) {
+    var err = document.querySelector('#prodLotForm [data-plderr="' + id + '"]');
+    if (err) err.textContent = msg;
+    var input = $(id);
+    if (input) { input.classList.add("invalid"); if (input.focus) input.focus(); }
+  }
+
+  function prodLotCalc() {
+    var r = 0, q = 0;
+    for (var i = 0; i < PROD_GRADES.length; i++) {
+      r += toInt($("pldR" + i).value);
+      q += toInt($("pldQ" + i).value);
+    }
+    $("pldSumRolls").textContent = fmtInt(r);
+    $("pldSumQtys").textContent = fmtInt(q);
+    var unit = numOrNull($("pldUnitPrice").value), den = numOrNull($("pldDensity").value);
+    var note = $("pldCalcNote");
+    if (!note) return;
+    if (q && unit != null && den != null) {
+      note.textContent = "참고 계산: 합계수량 × T단가 × 밀도 = " + fmtMoney(round3(q * unit * den)) + "원 (원본 일보의 금액 산식으로 보이나 확정 전이므로, 총금액은 직접 입력한 값만 저장합니다.)";
+    } else {
+      note.textContent = "총금액은 원본 화면처럼 직접 입력한 값만 저장합니다. 수량·T단가·밀도를 채우면 참고 계산만 표시합니다.";
+    }
+  }
+
+  function openProdLotEdit(rec) {
+    if (!canEdit()) { toast("등록 권한이 없습니다."); return; }
+    if (PREVIEW) { toast("미리보기 모드입니다. 실제 저장은 로그인 후 가능합니다."); return; }
+    state.prod.lot.editing = rec || null;
+    $("prodLotEditTitle").textContent = rec ? "생산 LOT 수정" : "신규 생산 LOT 등록";
+    $("prodLotEditSub").textContent = rec
+      ? "일자·전표·LOT 순번이 같은 묶음은 중복될 수 없습니다. 등급별 척수·수량을 고칠 수 있습니다."
+      : "전표번호를 비우면 일자별 4자리로 자동 채번합니다. 등급별 척수·수량을 입력하세요.";
+    $("prodLotFormNote").textContent = rec ? (rec.slip_date || "") + " · 전표 " + (rec.seq_no || "—") + " · 순번 " + (rec.lot_serial == null ? "-" : rec.lot_serial) : "";
+    var v = function (x) { return x == null ? "" : x; };
+    $("pldDate").value = rec ? v(rec.slip_date) : todayStr();
+    $("pldSeq").value = rec ? v(rec.seq_no) : "";
+    $("pldSerial").value = rec && rec.lot_serial != null ? rec.lot_serial : "";
+    $("pldLotNo").value = rec ? v(rec.lot_no) : "";
+    $("pldConsType").value = rec && rec.consumption_type != null ? String(rec.consumption_type) : "";
+    $("pldCust").value = rec ? prodCustName(rec.customer_id) : "";
+    $("pldItem").value = rec ? prodItemName(rec.product_item_id) : "";
+    for (var i = 0; i < PROD_GRADES.length; i++) {
+      var ro = rec ? arrAt(rec.grade_rolls, i) : null;
+      var q = rec ? arrAt(rec.grade_qtys, i) : null;
+      $("pldR" + i).value = ro == null ? "" : ro;
+      $("pldQ" + i).value = q == null ? "" : q;
+    }
+    $("pldUnitPrice").value = rec && rec.unit_price != null ? rec.unit_price : "";
+    $("pldDensity").value = rec && rec.density != null ? rec.density : "";
+    $("pldTotalAmount").value = rec && rec.total_amount != null ? rec.total_amount : "";
+    $("pldWorkQty").value = rec && rec.work_qty != null ? rec.work_qty : "";
+    $("pldSjunt").value = rec && rec.sjunt != null ? rec.sjunt : "";
+    $("pldNote").value = rec ? v(rec.note) : "";
+    clearProdLotErrors();
+    prodLotCalc();
+    $("prodLotFormScroll").scrollTop = 0;
+    openModal("prodLotEditModal");
+    setTimeout(function () { $("pldSeq").focus(); }, 60);
+    if (!rec) fillProdLotNumbers();
+  }
+
+  async function nextProdSeq(date) {
+    var res = await state.sb.from("fabric_grades").select("seq_no").eq("slip_date", date).order("seq_no", { ascending: false }).limit(50);
+    var max = 0;
+    (res.error ? [] : (res.data || [])).forEach(function (r) {
+      var m = String(r.seq_no || "").match(/^(\d+)$/);
+      if (m) max = Math.max(max, parseInt(m[1], 10) || 0);
+    });
+    return pad(max + 1, 4);
+  }
+
+  async function nextProdLotSerial(date, seq) {
+    var res = await state.sb.from("fabric_grades").select("lot_serial").eq("slip_date", date).eq("seq_no", seq)
+      .order("lot_serial", { ascending: false }).limit(1);
+    if (!res.error && res.data && res.data[0]) return (Number(res.data[0].lot_serial) || 0) + 1;
+    return 1;
+  }
+
+  async function fillProdLotNumbers() {
+    var date = $("pldDate").value;
+    if (!date) return;
+    try {
+      if (!$("pldSeq").value.trim()) {
+        var seq = await nextProdSeq(date);
+        if (!$("pldSeq").value.trim()) $("pldSeq").value = seq;
+      }
+      var seqNo = $("pldSeq").value.trim();
+      if (seqNo && !$("pldSerial").value) {
+        var serial = await nextProdLotSerial(date, seqNo);
+        if (!$("pldSerial").value) $("pldSerial").value = serial;
+      }
+    } catch (e) {}
+  }
+
+  function prodCustByInput(v) {
+    var name = String(v || "").trim().toLowerCase();
+    if (!name) return null;
+    for (var i = 0; i < state.customers.length; i++) {
+      if (String(state.customers[i].name || "").trim().toLowerCase() === name) return state.customers[i];
+    }
+    return null;
+  }
+  function prodItemByInput(v) {
+    var name = String(v || "").trim().toLowerCase();
+    if (!name) return null;
+    for (var i = 0; i < state.items.length; i++) {
+      if (String(state.items[i].name || "").trim().toLowerCase() === name) return state.items[i];
+    }
+    return null;
+  }
+
+  function readProdLotForm() {
+    var rolls = [], qtys = [];
+    for (var i = 0; i < PROD_GRADES.length; i++) {
+      rolls.push(toInt($("pldR" + i).value));
+      qtys.push(toInt($("pldQ" + i).value));
+    }
+    return {
+      date: $("pldDate").value,
+      seq: $("pldSeq").value.trim(),
+      serial: $("pldSerial").value.trim(),
+      lotNo: $("pldLotNo").value.trim(),
+      consType: $("pldConsType").value,
+      cust: $("pldCust").value.trim(),
+      item: $("pldItem").value.trim(),
+      rolls: rolls,
+      qtys: qtys,
+      unitPrice: $("pldUnitPrice").value.trim(),
+      density: $("pldDensity").value.trim(),
+      totalAmount: $("pldTotalAmount").value.trim(),
+      workQty: $("pldWorkQty").value.trim(),
+      sjunt: $("pldSjunt").value.trim(),
+      note: $("pldNote").value.trim()
+    };
+  }
+
+  function validateProdLot(d) {
+    clearProdLotErrors();
+    if (!d.date) return { id: "pldDate", msg: "일자를 입력하세요." };
+    if (!d.seq) return { id: "pldSeq", msg: "전표번호를 입력하세요." };
+    if (!/^[0-9A-Za-z가-힣_-]{1,20}$/.test(d.seq)) return { id: "pldSeq", msg: "전표번호는 영문·숫자·한글 20자 이내입니다." };
+    var serial = toInt(d.serial);
+    if (!d.serial || serial < 1) return { id: "pldSerial", msg: "LOT 순번은 1 이상 숫자로 입력하세요." };
+    if (d.cust && !prodCustByInput(d.cust)) return { id: "pldCust", msg: "등록된 거래처가 없습니다. 업체관리에서 먼저 등록하세요." };
+    if (d.item && !prodItemByInput(d.item)) return { id: "pldItem", msg: "등록된 품목이 없습니다. 품목관리에서 먼저 등록하세요." };
+    for (var i = 0; i < PROD_GRADES.length; i++) {
+      if (d.rolls[i] < 0 || d.qtys[i] < 0) return { id: "pldR" + i, msg: "척수·수량은 0 이상 숫자로 입력하세요." };
+    }
+    var nums = [["pldUnitPrice", d.unitPrice, "T단가"], ["pldDensity", d.density, "밀도"], ["pldTotalAmount", d.totalAmount, "총금액"], ["pldWorkQty", d.workQty, "작업수량"], ["pldSjunt", d.sjunt, "SJUNT"]];
+    for (var j = 0; j < nums.length; j++) {
+      if (nums[j][1] !== "" && isNaN(Number(nums[j][1]))) return { id: nums[j][0], msg: nums[j][2] + "은 숫자로 입력하세요." };
+    }
+    if (d.workQty !== "" && toInt(d.workQty) < 0) return { id: "pldWorkQty", msg: "작업수량은 0 이상 숫자로 입력하세요." };
+    return null;
+  }
+
+  async function prodLotDuplicate(date, seq, serial, exceptId) {
+    var res = await state.sb.from("fabric_grades").select("id,seq_no,lot_serial,lot_no")
+      .eq("slip_date", date).eq("seq_no", seq).eq("lot_serial", serial).limit(5);
+    if (res.error) throw res.error;
+    return (res.data || []).filter(function (x) { return x.id !== exceptId; })[0] || null;
+  }
+
+  async function submitProdLot(e) {
+    if (e) e.preventDefault();
+    if (PREVIEW) { toast("미리보기 모드입니다. 실제 저장은 로그인 후 가능합니다."); return; }
+    if (!canEdit()) { toast("등록 권한이 없습니다."); return; }
+    var d = readProdLotForm();
+    var bad = validateProdLot(d);
+    if (bad) { setProdLotError(bad.id, bad.msg); toast(bad.msg); return; }
+    var btn = $("prodLotFormSave");
+    btn.disabled = true; btn.textContent = "저장 중…";
+    try {
+      var editing = state.prod.lot.editing;
+      var serial = toInt(d.serial);
+      var dup = await prodLotDuplicate(d.date, d.seq, serial, editing ? editing.id : null);
+      if (dup) {
+        var msg = d.date + " · 전표 " + d.seq + " · 순번 " + serial + "에 이미 LOT이 있습니다 (" + (dup.lot_no || "LOT NO 없음") + "). 전표번호나 순번을 확인하세요.";
+        setProdLotError("pldSerial", msg);
+        toast("같은 일자·전표·순번이 이미 있습니다.");
+        return;
+      }
+      var cust = prodCustByInput(d.cust), item = prodItemByInput(d.item);
+      var payload = {
+        slip_date: d.date,
+        seq_no: d.seq,
+        lot_serial: serial,
+        lot_no: d.lotNo || null,
+        customer_id: cust ? cust.id : null,
+        product_item_id: item ? item.id : null,
+        consumption_type: intOrNull(d.consType),
+        grade_rolls: d.rolls,
+        grade_qtys: d.qtys,
+        total_amount: numOrNull(d.totalAmount),
+        density: numOrNull(d.density),
+        unit_price: numOrNull(d.unitPrice),
+        work_qty: intOrNull(d.workQty),
+        sjunt: numOrNull(d.sjunt),
+        note: d.note || null
+      };
+      if (editing) {
+        var up = await state.sb.from("fabric_grades").update(payload).eq("id", editing.id);
+        if (up.error) throw up.error;
+        toast("생산 LOT를 수정했습니다 · " + d.date + " / " + (d.lotNo || d.seq));
+      } else {
+        payload.company_id = state.profile.company_id;
+        payload.created_by = state.user ? state.user.id : null;
+        var ins = await state.sb.from("fabric_grades").insert(payload);
+        if (ins.error) throw ins.error;
+        toast("생산 LOT를 등록했습니다 · " + d.date + " / 전표 " + d.seq + " / 순번 " + serial);
+      }
+      closeModal("prodLotEditModal");
+      if ($("prodLotDetailModal").classList.contains("open")) closeModal("prodLotDetailModal");
+      state.prod.lot.editing = null;
+      state.prod.lot.selected = null;
+      await afterProdChange();
+    } catch (err) {
+      if (err && err.code === "23505") {
+        setProdLotError("pldSerial", "같은 일자·전표·순번의 LOT이 이미 있습니다. 순번을 바꾸세요.");
+        toast("같은 일자·전표·순번이 이미 있습니다.");
+      } else if (err && err.code === "23503") {
+        toast("연결된 거래처·품목을 먼저 확인하세요.");
+      } else {
+        toast(errorText(err));
+      }
+    } finally {
+      btn.disabled = false; btn.textContent = "저장";
+    }
+  }
+
+  async function afterProdChange() {
+    await loadProdLot(true);
+    if (state.prod.weave.loaded) await loadProdWeave(true);
+    buildProdCustOptions();
+    buildProdItemOptions();
+    loadProdGubuns();
+  }
+
+  async function deleteProdLot(id) {
+    var r = prodLotFind(id);
+    if (!r) return;
+    if (!canDelete()) { toast("삭제 권한이 없습니다."); return; }
+    if (PREVIEW) { toast("미리보기 모드입니다. 실제 삭제는 로그인 후 가능합니다."); return; }
+    var refs = await prodLotReferences(r);
+    var total = refs.reduce(function (n, x) { return n + x.count; }, 0);
+    if (total > 0) {
+      await confirmDialog({
+        title: "삭제할 수 없습니다",
+        message: "LOT " + (r.lot_no || "(LOT NO 없음)") + "는 " +
+          refs.map(function (x) { return x.label + " " + fmtInt(x.count) + "건"; }).join(" · ") +
+          "에서 참조 중입니다. 출고·수불 기록을 먼저 정리해야 생산 LOT를 삭제할 수 있습니다.",
+        confirm: "확인",
+        danger: false
+      });
+      return;
+    }
+    var linked = await prodLinkedWeave(r);
+    var ok;
+    if (linked.count > 0) {
+      ok = await confirmDialog({
+        title: "생산 LOT 삭제",
+        message: r.slip_date + " 전표 " + (r.seq_no || "—") + " 순번 " + (r.lot_serial == null ? "-" : r.lot_serial) + "을(를) 지웁니다. 같은 LOT NO(‘" + (r.lot_no || "") + "’)의 직조 상세 " + fmtInt(linked.count) + "건도 함께 삭제됩니다.",
+        confirm: "함께 삭제",
+        danger: true
+      });
+    } else {
+      ok = await confirmDialog({
+        title: "생산 LOT 삭제",
+        message: r.slip_date + " 전표 " + (r.seq_no || "—") + " 순번 " + (r.lot_serial == null ? "-" : r.lot_serial) + "을(를) DB에서 삭제할까요? 참조하는 출고·수불 기록이 없습니다.",
+        confirm: "삭제",
+        danger: true
+      });
+    }
+    if (!ok) return;
+    try {
+      if (linked.count > 0) {
+        var delW = await state.sb.from("weaving_logs").delete().eq("lot_no", String(r.lot_no || "").trim());
+        if (delW.error) throw delW.error;
+      }
+      var del = await state.sb.from("fabric_grades").delete().eq("id", id);
+      if (del.error) throw del.error;
+      closeModal("prodLotDetailModal");
+      state.prod.lot.selected = null;
+      toast("생산 LOT를 삭제했습니다 · " + (r.slip_date || ""));
+      await afterProdChange();
+    } catch (err) {
+      if (err && err.code === "23503") toast("다른 기록이 참조 중이라 삭제할 수 없습니다.");
+      else toast(errorText(err));
+    }
+  }
+
+  /* ---------- 등록·수정 : 직조 상세 ---------- */
+  function clearProdWeaveErrors() {
+    Array.prototype.forEach.call(document.querySelectorAll("#prodWeaveForm [data-pwderr]"), function (el) { el.textContent = ""; });
+    Array.prototype.forEach.call(document.querySelectorAll("#prodWeaveForm .input.invalid"), function (el) { el.classList.remove("invalid"); });
+  }
+  function setProdWeaveError(id, msg) {
+    var err = document.querySelector('#prodWeaveForm [data-pwderr="' + id + '"]');
+    if (err) err.textContent = msg;
+    var input = $(id);
+    if (input) { input.classList.add("invalid"); if (input.focus) input.focus(); }
+  }
+
+  function openProdWeaveEdit(rec) {
+    if (!canEdit()) { toast("등록 권한이 없습니다."); return; }
+    if (PREVIEW) { toast("미리보기 모드입니다. 실제 저장은 로그인 후 가능합니다."); return; }
+    state.prod.weave.editing = rec || null;
+    $("prodWeaveEditTitle").textContent = rec ? "직조 상세 수정" : "신규 직조 상세 등록";
+    $("prodWeaveEditSub").textContent = rec
+      ? "전표·LOT차수·등급·직기·일련번호 조합은 중복될 수 없습니다. 수량과 Q1~Q10을 고칠 수 있습니다."
+      : "전표번호를 비우면 YYMM-0001 형식으로 자동 채번합니다. LOT 차수·등급·직기는 필수입니다.";
+    $("prodWeaveFormNote").textContent = rec ? "전표 " + (rec.slip_no || "—") + " · " + (rec.grade || "") + " · 직기 " + (rec.jingu || "—") : "";
+    var v = function (x) { return x == null ? "" : x; };
+    $("pwdSlipNo").value = rec ? v(rec.slip_no) : "";
+    $("pwdGubun").value = rec ? v(rec.gubun) : "생산";
+    $("pwdSeq").value = rec ? v(rec.seq_no) : "";
+    $("pwdLotNo").value = rec ? v(rec.lot_no) : "";
+    $("pwdLotCt").value = rec ? v(rec.lot_ct) : "";
+    $("pwdGrade").innerHTML = prodGradeOptionHtml(rec ? rec.grade : "", "— 선택 —");
+    $("pwdGrade").value = rec && rec.grade ? rec.grade : "";
+    $("pwdJingu").value = rec ? v(rec.jingu) : "";
+    $("pwdRolls").value = rec && rec.rolls != null ? rec.rolls : "";
+    $("pwdQty").value = rec && rec.qty != null ? rec.qty : "";
+    for (var i = 0; i < 10; i++) {
+      var qv = rec ? arrAt(rec.detail_qty, i) : null;
+      $("pwdQ" + i).value = qv == null ? "" : qv;
+    }
+    clearProdWeaveErrors();
+    $("prodWeaveFormScroll").scrollTop = 0;
+    openModal("prodWeaveEditModal");
+    setTimeout(function () { $(rec ? "pwdRolls" : "pwdLotCt").focus(); }, 60);
+    if (!rec) fillProdWeaveNumbers();
+  }
+
+  async function nextProdWeaveSlipNo() {
+    var d = todayStr();
+    var prefix = d.slice(2, 4) + d.slice(5, 7);
+    var res = await state.sb.from("weaving_logs").select("slip_no")
+      .like("slip_no", prefix + "-%").order("slip_no", { ascending: false }).limit(1);
+    var n = 0;
+    if (!res.error && res.data && res.data[0] && res.data[0].slip_no) {
+      var m = String(res.data[0].slip_no).match(/(\d+)\s*$/);
+      if (m) n = parseInt(m[1], 10) || 0;
+    }
+    return prefix + "-" + pad(n + 1, 4);
+  }
+
+  async function nextProdWeaveSeq(slipNo) {
+    var res = await state.sb.from("weaving_logs").select("seq_no").eq("slip_no", slipNo)
+      .order("seq_no", { ascending: false }).limit(20);
+    var max = 0;
+    (res.error ? [] : (res.data || [])).forEach(function (r) {
+      var m = String(r.seq_no || "").match(/^(\d+)$/);
+      if (m) max = Math.max(max, parseInt(m[1], 10) || 0);
+    });
+    return pad(max + 1, 3);
+  }
+
+  async function fillProdWeaveNumbers() {
+    try {
+      if (!$("pwdSlipNo").value.trim()) {
+        var no = await nextProdWeaveSlipNo();
+        if (!$("pwdSlipNo").value.trim()) $("pwdSlipNo").value = no;
+      }
+      var slip = $("pwdSlipNo").value.trim();
+      if (slip && !$("pwdSeq").value.trim()) {
+        var seq = await nextProdWeaveSeq(slip);
+        if (!$("pwdSeq").value.trim()) $("pwdSeq").value = seq;
+      }
+    } catch (e) {}
+  }
+
+  function readProdWeaveForm() {
+    var qs = [];
+    for (var i = 0; i < 10; i++) qs.push(toInt($("pwdQ" + i).value));
+    return {
+      slipNo: $("pwdSlipNo").value.trim(),
+      gubun: $("pwdGubun").value.trim(),
+      seq: $("pwdSeq").value.trim(),
+      lotNo: $("pwdLotNo").value.trim(),
+      lotCt: $("pwdLotCt").value.trim(),
+      grade: $("pwdGrade").value,
+      jingu: $("pwdJingu").value.trim(),
+      rolls: $("pwdRolls").value.trim(),
+      qty: $("pwdQty").value.trim(),
+      qs: qs
+    };
+  }
+
+  function validateProdWeave(d) {
+    clearProdWeaveErrors();
+    if (!d.slipNo) return { id: "pwdSlipNo", msg: "전표번호를 입력하세요." };
+    if (!/^[0-9A-Za-z가-힣_-]{1,20}$/.test(d.slipNo)) return { id: "pwdSlipNo", msg: "전표번호는 영문·숫자·한글 20자 이내입니다." };
+    if (!d.gubun) return { id: "pwdGubun", msg: "구분을 입력하세요." };
+    if (!d.seq) return { id: "pwdSeq", msg: "일련번호를 입력하세요." };
+    if (!d.lotCt) return { id: "pwdLotCt", msg: "LOT 차수를 입력하세요. (원본 LOTCT)" };
+    if (!d.grade) return { id: "pwdGrade", msg: "등급을 선택하세요." };
+    if (!d.jingu) return { id: "pwdJingu", msg: "직기(JINGU)를 입력하세요." };
+    if (d.rolls !== "" && (isNaN(Number(d.rolls)) || Number(d.rolls) < 0)) return { id: "pwdRolls", msg: "척수는 0 이상 숫자로 입력하세요." };
+    if (d.qty !== "" && (isNaN(Number(d.qty)) || Number(d.qty) < 0)) return { id: "pwdQty", msg: "수량은 0 이상 숫자로 입력하세요." };
+    return null;
+  }
+
+  async function prodWeaveDuplicate(d, exceptId) {
+    var res = await state.sb.from("weaving_logs").select("id,slip_no,lot_ct,grade,jingu,seq_no")
+      .eq("gubun", d.gubun).eq("slip_no", d.slipNo).eq("lot_ct", d.lotCt).eq("grade", d.grade).eq("jingu", d.jingu).eq("seq_no", d.seq).limit(5);
+    if (res.error) throw res.error;
+    return (res.data || []).filter(function (x) { return x.id !== exceptId; })[0] || null;
+  }
+
+  async function submitProdWeave(e) {
+    if (e) e.preventDefault();
+    if (PREVIEW) { toast("미리보기 모드입니다. 실제 저장은 로그인 후 가능합니다."); return; }
+    if (!canEdit()) { toast("등록 권한이 없습니다."); return; }
+    var d = readProdWeaveForm();
+    var bad = validateProdWeave(d);
+    if (bad) { setProdWeaveError(bad.id, bad.msg); toast(bad.msg); return; }
+    var btn = $("prodWeaveFormSave");
+    btn.disabled = true; btn.textContent = "저장 중…";
+    try {
+      var editing = state.prod.weave.editing;
+      var dup = await prodWeaveDuplicate(d, editing ? editing.id : null);
+      if (dup) {
+        setProdWeaveError("pwdSeq", "전표 " + d.slipNo + " · LOT차수 " + d.lotCt + " · " + d.grade + " · 직기 " + d.jingu + " · 일련 " + d.seq + "이(가) 이미 있습니다.");
+        toast("같은 전표·LOT차수·등급·직기·일련번호가 이미 있습니다.");
+        return;
+      }
+      var any = d.qs.some(function (v) { return v > 0; });
+      var payload = {
+        gubun: d.gubun,
+        slip_no: d.slipNo,
+        lot_no: d.lotNo || null,
+        lot_ct: d.lotCt,
+        grade: d.grade,
+        jingu: d.jingu,
+        seq_no: d.seq,
+        detail_qty: any ? d.qs : [],
+        rolls: intOrNull(d.rolls),
+        qty: intOrNull(d.qty)
+      };
+      if (editing) {
+        var up = await state.sb.from("weaving_logs").update(payload).eq("id", editing.id);
+        if (up.error) throw up.error;
+        toast("직조 상세를 수정했습니다 · " + d.slipNo + " / " + d.grade);
+      } else {
+        payload.company_id = state.profile.company_id;
+        payload.created_by = state.user ? state.user.id : null;
+        var ins = await state.sb.from("weaving_logs").insert(payload);
+        if (ins.error) throw ins.error;
+        toast("직조 상세를 등록했습니다 · " + d.slipNo + " / " + d.grade + " / 직기 " + d.jingu);
+      }
+      closeModal("prodWeaveEditModal");
+      if ($("prodWeaveDetailModal").classList.contains("open")) closeModal("prodWeaveDetailModal");
+      state.prod.weave.editing = null;
+      state.prod.weave.selected = null;
+      await afterProdChange();
+    } catch (err) {
+      if (err && err.code === "23505") {
+        setProdWeaveError("pwdSeq", "같은 전표·LOT차수·등급·직기·일련번호가 이미 있습니다.");
+        toast("이미 같은 조합의 직조 상세가 있습니다.");
+      } else if (err && err.code === "23503") {
+        toast("연결된 품목·거래처를 먼저 확인하세요.");
+      } else {
+        toast(errorText(err));
+      }
+    } finally {
+      btn.disabled = false; btn.textContent = "저장";
+    }
+  }
+
+  async function deleteProdWeave(id) {
+    var r = prodWeaveFind(id);
+    if (!r) return;
+    if (!canDelete()) { toast("삭제 권한이 없습니다."); return; }
+    if (PREVIEW) { toast("미리보기 모드입니다. 실제 삭제는 로그인 후 가능합니다."); return; }
+    var lot = String(r.lot_no || "").trim();
+    var refs = [];
+    if (lot) {
+      var jobs = PROD_WEAVE_REFS.map(function (ref) {
+        return state.sb.from(ref[0]).select("id", { count: "exact", head: true }).eq("lot_no", lot)
+          .then(function (res) { return { label: ref[1], count: res.error ? 0 : (res.count || 0) }; })
+          .catch(function () { return { label: ref[1], count: 0 }; });
+      });
+      refs = (await Promise.all(jobs)).filter(function (x) { return x.count > 0; });
+    }
+    if (refs.length) {
+      await confirmDialog({
+        title: "삭제할 수 없습니다",
+        message: "LOT " + lot + "는 " + refs.map(function (x) { return x.label + " " + fmtInt(x.count) + "건"; }).join(" · ") +
+          "에서 참조 중입니다. 출고·수불 기록을 먼저 정리해야 직조 상세를 삭제할 수 있습니다.",
+        confirm: "확인",
+        danger: false
+      });
+      return;
+    }
+    var ok = await confirmDialog({
+      title: "직조 상세 삭제",
+      message: "전표 " + (r.slip_no || "—") + " · LOT차수 " + (r.lot_ct || "—") + " · " + (r.grade || "") + " · 직기 " + (r.jingu || "—") + " 줄을 삭제할까요?",
+      confirm: "삭제",
+      danger: true
+    });
+    if (!ok) return;
+    try {
+      var del = await state.sb.from("weaving_logs").delete().eq("id", id);
+      if (del.error) throw del.error;
+      closeModal("prodWeaveDetailModal");
+      state.prod.weave.selected = null;
+      toast("직조 상세를 삭제했습니다 · " + (r.slip_no || ""));
+      await afterProdChange();
+    } catch (err) {
+      if (err && err.code === "23503") toast("다른 기록이 참조 중이라 삭제할 수 없습니다.");
+      else toast(errorText(err));
+    }
+  }
+
+  /* ---------- CSV ---------- */
+  async function fetchProdLotRows(max) {
+    var idx = state.prod.grade ? prodGradeIndex(state.prod.grade) : -1;
+    var out = [], start = 0, step = 1000;
+    while (out.length < max && start < PROD_CAP) {
+      var res = await prodLotOrder(prodLotFilters(state.sb.from("fabric_grades").select("*"))).range(start, start + step - 1);
+      if (res.error) throw res.error;
+      var batch = res.data || [];
+      var kept = idx > -1 ? batch.filter(function (r) {
+        return (arrAt(r.grade_rolls, idx) || 0) > 0 || (arrAt(r.grade_qtys, idx) || 0) > 0;
+      }) : batch;
+      out = out.concat(kept);
+      if (batch.length < step) break;
+      start += step;
+    }
+    return out.slice(0, max);
+  }
+
+  async function exportProdCsv() {
+    var lot = state.prod.tab === "lot";
+    var rows = [];
+    if (PREVIEW) {
+      rows = prodPreviewFilter(lot ? state.prod.preview.lot : state.prod.preview.weave, lot ? "lot" : "weave");
+    } else {
+      try {
+        if (lot) rows = await fetchProdLotRows(10000);
+        else {
+          var start = 0, step = 1000;
+          while (rows.length < 10000) {
+            var res = await prodWeaveOrder(prodWeaveFilters(state.sb.from("weaving_logs").select("*"))).range(start, start + step - 1);
+            if (res.error) throw res.error;
+            var batch = res.data || [];
+            rows = rows.concat(batch);
+            if (batch.length < step) break;
+            start += step;
+          }
+          rows = rows.slice(0, 10000);
+        }
+      } catch (err) { toast(errorText(err)); return; }
+    }
+    if (!rows.length) { toast("내보낼 내역이 없습니다."); return; }
+    var head, lines;
+    if (lot) {
+      head = ["일자", "전표번호", "LOT순번", "거래처", "생지품명", "LOT NO", "소요타입"]
+        .concat(PROD_GRADES.map(function (g) { return prodGradeName(g) + " 척수"; }))
+        .concat(PROD_GRADES.map(function (g) { return prodGradeName(g) + " 수량"; }))
+        .concat(["합계 척수", "합계 수량", "T단가", "밀도", "총금액", "작업수량", "SJUNT", "비고", "등록일", "수정일"]);
+      lines = [head].concat(rows.map(function (r) {
+        return [r.slip_date, r.seq_no, r.lot_serial, prodCustName(r.customer_id), prodItemName(r.product_item_id), r.lot_no,
+          r.consumption_type]
+          .concat(PROD_GRADES.map(function (g, i) { return arrAt(r.grade_rolls, i); }))
+          .concat(PROD_GRADES.map(function (g, i) { return arrAt(r.grade_qtys, i); }))
+          .concat([sumArr(r.grade_rolls), sumArr(r.grade_qtys), r.unit_price, r.density, r.total_amount, r.work_qty, r.sjunt, r.note,
+            fmtDateTime(r.created_at), fmtDateTime(r.updated_at)]);
+      }));
+    } else {
+      head = ["전표번호", "구분", "LOT NO", "LOT차수", "등급", "직기", "일련번호", "척수", "수량"]
+        .concat(["Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8", "Q9", "Q10"])
+        .concat(["등록일", "수정일"]);
+      lines = [head].concat(rows.map(function (r) {
+        var qs = [];
+        for (var i = 0; i < 10; i++) qs.push(arrAt(r.detail_qty, i));
+        return [r.slip_no, r.gubun, r.lot_no, r.lot_ct, r.grade, r.jingu, r.seq_no, r.rolls, r.qty]
+          .concat(qs).concat([fmtDateTime(r.created_at), fmtDateTime(r.updated_at)]);
+      }));
+    }
+    var csv = "\uFEFF" + lines.map(function (line) { return line.map(csvCell).join(","); }).join("\r\n");
+    var blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = (lot ? "생산LOT내역_" : "직조상세내역_") + todayStr().replace(/-/g, "") + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    toast(rows.length + "건을 CSV로 내려받았습니다.");
+  }
+
+  /* ============================================================
    *  CSV
    * ============================================================ */
   function exportCsv() {
@@ -6586,6 +8553,7 @@
     var text = d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + days[d.getDay()] + ")";
     $("todayLabel").textContent = text;
     $("beamToday").textContent = text;
+    $("prodToday").textContent = text;
     $("custToday").textContent = text;
     $("itemToday").textContent = text;
     $("codeToday").textContent = text;
@@ -6619,6 +8587,7 @@
       if (act === "logout") doLogout();
       else if (act === "items") setView("items");
       else if (act === "beam") setView("beam");
+      else if (act === "production") setView("production");
       else if (act === "codes") setView("codes");
       else if (act === "customers") setView("customers");
       else if (act === "refresh") refreshAll(false);
@@ -7023,6 +8992,149 @@
       deleteBeam(r.id);
     });
 
+    // 생산등록
+    $("prodTabs").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-ptab]");
+      if (!b) return;
+      var tab = b.getAttribute("data-ptab");
+      if (tab !== "lot" && tab !== "weave") return;
+      if (state.prod.tab === tab) return;
+      state.prod.tab = tab;
+      renderProd();
+      if (tab === "lot" && !state.prod.lot.loaded) loadProdLot(true);
+      if (tab === "weave" && !state.prod.weave.loaded) loadProdWeave(true);
+    });
+    $("prodFilterForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var c = state.prod;
+      var from = $("pqFrom").value, to = $("pqTo").value;
+      if (from && to && from > to) { toast("시작일이 종료일보다 늦습니다."); return; }
+      c.q = $("pq").value;
+      c.from = from;
+      c.to = to;
+      c.customer = $("pqCust").value;
+      c.item = $("pqItem").value;
+      c.grade = $("pqGrade").value;
+      var sel = c.tab === "lot" ? $("pqSort") : $("pqSortW");
+      var s = sel.value.split(":");
+      var target = c.tab === "lot" ? c.lot : c.weave;
+      target.sort = s[0];
+      target.dir = s[1] || "asc";
+      target.page = 1;
+      reloadProd();
+    });
+    $("btnProdReset").addEventListener("click", function () {
+      var c = state.prod;
+      $("pq").value = ""; $("pqFrom").value = ""; $("pqTo").value = "";
+      $("pqCust").value = ""; $("pqItem").value = ""; $("pqGrade").value = "";
+      $("pqSort").value = "slip_date:desc"; $("pqSortW").value = "slip_no:desc";
+      c.q = ""; c.from = ""; c.to = ""; c.customer = ""; c.item = ""; c.grade = "";
+      c.lot.sort = "slip_date"; c.lot.dir = "desc"; c.lot.page = 1;
+      c.weave.sort = "slip_no"; c.weave.dir = "desc"; c.weave.page = 1;
+      reloadProd();
+    });
+    $("btnProdRefresh").addEventListener("click", function () {
+      buildProdCustOptions();
+      buildProdItemOptions();
+      loadProdGubuns();
+      reloadProd();
+    });
+    $("btnProdCsv").addEventListener("click", exportProdCsv);
+    $("btnProdNew").addEventListener("click", function () {
+      if (state.prod.tab === "lot") openProdLotEdit(null);
+      else openProdWeaveEdit(null);
+    });
+
+    function bindProdSort(tableId, kind) {
+      $(tableId).addEventListener("click", function (e) {
+        var th = e.target.closest("th.sortable");
+        if (!th) return;
+        var col = th.getAttribute("data-sort");
+        var c = kind === "lot" ? state.prod.lot : state.prod.weave;
+        var allowed = kind === "lot" ? PROD_LOT_SORTS : PROD_WEAVE_SORTS;
+        if (!allowed[col]) return;
+        if (c.sort === col) c.dir = c.dir === "asc" ? "desc" : "asc";
+        else { c.sort = col; c.dir = (col === "slip_date" || col === "total_amount" || col === "unit_price" || col === "density" || col === "rolls" || col === "qty" || col === "updated_at") ? "desc" : "asc"; }
+        c.page = 1;
+        var sel = kind === "lot" ? $("pqSort") : $("pqSortW");
+        var want = col + ":" + c.dir;
+        var found = false;
+        Array.prototype.forEach.call(sel.options, function (o) { if (o.value === want) { found = true; sel.value = want; } });
+        if (!found) sel.value = kind === "lot" ? "slip_date:desc" : "slip_no:desc";
+        reloadProd();
+      });
+    }
+    bindProdSort("prodLotTable", "lot");
+    bindProdSort("prodWeaveTable", "weave");
+
+    function openProdFromTarget(target) {
+      var l = target.closest ? target.closest("[data-pid]") : null;
+      if (l) { openProdLotDetail(l.getAttribute("data-pid")); return; }
+      var w = target.closest ? target.closest("[data-wid]") : null;
+      if (w) openProdWeaveDetail(w.getAttribute("data-wid"));
+    }
+    $("prodLotTbody").addEventListener("click", function (e) { openProdFromTarget(e.target); });
+    $("prodLotTbody").addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var tr = e.target.closest("tr[data-pid]");
+      if (tr) { e.preventDefault(); openProdLotDetail(tr.getAttribute("data-pid")); }
+    });
+    $("prodWeaveTbody").addEventListener("click", function (e) { openProdFromTarget(e.target); });
+    $("prodWeaveTbody").addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var tr = e.target.closest("tr[data-wid]");
+      if (tr) { e.preventDefault(); openProdWeaveDetail(tr.getAttribute("data-wid")); }
+    });
+    $("prodMList").addEventListener("click", function (e) { openProdFromTarget(e.target); });
+    $("prodMList").addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openProdFromTarget(e.target); }
+    });
+
+    $("prodLotForm").addEventListener("submit", submitProdLot);
+    $("prodLotForm").addEventListener("input", function (e) {
+      var id = e.target && e.target.id;
+      if (!id) return;
+      var err = document.querySelector('#prodLotForm [data-plderr="' + id + '"]');
+      if (err && err.textContent) err.textContent = "";
+      if (e.target.classList) e.target.classList.remove("invalid");
+    });
+    ["pldUnitPrice", "pldDensity"].forEach(function (id) { $(id).addEventListener("input", prodLotCalc); });
+    $("pldDate").addEventListener("change", function () { if (!state.prod.lot.editing) fillProdLotNumbers(); });
+    $("pldSeq").addEventListener("change", function () { if (!state.prod.lot.editing) fillProdLotNumbers(); });
+    $("pldCust").addEventListener("change", function () {});
+    $("prodLotDetailEdit").addEventListener("click", function () {
+      var r = state.prod.lot.selected;
+      if (!r) return;
+      closeModal("prodLotDetailModal");
+      openProdLotEdit(r);
+    });
+    $("prodLotDetailDelete").addEventListener("click", function () {
+      var r = state.prod.lot.selected;
+      if (!r) return;
+      deleteProdLot(r.id);
+    });
+
+    $("prodWeaveForm").addEventListener("submit", submitProdWeave);
+    $("prodWeaveForm").addEventListener("input", function (e) {
+      var id = e.target && e.target.id;
+      if (!id) return;
+      var err = document.querySelector('#prodWeaveForm [data-pwderr="' + id + '"]');
+      if (err && err.textContent) err.textContent = "";
+      if (e.target.classList) e.target.classList.remove("invalid");
+    });
+    $("pwdSlipNo").addEventListener("change", function () { if (!state.prod.weave.editing) fillProdWeaveNumbers(); });
+    $("prodWeaveDetailEdit").addEventListener("click", function () {
+      var r = state.prod.weave.selected;
+      if (!r) return;
+      closeModal("prodWeaveDetailModal");
+      openProdWeaveEdit(r);
+    });
+    $("prodWeaveDetailDelete").addEventListener("click", function () {
+      var r = state.prod.weave.selected;
+      if (!r) return;
+      deleteProdWeave(r.id);
+    });
+
     // 공통 닫기
     Array.prototype.forEach.call(document.querySelectorAll("[data-close]"), function (btn) {
       btn.addEventListener("click", function () { closeModal(btn.getAttribute("data-close")); });
@@ -7062,6 +9174,8 @@
     state.item.cats = ["원사", "원단", "부자재"];
     state.beam.preview = previewBeams();
     state.beam.gubuns = ["생산", "임직"];
+    state.prod.preview.lot = previewProdLot();
+    state.prod.preview.weave = previewProdWeave();
     state.codes.all = previewCodes();
     state.codes.loaded = true;
     buildCodeGroups();
