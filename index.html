@@ -652,6 +652,33 @@
   .account-menu button.danger{color:var(--danger)}
   .account-sep{height:1px;background:var(--line);margin:6px 4px}
 
+  /* ============ 빔입고 ============ */
+  .beam-filter{
+    display:grid;
+    grid-template-columns:minmax(170px,1.2fr) minmax(215px,1.05fr) minmax(100px,auto) minmax(125px,auto) minmax(118px,auto) auto;
+    gap:10px;align-items:end;padding:14px 20px;background:#fbfcfe;border-bottom:1px solid var(--line);
+  }
+  .beam-filter .filter-actions{display:flex;gap:8px}
+  .beam-table{min-width:1460px}
+  .beam-table td.beamno{font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+  .beam-table td.name{font-weight:700;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+  .beam-table td.sub{color:#5b6b82;font-size:12px}
+  .beam-calc-note{
+    margin:0;padding:9px 11px;border:1px dashed #d9e4f6;border-radius:9px;background:#f8fbff;
+    font-size:11.5px;color:#5b6b82;line-height:1.6;
+  }
+  @media (max-width:1200px){
+    .beam-filter{grid-template-columns:minmax(0,1.5fr) minmax(210px,1fr) repeat(2,minmax(110px,auto));row-gap:9px}
+    .beam-filter .filter-actions{grid-column:1/-1;justify-content:flex-end}
+  }
+  @media (max-width:900px){
+    .beam-filter{grid-template-columns:1fr 1fr;padding:12px 14px;gap:9px}
+    .beam-filter .field.search{grid-column:1/-1}
+    .beam-filter .field.period{grid-column:1/-1}
+    .beam-filter .filter-actions{grid-column:1/-1}
+    .beam-filter .filter-actions .btn{flex:1}
+  }
+
   /* ============ 기초코드 ============ */
   .modal-card.modal-lg{width:min(720px,100%)}
   .tabs{display:flex;gap:6px;padding:12px 20px 0}
@@ -816,10 +843,10 @@
     </div>
     <nav class="app-nav" id="appNav" aria-label="주 메뉴">
       <button type="button" class="nav-item active" data-view="yarn">원사입고</button>
+      <button type="button" class="nav-item" data-view="beam">빔입고</button>
       <button type="button" class="nav-item" data-view="customers">업체관리</button>
       <button type="button" class="nav-item" data-view="items">품목관리</button>
       <button type="button" class="nav-item" data-view="codes">기초코드</button>
-      <span class="nav-soon">빔입고</span>
       <span class="nav-soon">생산등록</span>
       <span class="nav-soon">임직료</span>
     </nav>
@@ -829,6 +856,7 @@
         <span id="menuEmail">-</span>
       </div>
       <button type="button" data-menu="customers">업체관리</button>
+      <button type="button" data-menu="beam">빔입고</button>
       <button type="button" data-menu="items">품목관리</button>
       <button type="button" data-menu="codes">기초코드 관리</button>
       <button type="button" data-menu="refresh">DB에서 새로고침</button>
@@ -1079,6 +1107,155 @@
         </table>
       </div>
       <div class="m-list" id="mList"></div>
+    </section>
+  </main>
+
+  <!-- ================= 빔입고 ================= -->
+  <main class="app-main" id="viewBeam" hidden>
+    <div class="page-intro">
+      <div>
+        <h2>빔입고 관리</h2>
+        <p>경사빔(임직빔) 입고 전표 — 일자·빔번호·품목·본수·중량·금액을 등록하고 조회합니다.</p>
+      </div>
+      <span class="today-chip" id="beamToday">오늘</span>
+    </div>
+
+    <section class="kpi-grid" aria-label="빔입고 현황">
+      <div class="kpi">
+        <div class="kpi-icon blue" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">조회 건수</div>
+          <div class="kpi-value" id="kpiBeamCount">0<small>건</small></div>
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon violet" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">총 본수</div>
+          <div class="kpi-value" id="kpiBeamBon">0<small>본</small></div>
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon teal" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 7h7.5a2.5 2.5 0 0 1 0 5H9.5a2.5 2.5 0 0 0 0 5H17"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">총 중량</div>
+          <div class="kpi-value" id="kpiBeamWeight">0<small>Kg</small></div>
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon amber" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">합계 세액</div>
+          <div class="kpi-value" id="kpiBeamTax">0<small>원</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h3>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
+          빔입고 내역
+        </h3>
+        <span class="badge badge-gray" id="beamCountBadge">0건</span>
+        <div class="spacer"></div>
+        <span class="sync-note" id="beamSync"></span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnBeamRefresh" title="DB에서 다시 조회">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          새로고침
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnBeamCsv">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          CSV
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnBeamNew">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          신규 빔입고
+        </button>
+      </div>
+
+      <form class="beam-filter" id="beamFilterForm" autocomplete="off">
+        <div class="field search">
+          <label for="bq">통합검색</label>
+          <input class="input" id="bq" type="search" placeholder="빔번호 · 전표 · LOT · D/F · 거래처명 · 메모">
+        </div>
+        <div class="field period">
+          <label for="bqFrom">기간</label>
+          <div class="range">
+            <input class="input" id="bqFrom" type="date" aria-label="조회 시작일">
+            <span class="tilde">~</span>
+            <input class="input" id="bqTo" type="date" aria-label="조회 종료일">
+          </div>
+        </div>
+        <div class="field">
+          <label for="bqGubun">구분</label>
+          <select class="input" id="bqGubun"><option value="">전체</option></select>
+        </div>
+        <div class="field">
+          <label for="bqCust">거래처</label>
+          <select class="input" id="bqCust"><option value="">전체</option></select>
+        </div>
+        <div class="field">
+          <label for="bqSort">정렬</label>
+          <select class="input" id="bqSort">
+            <option value="slip_date:desc">일자 ↓</option>
+            <option value="slip_date:asc">일자 ↑</option>
+            <option value="beam_no:asc">빔번호 ↑</option>
+            <option value="beam_no:desc">빔번호 ↓</option>
+            <option value="slip_no:desc">전표번호 ↓</option>
+            <option value="gubun:asc">구분 ↑</option>
+            <option value="bon:desc">본수 ↓</option>
+            <option value="qty:desc">수량 ↓</option>
+            <option value="unit_price:desc">단가 ↓</option>
+            <option value="tax:desc">세액 ↓</option>
+            <option value="beam_weight:desc">중량 ↓</option>
+            <option value="updated_at:desc">최근 수정</option>
+          </select>
+        </div>
+        <div class="filter-actions">
+          <button type="submit" class="btn btn-primary" id="btnBeamSearch">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+            조회
+          </button>
+          <button type="button" class="btn btn-secondary" id="btnBeamReset">초기화</button>
+        </div>
+      </form>
+
+      <div class="table-wrap" id="beamTableWrap">
+        <table class="data-table cust-table beam-table">
+          <thead>
+            <tr>
+              <th scope="col" class="sortable" data-sort="slip_date">일자<span class="arw">↕</span></th>
+              <th scope="col" class="sortable" data-sort="slip_no">전표번호<span class="arw">↕</span></th>
+              <th scope="col" class="sortable" data-sort="gubun">구분<span class="arw">↕</span></th>
+              <th scope="col">거래처</th>
+              <th scope="col">입고처</th>
+              <th scope="col">원사품명</th>
+              <th scope="col">생지품명</th>
+              <th scope="col" class="sortable" data-sort="beam_no">빔번호<span class="arw">↕</span></th>
+              <th scope="col">LOT NO</th>
+              <th scope="col" class="sortable num" data-sort="tm">연도<span class="arw">↕</span></th>
+              <th scope="col" class="sortable num" data-sort="bon">본수<span class="arw">↕</span></th>
+              <th scope="col" class="sortable num" data-sort="qty">수량<span class="arw">↕</span></th>
+              <th scope="col">단위</th>
+              <th scope="col" class="sortable num" data-sort="unit_price">단가<span class="arw">↕</span></th>
+              <th scope="col" class="sortable num" data-sort="tax">세액<span class="arw">↕</span></th>
+              <th scope="col" class="sortable num" data-sort="beam_weight">중량(Kg)<span class="arw">↕</span></th>
+            </tr>
+          </thead>
+          <tbody id="beamTbody"></tbody>
+        </table>
+      </div>
+      <div class="m-list" id="beamMList"></div>
+      <div class="pager" id="beamPager"></div>
     </section>
   </main>
 
@@ -1731,6 +1908,252 @@
   </div>
 </div>
 
+<!-- 빔입고 상세 -->
+<div class="modal" id="beamDetailModal" aria-hidden="true">
+  <div class="modal-card modal-xl modal-x" role="dialog" aria-modal="true" aria-labelledby="beamDetailTitle">
+    <div class="modal-head-line">
+      <div class="mh-main">
+        <h3>
+          <span id="beamDetailTitle">빔</span>
+          <span class="badge badge-blue" id="beamDetailDate">—</span>
+          <span class="badge badge-gray" id="beamDetailGubun">—</span>
+        </h3>
+        <p id="beamDetailSub"></p>
+      </div>
+      <button type="button" class="icon-btn" data-close="beamDetailModal" aria-label="닫기">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="detail-scroll" id="beamDetailBody"></div>
+    <p class="kv-meta" id="beamDetailMeta"></p>
+    <div class="modal-foot cust-foot">
+      <button type="button" class="btn btn-danger btn-sm" id="beamDetailDelete">삭제</button>
+      <div class="spacer"></div>
+      <button type="button" class="btn btn-secondary" data-close="beamDetailModal">닫기</button>
+      <button type="button" class="btn btn-primary" id="beamDetailEdit">수정</button>
+    </div>
+  </div>
+</div>
+
+<!-- 빔입고 등록·수정 -->
+<div class="modal" id="beamEditModal" aria-hidden="true">
+  <div class="modal-card modal-xl modal-x" role="dialog" aria-modal="true" aria-labelledby="beamEditTitle">
+    <div class="modal-head-line">
+      <div class="mh-main">
+        <h3 id="beamEditTitle">신규 빔입고 등록</h3>
+        <p id="beamEditSub">전표일자와 빔번호는 같은 회사 안에서 중복될 수 없습니다.</p>
+      </div>
+      <button type="button" class="icon-btn" data-close="beamEditModal" aria-label="닫기">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="beamForm" novalidate autocomplete="off" class="modal-x" style="min-height:0">
+      <div class="detail-scroll" id="beamFormScroll">
+        <div class="form-section">
+          <h4>전표 정보</h4>
+          <div class="form-grid cols-3">
+            <div class="field">
+              <label for="bdDate">일자 <span class="req">*</span></label>
+              <input class="input" id="bdDate" type="date" required>
+              <p class="field-hint" data-berr="bdDate">원본 DAT</p>
+            </div>
+            <div class="field">
+              <label for="bdBeamNo">빔번호 <span class="req">*</span></label>
+              <input class="input" id="bdBeamNo" maxlength="30" placeholder="예) 50" inputmode="numeric">
+              <p class="field-hint" data-berr="bdBeamNo">원본 BIMNO — 일자와 함께 중복 확인</p>
+            </div>
+            <div class="field">
+              <label for="bdSlipNo">전표번호</label>
+              <input class="input" id="bdSlipNo" maxlength="20" placeholder="비우면 YYMM-0001 자동">
+              <p class="field-hint" data-berr="bdSlipNo">원본 ILNO</p>
+            </div>
+            <div class="field">
+              <label for="bdGubun">구분</label>
+              <input class="input" id="bdGubun" maxlength="20" list="beamGubunList" placeholder="예) 생산">
+              <p class="field-hint">원본 GUBN</p>
+            </div>
+            <div class="field">
+              <label for="bdCust">거래처</label>
+              <input class="input" id="bdCust" list="partnerList" placeholder="거래처명 입력·선택">
+              <p class="field-hint" data-berr="bdCust">원본 CHCUST_CODE</p>
+            </div>
+            <div class="field">
+              <label for="bdReceipt">입고처</label>
+              <input class="input" id="bdReceipt" list="siteList" placeholder="미입력 시 거래처와 동일">
+              <p class="field-hint" data-berr="bdReceipt">원본 IPCUST_CODE</p>
+            </div>
+            <div class="field">
+              <label for="bdSched">점입가공처</label>
+              <input class="input" id="bdSched" list="siteList" placeholder="가공·임직 거래처">
+              <p class="field-hint" data-berr="bdSched">원본 SCHCUST_CODE</p>
+            </div>
+            <div class="field">
+              <label for="bdSDate">예정일</label>
+              <input class="input" id="bdSDate" type="date">
+              <p class="field-hint">원본 S_DAT</p>
+            </div>
+            <div class="field">
+              <label for="bdSSeq">예정 일련번호</label>
+              <input class="input" id="bdSSeq" maxlength="20" placeholder="원본 S_SEQN_NUMB">
+              <p class="field-hint"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h4>품목 · 수량</h4>
+          <div class="form-grid cols-3">
+            <div class="field" style="grid-column:span 2">
+              <label for="bdYarn">원사품명 <span class="req">*</span></label>
+              <input class="input" id="bdYarn" list="yarnList" placeholder="예) N15/5(SD)">
+              <p class="field-hint" id="bdYarnHint">품명을 입력하면 품목코드가 표시됩니다.</p>
+              <p class="field-hint err-text" data-berr="bdYarn"></p>
+            </div>
+            <div class="field">
+              <label for="bdTm">연도 (T/M)</label>
+              <div class="input-unit">
+                <input class="input" id="bdTm" type="number" min="0" step="1" inputmode="numeric" placeholder="0">
+                <span>TM</span>
+              </div>
+              <p class="field-hint" data-berr="bdTm">원본 TM — 연수(연사/T·M)</p>
+            </div>
+            <div class="field" style="grid-column:span 2">
+              <label for="bdProduct">생지품명</label>
+              <input class="input" id="bdProduct" list="yarnList" placeholder="생지 품목명">
+              <p class="field-hint" id="bdProductHint">원본 IPUM_CODE</p>
+              <p class="field-hint err-text" data-berr="bdProduct"></p>
+            </div>
+            <div class="field">
+              <label for="bdBon">본수</label>
+              <div class="input-unit">
+                <input class="input" id="bdBon" type="number" min="0" step="1" inputmode="numeric" placeholder="0">
+                <span>본</span>
+              </div>
+              <p class="field-hint" data-berr="bdBon">원본 BON</p>
+            </div>
+            <div class="field">
+              <label for="bdQty">수량</label>
+              <div class="input-unit">
+                <input class="input" id="bdQty" type="number" min="0" step="1" inputmode="numeric" placeholder="0">
+                <span id="bdQtyUnit">YDS</span>
+              </div>
+              <p class="field-hint" data-berr="bdQty">원본 QTY</p>
+            </div>
+            <div class="field">
+              <label for="bdUnit">단위</label>
+              <input class="input" id="bdUnit" maxlength="16" list="beamUnitList" placeholder="YDS / EA / 본">
+              <p class="field-hint">원본 UNIT</p>
+            </div>
+            <div class="field">
+              <label for="bdWeight">빔 중량</label>
+              <div class="input-unit">
+                <input class="input" id="bdWeight" type="number" min="0" step="0.001" inputmode="decimal" placeholder="0.000">
+                <span>Kg</span>
+              </div>
+              <p class="field-hint" data-berr="bdWeight">원본 BIM_WGHT</p>
+            </div>
+            <div class="field">
+              <label for="bdLotNo">LOT NO</label>
+              <input class="input" id="bdLotNo" maxlength="30" placeholder="예) 91505">
+              <p class="field-hint">원본 LOT — 삭제 전 참조 확인에 쓰입니다</p>
+            </div>
+            <div class="field">
+              <label for="bdDfNo">D/F NO</label>
+              <input class="input" id="bdDfNo" maxlength="30" placeholder="원본 DFNO">
+              <p class="field-hint"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h4>소요 · 부자재</h4>
+          <div class="form-grid cols-3">
+            <div class="field">
+              <label for="bdConsGubun">소요구분</label>
+              <input class="input" id="bdConsGubun" maxlength="20" list="beamConsList" placeholder="예) 원사">
+              <p class="field-hint">원본 SOYO_GUBN</p>
+            </div>
+            <div class="field">
+              <label for="bdConsType">소요타입</label>
+              <select class="input" id="bdConsType">
+                <option value="">— 미지정 —</option>
+                <option value="1">1 · 경사</option>
+                <option value="2">2 · 위사</option>
+              </select>
+              <p class="field-hint">원본 SOYO_TYPE (1=경사, 2=위사)</p>
+            </div>
+            <div class="field">
+              <label for="bdSubQty">부자재 수량</label>
+              <div class="input-unit">
+                <input class="input" id="bdSubQty" type="number" min="0" step="1" inputmode="numeric" placeholder="0">
+                <span>EA</span>
+              </div>
+              <p class="field-hint" data-berr="bdSubQty">원본 BOO_QTY</p>
+            </div>
+            <div class="field" style="grid-column:span 3">
+              <label for="bdSubNote">부자재 비고</label>
+              <input class="input" id="bdSubNote" maxlength="80" placeholder="원본 BOO_ETC">
+              <p class="field-hint"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h4>금액 · 기타</h4>
+          <div class="form-grid cols-3">
+            <div class="field">
+              <label for="bdUnitPrice">단가</label>
+              <div class="input-unit">
+                <input class="input" id="bdUnitPrice" type="number" step="0.01" inputmode="decimal" placeholder="0.00">
+                <span>원</span>
+              </div>
+              <p class="field-hint" data-berr="bdUnitPrice">원본 UNT</p>
+            </div>
+            <div class="field">
+              <label for="bdTax">세액</label>
+              <div class="input-unit">
+                <input class="input" id="bdTax" type="number" step="0.01" inputmode="decimal" placeholder="0.00">
+                <span>원</span>
+              </div>
+              <p class="field-hint" data-berr="bdTax">원본 TAX — 자동 계산하지 않습니다</p>
+            </div>
+            <div class="field">
+              <label for="bdGu">GU</label>
+              <input class="input" id="bdGu" maxlength="10" placeholder="원본 GU">
+              <p class="field-hint"></p>
+            </div>
+            <div class="field">
+              <label for="bdJaip">재입 (JAIP)</label>
+              <input class="input" id="bdJaip" maxlength="4" placeholder="Y / N 등">
+              <p class="field-hint"></p>
+            </div>
+            <div class="field" style="grid-column:span 2">
+              <label for="bdNote">비고</label>
+              <input class="input" id="bdNote" maxlength="120" placeholder="원본 ETC">
+              <p class="field-hint"></p>
+            </div>
+            <div class="field" style="grid-column:1/-1">
+              <label for="bdMemo">메모</label>
+              <input class="input" id="bdMemo" maxlength="200" placeholder="원본 MEMO">
+              <p class="field-hint"></p>
+            </div>
+          </div>
+          <p class="beam-calc-note" style="margin:4px 0 10px">
+            소요원사(NET중량·연사LOSS·정경LOSS)와 세액 자동계산식은 아직 확정되지 않아 임의로 계산하지 않습니다.
+            확정 전까지는 직접 입력한 값을 그대로 저장합니다.
+          </p>
+        </div>
+      </div>
+      <div class="modal-foot cust-foot">
+        <span class="sync-note" id="beamFormNote"></span>
+        <div class="spacer"></div>
+        <button type="button" class="btn btn-secondary" data-close="beamEditModal">취소</button>
+        <button type="submit" class="btn btn-primary" id="beamFormSave">저장</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- 기초코드 등록·수정 -->
 <div class="modal" id="codeEditModal" aria-hidden="true">
   <div class="modal-card modal-lg" role="dialog" aria-modal="true" aria-labelledby="codeEditTitle">
@@ -2131,6 +2554,12 @@
       sort: "name", dir: "asc", cats: [], loaded: false, loading: false,
       selected: null, editing: null, preview: null, truncated: false
     },
+    beam: {
+      rows: [], total: 0, page: 1, size: 20, q: "", from: "", to: "", gubun: "", customer: "",
+      sort: "slip_date", dir: "desc", gubuns: [], loaded: false, loading: false,
+      selected: null, editing: null, preview: null,
+      sums: { bon: 0, qty: 0, weight: 0, tax: 0, capped: false }
+    },
     codes: {
       all: [], groups: [], group: "", gq: "", q: "", active: "",
       sort: "sort", dir: "asc", page: 1, size: 20,
@@ -2215,6 +2644,7 @@
   /* ---------- 뷰 전환 ---------- */
   var VIEW_SUBTITLE = {
     yarn: "임직원사 입고 등록 · 조회",
+    beam: "경사빔 입고 · 빔입고 관리",
     customers: "거래처 마스터 · 업체관리",
     items: "품목 마스터 · 품목관리",
     codes: "공통코드 · 기초코드"
@@ -2222,8 +2652,9 @@
   function viewSubtitle() { return VIEW_SUBTITLE[state.view] || VIEW_SUBTITLE.yarn; }
 
   function setView(v) {
-    state.view = (v === "customers" || v === "items" || v === "codes") ? v : "yarn";
+    state.view = (v === "beam" || v === "customers" || v === "items" || v === "codes") ? v : "yarn";
     $("viewYarn").hidden = state.view !== "yarn";
+    $("viewBeam").hidden = state.view !== "beam";
     $("viewCustomers").hidden = state.view !== "customers";
     $("viewItems").hidden = state.view !== "items";
     $("viewCodes").hidden = state.view !== "codes";
@@ -2232,6 +2663,11 @@
     });
     $("fab").hidden = !canEdit() || state.view !== "yarn";
     $("companyLine").textContent = state.companyName + " · " + viewSubtitle();
+    if (state.view === "beam" && !state.beam.loaded) {
+      loadBeams(true);
+      loadBeamGubuns();
+      buildBeamCustOptions();
+    }
     if (state.view === "customers" && !state.cust.loaded) {
       loadCustomers(true);
       loadCustStats();
@@ -2367,6 +2803,9 @@
     state.cust.loaded = false; state.cust.selected = null; state.cust.editing = null;
     state.item.rows = []; state.item.total = 0; state.item.page = 1;
     state.item.loaded = false; state.item.selected = null; state.item.editing = null;
+    state.beam.rows = []; state.beam.total = 0; state.beam.page = 1;
+    state.beam.loaded = false; state.beam.selected = null; state.beam.editing = null;
+    state.beam.sums = { bon: 0, qty: 0, weight: 0, tax: 0, capped: false };
     state.codes.all = []; state.codes.groups = []; state.codes.loaded = false;
     state.codes.group = ""; state.codes.edit = null; state.codes.groupEdit = null;
     state.supplierCache = {};
@@ -5225,6 +5664,859 @@
   }
 
   /* ============================================================
+   *  빔입고 (beam_transactions)
+   * ============================================================ */
+  var BEAM_REFS = [
+    ["weaving_logs", "직조 생산일보"],
+    ["fabric_grades", "생지 등급"],
+    ["fabric_outbound", "생지 출고"],
+    ["beam_balances", "빔 수불"]
+  ];
+  var BEAM_SORT_KEYS = ["slip_date", "slip_no", "gubun", "tm", "bon", "qty", "unit_price", "tax", "beam_weight", "beam_no", "updated_at"];
+
+  function beamFind(id) {
+    var pools = [state.beam.rows, state.beam.preview || []];
+    for (var p = 0; p < pools.length; p++) {
+      for (var i = 0; i < pools[p].length; i++) if (pools[p][i].id === id) return pools[p][i];
+    }
+    return null;
+  }
+  function beamCustName(id) {
+    if (!id) return "";
+    var c = supplierInfo(id);
+    if (c) return c.name || "";
+    var list = state.cust.preview || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i].name || "";
+    return "";
+  }
+  function beamItemName(id) {
+    if (!id) return "";
+    var i;
+    for (i = 0; i < state.items.length; i++) if (state.items[i].id === id) return state.items[i].name || "";
+    var list = state.item.preview || [];
+    for (i = 0; i < list.length; i++) if (list[i].id === id) return list[i].name || "";
+    return "";
+  }
+  function beamItemLabel(id) {
+    var n = beamItemName(id);
+    if (!n) return "";
+    var i, pools = [state.items, state.item.preview || []];
+    for (var p = 0; p < pools.length; p++) {
+      for (i = 0; i < pools[p].length; i++) {
+        if (pools[p][i].id === id && pools[p][i].code) return n + " (" + pools[p][i].code + ")";
+      }
+    }
+    return n;
+  }
+  function beamGubunLabel(v) {
+    var raw = String(v == null ? "" : v).trim();
+    if (!raw) return "";
+    return codeLabel("빔구분", raw);
+  }
+  function beamConsTypeLabel(v) {
+    if (v == null || v === "") return "";
+    if (Number(v) === 1) return "1 · 경사";
+    if (Number(v) === 2) return "2 · 위사";
+    return String(v);
+  }
+  function beamConsLabel(v) {
+    var raw = String(v == null ? "" : v).trim();
+    if (!raw) return "";
+    return codeLabel("소요구분", raw);
+  }
+  function ensureDatalist(id) {
+    var el = $(id);
+    if (!el) {
+      el = document.createElement("datalist");
+      el.id = id;
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+  function optionHtml(values) {
+    var seen = {}, html = "";
+    values.forEach(function (v) {
+      v = String(v == null ? "" : v).trim();
+      if (!v || seen[v]) return;
+      seen[v] = 1;
+      html += '<option value="' + esc(v) + '"></option>';
+    });
+    return html;
+  }
+  function buildBeamDatalists() {
+    ensureDatalist("beamGubunList").innerHTML = optionHtml(state.beam.gubuns);
+    ensureDatalist("beamUnitList").innerHTML = optionHtml(["YDS", "EA", "본", "Kg", "M", "YD"]);
+    ensureDatalist("beamConsList").innerHTML = optionHtml(["원사", "부자재", "생지"]);
+  }
+
+  /* ---------- 미리보기 샘플 ---------- */
+  function previewBeams() {
+    var base = { created_at: "2026-12-02T09:12:00+09:00", updated_at: "2026-12-05T18:40:00+09:00" };
+    var rows = [
+      { id: "pb-1", slip_date: "2025-08-01", slip_no: "2508-0003", beam_no: "50", gubun: "생산", customer_id: "pv-1", receipt_customer_id: "pv-3", scheduled_customer_id: "pv-3", yarn_item_id: "pi-1", product_item_id: "pi-8", tm: 1, bon: 13800, qty: 13510, unit: "YDS", unit_price: 1, tax: 141.12, beam_weight: 143.01, lot_no: "91505", df_no: "", consumption_gubun: "원사", consumption_type: 1, sub_material_qty: 2, sub_material_note: "공빔", note: "", memo: "" },
+      { id: "pb-2", slip_date: "2025-08-02", slip_no: "2508-0007", beam_no: "61", gubun: "생산", customer_id: "pv-2", receipt_customer_id: "pv-3", yarn_item_id: "pi-4", product_item_id: "pi-9", tm: 3, bon: 15338, qty: 13510, unit: "YDS", unit_price: 1, tax: 150.37, beam_weight: 150.37, lot_no: "91512", consumption_gubun: "원사", consumption_type: 1, note: "" },
+      { id: "pb-3", slip_date: "2025-08-05", slip_no: "2508-0011", beam_no: "77", gubun: "임직", customer_id: "pv-3", receipt_customer_id: "pv-5", yarn_item_id: "pi-2", product_item_id: "", tm: 1, bon: 9600, qty: 9300, unit: "YDS", unit_price: 1, tax: 428.67, beam_weight: 428.67, lot_no: "91520", consumption_gubun: "원사", consumption_type: 2, note: "임직가공" },
+      { id: "pb-4", slip_date: "2025-08-07", slip_no: "2508-0015", beam_no: "82", gubun: "생산", customer_id: "pv-2", receipt_customer_id: "pv-3", yarn_item_id: "pi-6", product_item_id: "pi-8", tm: 2, bon: 12722, qty: 12100, unit: "YDS", unit_price: 1, tax: 235.89, beam_weight: 235.89, lot_no: "91530", note: "" },
+      { id: "pb-5", slip_date: "2025-08-08", slip_no: "2508-0018", beam_no: "88", gubun: "생산", customer_id: "pv-4", receipt_customer_id: "pv-3", yarn_item_id: "pi-1", product_item_id: "pi-9", tm: 4, bon: 18360, qty: 18100, unit: "YDS", unit_price: 1, tax: -90.1, beam_weight: 90.1, lot_no: "91535", note: "반품 재입", jaip: "Y" },
+      { id: "pb-6", slip_date: "2025-08-11", slip_no: "2508-0021", beam_no: "93", gubun: "임직", customer_id: "pv-5", receipt_customer_id: "pv-3", yarn_item_id: "pi-3", product_item_id: "", tm: 1, bon: 12844, qty: 12800, unit: "YDS", unit_price: 2, tax: 482.35, beam_weight: 482.35, lot_no: "91541", consumption_gubun: "원사", consumption_type: 1, note: "" }
+    ];
+    return rows.map(function (r) { return Object.assign({}, base, r); });
+  }
+
+  function previewBeamPage() {
+    var c = state.beam;
+    var t = String(c.q || "").trim().toLowerCase();
+    var custName = "";
+    if (c.customer) {
+      for (var i = 0; i < (state.cust.preview || []).length; i++) if (state.cust.preview[i].id === c.customer) custName = state.cust.preview[i].name;
+    }
+    var list = (c.preview || []).filter(function (r) {
+      if (c.gubun && String(r.gubun || "") !== c.gubun) return false;
+      if (c.customer && r.customer_id !== c.customer) return false;
+      if (c.from && r.slip_date < c.from) return false;
+      if (c.to && r.slip_date > c.to) return false;
+      if (!t) return true;
+      var hay = [r.beam_no, r.slip_no, r.lot_no, r.df_no, r.note, r.memo, beamCustName(r.customer_id), beamCustName(r.receipt_customer_id), beamItemName(r.yarn_item_id), beamItemName(r.product_item_id), custName].join(" ").toLowerCase();
+      return hay.indexOf(t) > -1;
+    });
+    list.sort(function (a, b) {
+      var av = a[c.sort], bv = b[c.sort];
+      if (av == null) av = "";
+      if (bv == null) bv = "";
+      if (av < bv) return c.dir === "desc" ? 1 : -1;
+      if (av > bv) return c.dir === "desc" ? -1 : 1;
+      return String(a.beam_no).localeCompare(String(b.beam_no), "ko");
+    });
+    c.total = list.length;
+    var from = (c.page - 1) * c.size;
+    return list.slice(from, from + c.size);
+  }
+
+  /* ---------- 조회 ---------- */
+  function beamFilters(q) {
+    var c = state.beam;
+    if (c.from) q = q.gte("slip_date", c.from);
+    if (c.to) q = q.lte("slip_date", c.to);
+    if (c.gubun) q = q.eq("gubun", c.gubun);
+    if (c.customer) q = q.eq("customer_id", c.customer);
+    var t = custSanitize(c.q);
+    if (t) {
+      var like = "%" + t + "%";
+      var conds = ["beam_no", "slip_no", "lot_no", "df_no", "note", "memo"].map(function (f) { return f + ".ilike." + like; });
+      var lt = t.toLowerCase();
+      var cids = state.customers.filter(function (m) {
+        return String(m.name || "").toLowerCase().indexOf(lt) > -1 || String(m.short_name || "").toLowerCase().indexOf(lt) > -1 || String(m.code || "").toLowerCase().indexOf(lt) > -1;
+      }).slice(0, 40).map(function (m) { return m.id; });
+      if (cids.length) {
+        var list = cids.join(",");
+        conds.push("customer_id.in.(" + list + ")", "receipt_customer_id.in.(" + list + ")", "scheduled_customer_id.in.(" + list + ")");
+      }
+      var iids = state.items.filter(function (m) {
+        return String(m.name || "").toLowerCase().indexOf(lt) > -1 || String(m.code || "").toLowerCase().indexOf(lt) > -1;
+      }).slice(0, 40).map(function (m) { return m.id; });
+      if (iids.length) {
+        var ilist = iids.join(",");
+        conds.push("yarn_item_id.in.(" + ilist + ")", "product_item_id.in.(" + ilist + ")");
+      }
+      q = q.or(conds.join(","));
+    }
+    return q;
+  }
+  function beamOrder(q) {
+    var c = state.beam;
+    q = q.order(c.sort, { ascending: c.dir !== "desc", nullsFirst: false });
+    if (c.sort !== "beam_no") q = q.order("beam_no", { ascending: true, nullsFirst: false });
+    return q;
+  }
+
+  async function loadBeams(quiet) {
+    var c = state.beam;
+    if (!state.profile) return;
+    if (PREVIEW) {
+      c.rows = previewBeamPage();
+      c.loaded = true;
+      renderBeams();
+      loadBeamTotals();
+      return;
+    }
+    c.loading = true;
+    var note = $("beamSync");
+    if (note) note.textContent = "불러오는 중…";
+    try {
+      var from = (c.page - 1) * c.size;
+      var res = await beamOrder(beamFilters(state.sb.from("beam_transactions").select("*", { count: "exact" })))
+        .range(from, from + c.size - 1);
+      if (res.error) throw res.error;
+      c.rows = res.data || [];
+      c.total = typeof res.count === "number" ? res.count : c.rows.length;
+      if (!c.rows.length && c.page > 1) {
+        c.page = Math.max(1, Math.ceil(c.total / c.size));
+        return loadBeams(quiet);
+      }
+      c.loaded = true;
+      renderBeams();
+      if (note) note.textContent = "";
+      if (!quiet) toast("빔입고 " + fmtInt(c.total) + "건을 불러왔습니다.");
+      loadBeamTotals();
+    } catch (err) {
+      if (note) note.textContent = "";
+      var st = err && (err.status || err.statusCode);
+      if ((st === 416 || (err && err.code === "PGRST103")) && c.page > 1) {
+        c.page = 1;
+        return loadBeams(quiet);
+      }
+      if (isMissingSchema(err)) { showSetup("noschema"); return; }
+      toast(errorText(err));
+    } finally {
+      c.loading = false;
+    }
+  }
+
+  function renderBeamSums() {
+    var s = state.beam.sums || { bon: 0, weight: 0, tax: 0 };
+    $("kpiBeamBon").innerHTML = fmtInt(Math.round(s.bon)) + "<small>본</small>";
+    $("kpiBeamWeight").innerHTML = fmtQty(s.weight) + "<small>Kg</small>";
+    $("kpiBeamTax").innerHTML = fmtMoney(round3(s.tax)) + "<small>원</small>";
+    var note = $("beamSync");
+    if (s.capped && note) note.textContent = "합계는 최대 2만 건 기준";
+  }
+
+  async function loadBeamTotals() {
+    var c = state.beam;
+    if (PREVIEW) {
+      var sums = { bon: 0, qty: 0, weight: 0, tax: 0, capped: false };
+      (c.preview || []).forEach(function (r) {
+        if (c.gubun && String(r.gubun || "") !== c.gubun) return;
+        if (c.customer && r.customer_id !== c.customer) return;
+        if (c.from && r.slip_date < c.from) return;
+        if (c.to && r.slip_date > c.to) return;
+        sums.bon += Number(r.bon) || 0;
+        sums.qty += Number(r.qty) || 0;
+        sums.weight += Number(r.beam_weight) || 0;
+        sums.tax += Number(r.tax) || 0;
+      });
+      c.sums = sums;
+      renderBeamSums();
+      return;
+    }
+    var out = { bon: 0, qty: 0, weight: 0, tax: 0, capped: false };
+    try {
+      var step = 1000, start = 0, cap = 20000;
+      while (start < cap) {
+        var res = await beamFilters(state.sb.from("beam_transactions").select("bon,qty,beam_weight,tax"))
+          .range(start, start + step - 1);
+        if (res.error) throw res.error;
+        var rows = res.data || [];
+        rows.forEach(function (r) {
+          out.bon += Number(r.bon) || 0;
+          out.qty += Number(r.qty) || 0;
+          out.weight += Number(r.beam_weight) || 0;
+          out.tax += Number(r.tax) || 0;
+        });
+        if (rows.length < step) break;
+        start += step;
+        if (start >= cap) out.capped = true;
+      }
+    } catch (e) { return; }
+    c.sums = out;
+    renderBeamSums();
+  }
+
+  async function loadBeamGubuns() {
+    if (PREVIEW) { buildBeamGubunOptions(); buildBeamDatalists(); return; }
+    try {
+      var res = await state.sb.from("beam_transactions").select("gubun").not("gubun", "is", null).limit(1000);
+      var seen = {}, list = [];
+      (res.error ? [] : (res.data || [])).forEach(function (r) {
+        var v = String(r.gubun || "").trim();
+        if (v && !seen[v]) { seen[v] = true; list.push(v); }
+      });
+      codeOptions("빔구분").forEach(function (o) {
+        if (!seen[o.code]) { seen[o.code] = true; list.push(o.code); }
+      });
+      list.sort(function (a, b) { return a.localeCompare(b, "ko"); });
+      state.beam.gubuns = list;
+      buildBeamGubunOptions();
+      buildBeamDatalists();
+    } catch (e) {}
+  }
+
+  function buildBeamGubunOptions() {
+    var cur = state.beam.gubun || $("bqGubun").value;
+    var seen = {}, html = '<option value="">전체</option>';
+    codeOptions("빔구분").forEach(function (o) {
+      seen[o.code] = 1;
+      html += '<option value="' + esc(o.code) + '">' + esc(o.code === o.name ? o.code : o.code + " · " + o.name) + '</option>';
+    });
+    state.beam.gubuns.forEach(function (v) {
+      if (seen[v]) return;
+      seen[v] = 1;
+      html += '<option value="' + esc(v) + '">' + esc(v) + '</option>';
+    });
+    $("bqGubun").innerHTML = html;
+    $("bqGubun").value = cur || "";
+  }
+
+  function buildBeamCustOptions() {
+    var cur = state.beam.customer || $("bqCust").value;
+    var html = '<option value="">전체</option>';
+    state.customers.slice().sort(function (a, b) { return String(a.name || "").localeCompare(String(b.name || ""), "ko"); })
+      .forEach(function (c) {
+        html += '<option value="' + esc(c.id) + '">' + esc(c.name) + (c.code ? " (" + esc(c.code) + ")" : "") + '</option>';
+      });
+    $("bqCust").innerHTML = html;
+    $("bqCust").value = cur || "";
+  }
+
+  /* ---------- 목록 렌더 ---------- */
+  function renderBeams() {
+    var c = state.beam;
+    Array.prototype.forEach.call(document.querySelectorAll("#viewBeam th.sortable"), function (th) {
+      var on = th.getAttribute("data-sort") === c.sort;
+      th.classList.toggle("on", on);
+      var arw = th.querySelector(".arw");
+      if (arw) arw.textContent = on ? (c.dir === "desc" ? "↓" : "↑") : "↕";
+    });
+    $("beamCountBadge").textContent = fmtInt(c.total) + "건";
+    $("kpiBeamCount").innerHTML = fmtInt(c.total) + "<small>건</small>";
+    $("btnBeamNew").hidden = !canEdit();
+    renderBeamTable();
+    renderBeamCards();
+    renderBeamPager();
+  }
+
+  function beamHasTerms() { return !!(state.beam.q || state.beam.from || state.beam.to || state.beam.gubun || state.beam.customer); }
+
+  function renderBeamTable() {
+    var rows = state.beam.rows;
+    if (!rows.length) {
+      $("beamTbody").innerHTML = '<tr class="empty-row"><td colspan="16"><div class="empty-state">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg>' +
+        '<strong>' + (beamHasTerms() ? "조건에 맞는 빔입고가 없습니다" : "등록된 빔입고가 없습니다") + '</strong>' +
+        '<span>' + (beamHasTerms() ? "검색어나 기간을 바꿔 보세요." : "[신규 빔입고]로 첫 전표를 등록하세요.") + '</span></div></td></tr>';
+      return;
+    }
+    $("beamTbody").innerHTML = rows.map(function (r) {
+      return '<tr data-bid="' + esc(r.id) + '" tabindex="0">' +
+        '<td class="code nowrap">' + esc(r.slip_date || "") + '</td>' +
+        '<td class="code nowrap">' + esc(r.slip_no || "—") + '</td>' +
+        '<td class="nowrap">' + esc(beamGubunLabel(r.gubun) || "—") + '</td>' +
+        '<td class="name nowrap">' + esc(beamCustName(r.customer_id) || "—") + '</td>' +
+        '<td class="nowrap sub">' + esc(beamCustName(r.receipt_customer_id) || "—") + '</td>' +
+        '<td class="nowrap">' + esc(beamItemName(r.yarn_item_id) || "—") + '</td>' +
+        '<td class="nowrap sub">' + esc(beamItemName(r.product_item_id) || "—") + '</td>' +
+        '<td class="beamno nowrap">' + esc(r.beam_no || "") + '</td>' +
+        '<td class="code nowrap">' + esc(r.lot_no || "—") + '</td>' +
+        '<td class="num">' + (r.tm == null ? "—" : esc(String(r.tm))) + '</td>' +
+        '<td class="num">' + (r.bon == null ? "—" : fmtInt(r.bon)) + '</td>' +
+        '<td class="num">' + (r.qty == null ? "—" : fmtInt(r.qty)) + '</td>' +
+        '<td class="nowrap">' + esc(r.unit || "—") + '</td>' +
+        '<td class="num">' + (r.unit_price == null ? "—" : esc(fmtMoney(r.unit_price))) + '</td>' +
+        '<td class="num">' + (r.tax == null ? "—" : esc(fmtMoney(r.tax))) + '</td>' +
+        '<td class="num">' + (r.beam_weight == null ? "—" : fmtQty(r.beam_weight)) + '</td>' +
+      '</tr>';
+    }).join("");
+  }
+
+  function renderBeamCards() {
+    var rows = state.beam.rows;
+    if (!rows.length) {
+      $("beamMList").innerHTML = '<div class="empty-state" style="background:#fff;border:1px dashed #dfe6f1;border-radius:13px">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg>' +
+        '<strong>' + (beamHasTerms() ? "조건에 맞는 빔입고가 없습니다" : "등록된 빔입고가 없습니다") + '</strong>' +
+        '<span>' + (beamHasTerms() ? "검색어나 기간을 바꿔 보세요." : "[신규 빔입고]로 첫 전표를 등록하세요.") + '</span></div>';
+      return;
+    }
+    $("beamMList").innerHTML = rows.map(function (r) {
+      var route = [];
+      if (beamItemName(r.yarn_item_id)) route.push("원사 " + beamItemName(r.yarn_item_id));
+      if (beamItemName(r.product_item_id)) route.push("생지 " + beamItemName(r.product_item_id));
+      return '<article class="m-card" data-bid="' + esc(r.id) + '" role="button" tabindex="0" aria-label="' + esc("빔 " + (r.beam_no || "") + " " + (r.slip_date || "")) + '">' +
+        '<div class="m-top">' +
+          '<span class="m-date">' + esc(r.slip_date || "") + '</span>' +
+          (r.gubun ? '<span class="badge badge-blue">' + esc(beamGubunLabel(r.gubun)) + '</span>' : '<span class="badge badge-gray">구분 없음</span>') +
+        '</div>' +
+        '<div class="m-yarn">빔 ' + esc(r.beam_no || "—") + (r.slip_no ? ' <span class="badge badge-gray">' + esc(r.slip_no) + '</span>' : '') + '</div>' +
+        '<div class="m-route">' + (route.length ? route.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('<span class="arrow">·</span>') : '<span class="muted">품목 미지정</span>') + '</div>' +
+        '<div class="m-stats">' +
+          (r.bon != null ? '<span class="chip">본수 <b>' + fmtInt(r.bon) + '</b></span>' : '') +
+          (r.beam_weight != null ? '<span class="chip accent">중량 <b>' + fmtQty(r.beam_weight) + 'Kg</b></span>' : '') +
+          (r.tax != null ? '<span class="chip">세액 <b>' + esc(fmtMoney(r.tax)) + '</b></span>' : '') +
+          (r.lot_no ? '<span class="chip">LOT <b>' + esc(r.lot_no) + '</b></span>' : '') +
+        '</div>' +
+        '<div class="m-foot"><span>' + esc(beamCustName(r.customer_id) || "거래처 없음") + '</span><span>' + esc(beamCustName(r.receipt_customer_id) || "") + '</span></div>' +
+      '</article>';
+    }).join("");
+  }
+
+  function renderBeamPager() {
+    var c = state.beam;
+    var pages = Math.max(1, Math.ceil(c.total / c.size));
+    var start = c.total ? (c.page - 1) * c.size + 1 : 0;
+    var end = Math.min(c.total, c.page * c.size);
+    $("beamPager").innerHTML =
+      '<span class="pager-info">' + (c.total ? start + "–" + end + " / " : "") + fmtInt(c.total) + '건</span>' +
+      '<span class="spacer"></span>' +
+      '<label class="sync-note" for="beamPageSize">표시</label>' +
+      '<select class="input" id="beamPageSize">' + [20, 50, 100].map(function (n) {
+        return '<option value="' + n + '"' + (n === c.size ? " selected" : "") + '>' + n + '건</option>';
+      }).join("") + '</select>' +
+      '<button type="button" class="page-btn" id="beamPrev" aria-label="이전 페이지"' + (c.page <= 1 ? " disabled" : "") + '>‹</button>' +
+      '<span class="pager-info">' + c.page + ' / ' + pages + '</span>' +
+      '<button type="button" class="page-btn" id="beamNext" aria-label="다음 페이지"' + (c.page >= pages ? " disabled" : "") + '>›</button>';
+    $("beamPrev").addEventListener("click", function () { if (state.beam.page > 1) { state.beam.page--; loadBeams(true); } });
+    $("beamNext").addEventListener("click", function () { if (state.beam.page < pages) { state.beam.page++; loadBeams(true); } });
+    $("beamPageSize").addEventListener("change", function () {
+      state.beam.size = toInt(this.value) || 20;
+      state.beam.page = 1;
+      loadBeams(true);
+    });
+  }
+
+  /* ---------- 상세 ---------- */
+  async function openBeamDetail(id) {
+    var r = beamFind(id);
+    if (!r) return;
+    state.beam.selected = r;
+    $("beamDetailTitle").textContent = "빔 " + (r.beam_no || "—");
+    $("beamDetailDate").textContent = r.slip_date || "일자 없음";
+    $("beamDetailGubun").textContent = beamGubunLabel(r.gubun) || "구분 없음";
+    $("beamDetailGubun").className = "badge " + (r.gubun ? "badge-blue" : "badge-gray");
+    $("beamDetailSub").textContent = [
+      beamCustName(r.customer_id),
+      beamCustName(r.receipt_customer_id) ? "입고 " + beamCustName(r.receipt_customer_id) : "",
+      beamItemName(r.yarn_item_id),
+      r.lot_no ? "LOT " + r.lot_no : ""
+    ].filter(Boolean).join(" · ") || "빔입고 상세";
+
+    $("beamDetailBody").innerHTML =
+      '<div class="kv-section"><h4>전표 정보</h4><div class="kv-grid">' +
+        kvCell("일자", r.slip_date) +
+        kvCell("전표번호", r.slip_no) +
+        kvCell("구분", beamGubunLabel(r.gubun)) +
+        kvCell("예정일", r.schedule_date) +
+        kvCell("예정 일련번호", r.schedule_seq_no) +
+        kvCell("GU", r.gu) +
+      '</div></div>' +
+      '<div class="kv-section"><h4>거래처 · 품목</h4><div class="kv-grid">' +
+        kvCell("거래처", beamCustName(r.customer_id), "wide") +
+        kvCell("입고처", beamCustName(r.receipt_customer_id), "wide") +
+        kvCell("점입가공처", beamCustName(r.scheduled_customer_id), "wide") +
+        kvCell("원사품명", beamItemLabel(r.yarn_item_id), "wide") +
+        kvCell("생지품명", beamItemLabel(r.product_item_id), "wide") +
+        kvCell("빔번호", r.beam_no) +
+      '</div></div>' +
+      '<div class="kv-section"><h4>수량 · 중량</h4><div class="kv-grid">' +
+        kvCell("연도 (T/M)", r.tm == null ? "" : String(r.tm)) +
+        kvCell("본수", r.bon == null ? "" : fmtInt(r.bon) + " 본") +
+        kvCell("수량", r.qty == null ? "" : fmtInt(r.qty) + (r.unit ? " " + r.unit : "")) +
+        kvCell("단위", r.unit) +
+        kvCell("빔 중량", r.beam_weight == null ? "" : fmtQty(r.beam_weight) + " Kg") +
+        kvCell("D/F NO", r.df_no) +
+      '</div></div>' +
+      '<div class="kv-section"><h4>소요 · 부자재 · 금액</h4><div class="kv-grid">' +
+        kvCell("소요구분", beamConsLabel(r.consumption_gubun)) +
+        kvCell("소요타입", beamConsTypeLabel(r.consumption_type)) +
+        kvCell("부자재 수량", r.sub_material_qty == null ? "" : fmtInt(r.sub_material_qty) + " EA") +
+        kvCell("부자재 비고", r.sub_material_note, "wide") +
+        kvCell("단가", r.unit_price == null ? "" : fmtMoney(r.unit_price) + " 원") +
+        kvCell("세액", r.tax == null ? "" : fmtMoney(r.tax) + " 원") +
+        kvCell("재입 (JAIP)", r.jaip) +
+      '</div></div>' +
+      ((r.note || r.memo || r.lot_no) ? '<div class="kv-section"><h4>기타</h4><div class="kv-grid">' +
+        kvCell("LOT NO", r.lot_no) +
+        kvCell("비고", r.note, "wide") +
+        kvCell("메모", r.memo, "full") +
+      '</div></div>' : "");
+
+    $("beamDetailMeta").textContent = "등록 " + fmtDateTime(r.created_at) + " · 최근 수정 " + fmtDateTime(r.updated_at);
+    $("beamDetailDelete").hidden = !canDelete();
+    $("beamDetailEdit").hidden = !canEdit();
+    openModal("beamDetailModal");
+
+    if (!PREVIEW) {
+      var refs = await beamReferences(r);
+      var total = refs.reduce(function (n, x) { return n + x.count; }, 0);
+      var line = total
+        ? total + "건에서 참조 중 (" + refs.map(function (x) { return x.label + " " + x.count + "건"; }).join(" · ") + ")"
+        : "참조하는 생산·수불 기록이 없습니다";
+      var meta = $("beamDetailMeta");
+      if (meta && state.beam.selected && state.beam.selected.id === r.id) {
+        meta.textContent = "등록 " + fmtDateTime(r.created_at) + " · 최근 수정 " + fmtDateTime(r.updated_at) + " · " + line;
+      }
+    }
+  }
+
+  async function beamReferences(r) {
+    if (PREVIEW) return [];
+    var lot = String(r.lot_no || "").trim();
+    if (!lot) return [];
+    var jobs = BEAM_REFS.map(function (ref) {
+      return state.sb.from(ref[0]).select("id", { count: "exact", head: true }).eq("lot_no", lot)
+        .then(function (res) { return { label: ref[1], count: res.error ? 0 : (res.count || 0) }; })
+        .catch(function () { return { label: ref[1], count: 0 }; });
+    });
+    return (await Promise.all(jobs)).filter(function (x) { return x.count > 0; });
+  }
+
+  /* ---------- 등록·수정 ---------- */
+  function clearBeamErrors() {
+    Array.prototype.forEach.call(document.querySelectorAll("#beamForm [data-berr]"), function (el) { el.textContent = ""; });
+    Array.prototype.forEach.call(document.querySelectorAll("#beamForm .input.invalid"), function (el) { el.classList.remove("invalid"); });
+  }
+  function setBeamError(id, msg) {
+    var err = document.querySelector('#beamForm [data-berr="' + id + '"]');
+    if (err) err.textContent = msg;
+    var input = $(id);
+    if (input) { input.classList.add("invalid"); if (input.focus) input.focus(); }
+  }
+  function beamItemByInput(v) {
+    var name = String(v || "").trim().toLowerCase();
+    if (!name) return null;
+    for (var i = 0; i < state.items.length; i++) {
+      if (String(state.items[i].name || "").trim().toLowerCase() === name) return state.items[i];
+    }
+    return null;
+  }
+  function beamCustByInput(v) {
+    var name = String(v || "").trim().toLowerCase();
+    if (!name) return null;
+    for (var i = 0; i < state.customers.length; i++) {
+      if (String(state.customers[i].name || "").trim().toLowerCase() === name) return state.customers[i];
+    }
+    return null;
+  }
+  function beamInputHint(inputId, hintId, blank) {
+    var el = $(hintId);
+    if (!el) return;
+    var it = beamItemByInput($(inputId).value);
+    if (!$(inputId).value.trim()) { el.textContent = blank; return; }
+    el.textContent = it ? ("코드 " + (it.code || "-") + " · " + (it.category || "품목") + " · 품목관리와 연결됨")
+      : "일치하는 품목이 없습니다. 품목관리에서 먼저 등록하세요.";
+  }
+
+  function openBeamEdit(rec) {
+    if (!canEdit()) { toast("등록 권한이 없습니다."); return; }
+    if (PREVIEW) { toast("미리보기 모드입니다. 실제 저장은 로그인 후 가능합니다."); return; }
+    state.beam.editing = rec || null;
+    $("beamEditTitle").textContent = rec ? "빔입고 수정" : "신규 빔입고 등록";
+    $("beamEditSub").textContent = rec
+      ? "일자·빔번호·품목·금액을 고칠 수 있습니다. 전표일자와 빔번호는 중복될 수 없습니다."
+      : "전표일자와 빔번호는 필수입니다. 전표번호를 비우면 YYMM-0001 형식으로 자동 채번합니다.";
+    $("beamFormNote").textContent = rec ? "빔 " + (rec.beam_no || "") + " · " + (rec.slip_date || "") : "";
+    var v = function (x) { return x == null ? "" : x; };
+    $("bdDate").value = rec ? v(rec.slip_date) : todayStr();
+    $("bdBeamNo").value = rec ? v(rec.beam_no) : "";
+    $("bdSlipNo").value = rec ? v(rec.slip_no) : "";
+    $("bdGubun").value = rec ? v(rec.gubun) : "";
+    $("bdCust").value = rec ? beamCustName(rec.customer_id) : "";
+    $("bdReceipt").value = rec ? beamCustName(rec.receipt_customer_id) : "";
+    $("bdSched").value = rec ? beamCustName(rec.scheduled_customer_id) : "";
+    $("bdYarn").value = rec ? beamItemName(rec.yarn_item_id) : "";
+    $("bdProduct").value = rec ? beamItemName(rec.product_item_id) : "";
+    $("bdTm").value = rec && rec.tm != null ? rec.tm : "";
+    $("bdBon").value = rec && rec.bon != null ? rec.bon : "";
+    $("bdQty").value = rec && rec.qty != null ? rec.qty : "";
+    $("bdUnit").value = rec ? v(rec.unit) : "YDS";
+    $("bdUnitPrice").value = rec && rec.unit_price != null ? rec.unit_price : "";
+    $("bdTax").value = rec && rec.tax != null ? rec.tax : "";
+    $("bdWeight").value = rec && rec.beam_weight != null ? rec.beam_weight : "";
+    $("bdSDate").value = rec ? v(rec.schedule_date) : "";
+    $("bdSSeq").value = rec ? v(rec.schedule_seq_no) : "";
+    $("bdConsGubun").value = rec ? v(rec.consumption_gubun) : "";
+    $("bdConsType").value = rec && rec.consumption_type != null ? String(rec.consumption_type) : "";
+    $("bdSubQty").value = rec && rec.sub_material_qty != null ? rec.sub_material_qty : "";
+    $("bdSubNote").value = rec ? v(rec.sub_material_note) : "";
+    $("bdDfNo").value = rec ? v(rec.df_no) : "";
+    $("bdLotNo").value = rec ? v(rec.lot_no) : "";
+    $("bdGu").value = rec ? v(rec.gu) : "";
+    $("bdJaip").value = rec ? v(rec.jaip) : "";
+    $("bdNote").value = rec ? v(rec.note) : "";
+    $("bdMemo").value = rec ? v(rec.memo) : "";
+    $("bdQtyUnit").textContent = $("bdUnit").value || "수량";
+    beamInputHint("bdYarn", "bdYarnHint", "품명을 입력하면 품목코드가 표시됩니다.");
+    beamInputHint("bdProduct", "bdProductHint", "원본 IPUM_CODE");
+    clearBeamErrors();
+    buildBeamDatalists();
+    $("beamFormScroll").scrollTop = 0;
+    openModal("beamEditModal");
+    setTimeout(function () { $("bdBeamNo").focus(); }, 60);
+    if (!rec && $("bdDate").value) fillBeamSlipNo();
+  }
+
+  async function fillBeamSlipNo() {
+    var d = $("bdDate").value;
+    if (!d) return;
+    var target = $("bdSlipNo");
+    if (target.value.trim()) return;
+    try {
+      var no = await nextBeamSlipNo(d);
+      if (!$("bdSlipNo").value.trim() && target === $("bdSlipNo")) target.value = no;
+    } catch (e) {}
+  }
+
+  async function nextBeamSlipNo(date) {
+    var d = String(date || todayStr());
+    var prefix = d.slice(2, 4) + d.slice(5, 7);
+    var res = await state.sb.from("beam_transactions").select("slip_no")
+      .like("slip_no", prefix + "-%").order("slip_no", { ascending: false }).limit(1);
+    var n = 0;
+    if (!res.error && res.data && res.data[0] && res.data[0].slip_no) {
+      var m = String(res.data[0].slip_no).match(/(\d+)\s*$/);
+      if (m) n = parseInt(m[1], 10) || 0;
+    }
+    return prefix + "-" + pad(n + 1, 4);
+  }
+
+  function readBeamForm() {
+    return {
+      date: $("bdDate").value,
+      beamNo: $("bdBeamNo").value.trim(),
+      slipNo: $("bdSlipNo").value.trim(),
+      gubun: $("bdGubun").value.trim(),
+      cust: $("bdCust").value.trim(),
+      receipt: $("bdReceipt").value.trim(),
+      sched: $("bdSched").value.trim(),
+      yarn: $("bdYarn").value.trim(),
+      product: $("bdProduct").value.trim(),
+      tm: $("bdTm").value.trim(),
+      bon: $("bdBon").value.trim(),
+      qty: $("bdQty").value.trim(),
+      unit: $("bdUnit").value.trim(),
+      unitPrice: $("bdUnitPrice").value.trim(),
+      tax: $("bdTax").value.trim(),
+      weight: $("bdWeight").value.trim(),
+      sDate: $("bdSDate").value,
+      sSeq: $("bdSSeq").value.trim(),
+      consGubun: $("bdConsGubun").value.trim(),
+      consType: $("bdConsType").value,
+      subQty: $("bdSubQty").value.trim(),
+      subNote: $("bdSubNote").value.trim(),
+      dfNo: $("bdDfNo").value.trim(),
+      lotNo: $("bdLotNo").value.trim(),
+      gu: $("bdGu").value.trim(),
+      jaip: $("bdJaip").value.trim(),
+      note: $("bdNote").value.trim(),
+      memo: $("bdMemo").value.trim()
+    };
+  }
+
+  function validateBeam(d) {
+    clearBeamErrors();
+    if (!d.date) return { id: "bdDate", msg: "전표일자를 입력하세요." };
+    if (!d.beamNo) return { id: "bdBeamNo", msg: "빔번호를 입력하세요." };
+    if (!/^[0-9A-Za-z가-힣_-]{1,30}$/.test(d.beamNo)) return { id: "bdBeamNo", msg: "빔번호는 영문·숫자·한글 30자 이내입니다." };
+    if (d.slipNo && !/^[0-9A-Za-z가-힣_-]{1,20}$/.test(d.slipNo)) return { id: "bdSlipNo", msg: "전표번호는 영문·숫자 20자 이내입니다." };
+    if (d.cust && !beamCustByInput(d.cust)) return { id: "bdCust", msg: "등록된 거래처가 없습니다. 업체관리에서 먼저 등록하세요." };
+    if (d.receipt && !beamCustByInput(d.receipt)) return { id: "bdReceipt", msg: "등록된 거래처가 없습니다. 업체관리에서 먼저 등록하세요." };
+    if (d.sched && !beamCustByInput(d.sched)) return { id: "bdSched", msg: "등록된 거래처가 없습니다. 업체관리에서 먼저 등록하세요." };
+    if (!d.yarn) return { id: "bdYarn", msg: "원사품명을 입력하세요." };
+    if (!beamItemByInput(d.yarn)) return { id: "bdYarn", msg: "원사품명이 품목 마스터에 없습니다. 품목관리에서 먼저 등록하세요." };
+    if (d.product && !beamItemByInput(d.product)) return { id: "bdProduct", msg: "생지품명이 품목 마스터에 없습니다. 품목관리에서 먼저 등록하세요." };
+    var ints = [["bdTm", d.tm, "연도"], ["bdBon", d.bon, "본수"], ["bdQty", d.qty, "수량"], ["bdSubQty", d.subQty, "부자재 수량"]];
+    for (var i = 0; i < ints.length; i++) {
+      if (ints[i][1] !== "" && (isNaN(Number(ints[i][1])) || Number(ints[i][1]) < 0)) return { id: ints[i][0], msg: ints[i][2] + "은 0 이상 숫자로 입력하세요." };
+    }
+    var nums = [["bdUnitPrice", d.unitPrice, "단가"], ["bdTax", d.tax, "세액"], ["bdWeight", d.weight, "빔 중량"]];
+    for (var j = 0; j < nums.length; j++) {
+      if (nums[j][1] !== "" && (isNaN(Number(nums[j][1])) || Number(nums[j][1]) < 0)) return { id: nums[j][0], msg: nums[j][2] + "은 0 이상 숫자로 입력하세요." };
+    }
+    return null;
+  }
+
+  async function beamDuplicate(date, beamNo, exceptId) {
+    var res = await state.sb.from("beam_transactions").select("id,slip_no,slip_date,beam_no")
+      .eq("slip_date", date).eq("beam_no", beamNo).limit(5);
+    if (res.error) throw res.error;
+    var rows = (res.data || []).filter(function (r) { return r.id !== exceptId; });
+    return rows[0] || null;
+  }
+
+  async function submitBeam(e) {
+    if (e) e.preventDefault();
+    if (PREVIEW) { toast("미리보기 모드입니다. 실제 저장은 로그인 후 가능합니다."); return; }
+    if (!canEdit()) { toast("등록 권한이 없습니다."); return; }
+    var d = readBeamForm();
+    var bad = validateBeam(d);
+    if (bad) { setBeamError(bad.id, bad.msg); toast(bad.msg); return; }
+
+    var btn = $("beamFormSave");
+    btn.disabled = true; btn.textContent = "저장 중…";
+    try {
+      var editing = state.beam.editing;
+      var dup = await beamDuplicate(d.date, d.beamNo, editing ? editing.id : null);
+      if (dup) {
+        var msg = d.date + "에 빔번호 ‘" + d.beamNo + "’이(가) 이미 등록되어 있습니다" + (dup.slip_no ? "(전표 " + dup.slip_no + ")" : "") + ". 일자나 빔번호를 확인하세요.";
+        setBeamError("bdBeamNo", msg);
+        toast("같은 일자·빔번호가 이미 있습니다.");
+        return;
+      }
+      var cust = beamCustByInput(d.cust), receipt = beamCustByInput(d.receipt), sched = beamCustByInput(d.sched);
+      var yarn = beamItemByInput(d.yarn), product = beamItemByInput(d.product);
+      var slipNo = d.slipNo || (editing && editing.slip_no) || await nextBeamSlipNo(d.date);
+      var payload = {
+        slip_date: d.date,
+        beam_no: d.beamNo,
+        slip_no: slipNo,
+        gubun: d.gubun || null,
+        customer_id: cust ? cust.id : null,
+        receipt_customer_id: receipt ? receipt.id : null,
+        scheduled_customer_id: sched ? sched.id : null,
+        yarn_item_id: yarn ? yarn.id : null,
+        product_item_id: product ? product.id : null,
+        tm: intOrNull(d.tm),
+        bon: intOrNull(d.bon),
+        consumption_gubun: d.consGubun || null,
+        consumption_type: intOrNull(d.consType),
+        df_no: d.dfNo || null,
+        lot_no: d.lotNo || null,
+        qty: intOrNull(d.qty),
+        unit: d.unit || null,
+        unit_price: numOrNull(d.unitPrice),
+        tax: numOrNull(d.tax),
+        beam_weight: numOrNull(d.weight),
+        schedule_date: d.sDate || null,
+        schedule_seq_no: d.sSeq || null,
+        gu: d.gu || null,
+        jaip: d.jaip || null,
+        sub_material_note: d.subNote || null,
+        sub_material_qty: intOrNull(d.subQty),
+        note: d.note || null,
+        memo: d.memo || null
+      };
+      if (editing) {
+        var up = await state.sb.from("beam_transactions").update(payload).eq("id", editing.id);
+        if (up.error) throw up.error;
+        toast("빔입고를 수정했습니다 · 빔 " + d.beamNo);
+      } else {
+        payload.company_id = state.profile.company_id;
+        payload.created_by = state.user ? state.user.id : null;
+        var ins = await state.sb.from("beam_transactions").insert(payload);
+        if (ins.error) throw ins.error;
+        toast("빔입고를 등록했습니다 · " + payload.slip_no + " / 빔 " + d.beamNo);
+      }
+      closeModal("beamEditModal");
+      if ($("beamDetailModal").classList.contains("open")) closeModal("beamDetailModal");
+      state.beam.editing = null;
+      state.beam.selected = null;
+      await afterBeamChange();
+    } catch (err) {
+      if (err && err.code === "23505") {
+        var dupMsg = d.date + "에 빔번호 ‘" + d.beamNo + "’이(가) 이미 있습니다. 일자나 빔번호를 바꾸세요.";
+        setBeamError("bdBeamNo", dupMsg);
+        toast("같은 일자·빔번호가 이미 있습니다.");
+      } else if (err && err.code === "23503") {
+        toast("연결된 거래처·품목을 먼저 확인하세요.");
+      } else {
+        toast(errorText(err));
+      }
+    } finally {
+      btn.disabled = false; btn.textContent = "저장";
+    }
+  }
+
+  async function afterBeamChange() {
+    await loadBeams(true);
+    loadBeamGubuns();
+    buildBeamCustOptions();
+  }
+
+  async function deleteBeam(id) {
+    var r = beamFind(id);
+    if (!r) return;
+    if (!canDelete()) { toast("삭제 권한이 없습니다."); return; }
+    if (PREVIEW) { toast("미리보기 모드입니다. 실제 삭제는 로그인 후 가능합니다."); return; }
+    var refs = await beamReferences(r);
+    var total = refs.reduce(function (n, x) { return n + x.count; }, 0);
+    if (total > 0) {
+      await confirmDialog({
+        title: "삭제할 수 없습니다",
+        message: "빔 " + r.beam_no + " (LOT " + r.lot_no + ")는 " +
+          refs.map(function (x) { return x.label + " " + fmtInt(x.count) + "건"; }).join(" · ") +
+          "에서 참조 중입니다. 참조 기록을 먼저 정리해야 빔입고를 삭제할 수 있습니다.",
+        confirm: "확인",
+        danger: false
+      });
+      return;
+    }
+    var ok = await confirmDialog({
+      title: "빔입고 삭제",
+      message: r.slip_date + " 빔 " + r.beam_no + " 전표를 DB에서 삭제할까요? 참조하는 생산·수불 기록이 없어 깨끗이 지워집니다.",
+      confirm: "삭제",
+      danger: true
+    });
+    if (!ok) return;
+    try {
+      var del = await state.sb.from("beam_transactions").delete().eq("id", id);
+      if (del.error) throw del.error;
+      closeModal("beamDetailModal");
+      state.beam.selected = null;
+      toast("빔입고를 삭제했습니다 · 빔 " + r.beam_no);
+      await afterBeamChange();
+    } catch (err) {
+      if (err && err.code === "23503") toast("다른 전표가 참조 중이라 삭제할 수 없습니다.");
+      else toast(errorText(err));
+    }
+  }
+
+  /* ---------- CSV ---------- */
+  async function fetchBeamRows(max) {
+    var out = [], step = 1000, start = 0;
+    while (out.length < max) {
+      var res = await beamOrder(beamFilters(state.sb.from("beam_transactions").select("*")))
+        .range(start, start + step - 1);
+      if (res.error) throw res.error;
+      var rows = res.data || [];
+      out = out.concat(rows);
+      if (rows.length < step) break;
+      start += step;
+    }
+    return out.slice(0, max);
+  }
+
+  async function exportBeamCsv() {
+    var rows = [];
+    if (PREVIEW) {
+      var c = state.beam;
+      rows = (c.preview || []).filter(function (r) {
+        if (c.gubun && String(r.gubun || "") !== c.gubun) return false;
+        if (c.customer && r.customer_id !== c.customer) return false;
+        if (c.from && r.slip_date < c.from) return false;
+        if (c.to && r.slip_date > c.to) return false;
+        return true;
+      });
+    } else {
+      try {
+        rows = await fetchBeamRows(10000);
+      } catch (err) { toast(errorText(err)); return; }
+    }
+    if (!rows.length) { toast("내보낼 빔입고가 없습니다."); return; }
+    var head = ["일자", "전표번호", "구분", "거래처", "입고처", "점입가공처", "원사품명", "생지품명",
+      "연도(T/M)", "본수", "수량", "단위", "단가", "세액", "빔중량(Kg)",
+      "소요구분", "소요타입", "부자재수량", "부자재비고", "D/F NO", "LOT NO",
+      "예정일", "예정일련번호", "GU", "재입", "비고", "메모", "등록일", "수정일"];
+    var lines = [head].concat(rows.map(function (r) {
+      return [r.slip_date, r.slip_no, beamGubunLabel(r.gubun), beamCustName(r.customer_id), beamCustName(r.receipt_customer_id),
+        beamCustName(r.scheduled_customer_id), beamItemName(r.yarn_item_id), beamItemName(r.product_item_id),
+        r.tm, r.bon, r.qty, r.unit, r.unit_price, r.tax, r.beam_weight,
+        beamConsLabel(r.consumption_gubun), beamConsTypeLabel(r.consumption_type), r.sub_material_qty, r.sub_material_note,
+        r.df_no, r.lot_no, r.schedule_date, r.schedule_seq_no, r.gu, r.jaip, r.note, r.memo,
+        fmtDateTime(r.created_at), fmtDateTime(r.updated_at)];
+    }));
+    var csv = "\uFEFF" + lines.map(function (line) { return line.map(csvCell).join(","); }).join("\r\n");
+    var blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "빔입고내역_" + todayStr().replace(/-/g, "") + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    toast(rows.length + "건을 CSV로 내려받았습니다.");
+  }
+
+  /* ============================================================
    *  CSV
    * ============================================================ */
   function exportCsv() {
@@ -5292,6 +6584,7 @@
     var d = new Date(), days = ["일", "월", "화", "수", "목", "금", "토"];
     var text = d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + days[d.getDay()] + ")";
     $("todayLabel").textContent = text;
+    $("beamToday").textContent = text;
     $("custToday").textContent = text;
     $("itemToday").textContent = text;
     $("codeToday").textContent = text;
@@ -5324,6 +6617,7 @@
       $("accountMenu").classList.remove("open");
       if (act === "logout") doLogout();
       else if (act === "items") setView("items");
+      else if (act === "beam") setView("beam");
       else if (act === "codes") setView("codes");
       else if (act === "customers") setView("customers");
       else if (act === "refresh") refreshAll(false);
@@ -5639,6 +6933,88 @@
       var ed = state.codes.edit;
       if (ed && ed.row) deleteCode(ed.row);
     });
+    // 빔입고
+    $("beamFilterForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var c = state.beam;
+      var from = $("bqFrom").value, to = $("bqTo").value;
+      if (from && to && from > to) { toast("시작일이 종료일보다 늦습니다."); return; }
+      c.q = $("bq").value;
+      c.from = from;
+      c.to = to;
+      c.gubun = $("bqGubun").value;
+      c.customer = $("bqCust").value;
+      var s = $("bqSort").value.split(":");
+      c.sort = s[0] || "slip_date";
+      c.dir = s[1] || "desc";
+      c.page = 1;
+      loadBeams(false);
+    });
+    $("btnBeamReset").addEventListener("click", function () {
+      $("bq").value = ""; $("bqFrom").value = ""; $("bqTo").value = "";
+      $("bqGubun").value = ""; $("bqCust").value = ""; $("bqSort").value = "slip_date:desc";
+      state.beam.q = ""; state.beam.from = ""; state.beam.to = "";
+      state.beam.gubun = ""; state.beam.customer = "";
+      state.beam.sort = "slip_date"; state.beam.dir = "desc"; state.beam.page = 1;
+      loadBeams(true);
+    });
+    $("btnBeamRefresh").addEventListener("click", function () {
+      loadBeams(false);
+      loadBeamGubuns();
+      buildBeamCustOptions();
+    });
+    $("btnBeamCsv").addEventListener("click", exportBeamCsv);
+    $("btnBeamNew").addEventListener("click", function () { openBeamEdit(null); });
+
+    Array.prototype.forEach.call(document.querySelectorAll("#viewBeam th.sortable"), function (th) {
+      th.addEventListener("click", function () {
+        var col = th.getAttribute("data-sort");
+        var c = state.beam;
+        if (c.sort === col) c.dir = c.dir === "asc" ? "desc" : "asc";
+        else { c.sort = col; c.dir = col === "slip_date" || col === "bon" || col === "qty" || col === "unit_price" || col === "tax" || col === "beam_weight" ? "desc" : "asc"; }
+        c.page = 1;
+        var sel = $("bqSort");
+        var want = col + ":" + c.dir;
+        var found = false;
+        Array.prototype.forEach.call(sel.options, function (o) { if (o.value === want) { found = true; sel.value = want; } });
+        if (!found) sel.value = "slip_date:desc";
+        loadBeams(true);
+      });
+    });
+
+    function openBeamFromTarget(target) {
+      var el = target.closest ? target.closest("[data-bid]") : null;
+      if (el) openBeamDetail(el.getAttribute("data-bid"));
+    }
+    $("beamTbody").addEventListener("click", function (e) { openBeamFromTarget(e.target); });
+    $("beamTbody").addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openBeamFromTarget(e.target); }
+    });
+    $("beamMList").addEventListener("click", function (e) { openBeamFromTarget(e.target); });
+    $("beamMList").addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openBeamFromTarget(e.target); }
+    });
+
+    $("beamForm").addEventListener("submit", submitBeam);
+    $("bdYarn").addEventListener("input", function () { beamInputHint("bdYarn", "bdYarnHint", "품명을 입력하면 품목코드가 표시됩니다."); });
+    $("bdProduct").addEventListener("input", function () { beamInputHint("bdProduct", "bdProductHint", "원본 IPUM_CODE"); });
+    $("bdUnit").addEventListener("input", function () { $("bdQtyUnit").textContent = this.value || "수량"; });
+    $("bdDate").addEventListener("change", function () { if (!state.beam.editing) fillBeamSlipNo(); });
+    $("bdCust").addEventListener("change", function () {
+      if (!$("bdReceipt").value.trim()) $("bdReceipt").value = $("bdCust").value.trim();
+    });
+    $("beamDetailEdit").addEventListener("click", function () {
+      var r = state.beam.selected;
+      if (!r) return;
+      closeModal("beamDetailModal");
+      openBeamEdit(r);
+    });
+    $("beamDetailDelete").addEventListener("click", function () {
+      var r = state.beam.selected;
+      if (!r) return;
+      deleteBeam(r.id);
+    });
+
     // 공통 닫기
     Array.prototype.forEach.call(document.querySelectorAll("[data-close]"), function (btn) {
       btn.addEventListener("click", function () { closeModal(btn.getAttribute("data-close")); });
@@ -5676,6 +7052,8 @@
     state.cust.classes = ["1", "2", "3", "4"];
     state.item.preview = previewItems();
     state.item.cats = ["원사", "원단", "부자재"];
+    state.beam.preview = previewBeams();
+    state.beam.gubuns = ["생산", "임직"];
     state.codes.all = previewCodes();
     state.codes.loaded = true;
     buildCodeGroups();
