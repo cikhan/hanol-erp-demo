@@ -6997,6 +6997,13 @@
     });
 
     $("beamForm").addEventListener("submit", submitBeam);
+    $("beamForm").addEventListener("input", function (e) {
+      var id = e.target && e.target.id;
+      if (!id) return;
+      var err = document.querySelector('#beamForm [data-berr="' + id + '"]');
+      if (err && err.textContent) err.textContent = "";
+      if (e.target.classList) e.target.classList.remove("invalid");
+    });
     $("bdYarn").addEventListener("input", function () { beamInputHint("bdYarn", "bdYarnHint", "품명을 입력하면 품목코드가 표시됩니다."); });
     $("bdProduct").addEventListener("input", function () { beamInputHint("bdProduct", "bdProductHint", "원본 IPUM_CODE"); });
     $("bdUnit").addEventListener("input", function () { $("bdQtyUnit").textContent = this.value || "수량"; });
