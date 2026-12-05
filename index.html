@@ -2766,6 +2766,11 @@
       if (!quiet) toast("업체 " + fmtInt(c.total) + "곳을 불러왔습니다.");
     } catch (err) {
       if (note) note.textContent = "";
+      var st = err && (err.status || err.statusCode);
+      if ((st === 416 || (err && err.code === "PGRST103")) && c.page > 1) {
+        c.page = 1;
+        return loadCustomers(quiet);
+      }
       if (isMissingSchema(err)) { showSetup("noschema"); return; }
       toast(errorText(err));
     } finally {
