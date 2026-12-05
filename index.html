@@ -12277,7 +12277,7 @@
         '<td class="num">' + fmtMoney(g.amount) + '</td>' +
         '<td class="num">' + fmtMoney(g.tax) + '</td>' +
         '<td class="num">' + fmtMoney(g.total) + '</td>' +
-        '<td class="remark">' + esc(g.note.slice(0, 2).join(" / ") + (g.note.length > 2 ? " 외 " + (g.note.length - 2) : "")) + '</td>' +
+        '<td class="remark">' + esc(g.note.length ? g.note[0] + (g.note.length > 1 ? " 외 " + (g.note.length - 1) : "") : "") + '</td>' +
       '</tr>';
     }).join("") : '<tr class="none"><td colspan="8">이 기간에 등록된 임직료 집계가 없습니다.</td></tr>';
 
@@ -12329,8 +12329,8 @@
         '<span>출력일 <b>' + esc(todayStr()) + '</b></span>' +
       '</div>' +
       '<h4 class="doc-sec">1. 청구 내역</h4>' +
-      '<table class="doc-table"><colgroup><col style="width:22%"><col style="width:9%"><col style="width:8%">' +
-        '<col style="width:9%"><col style="width:14%"><col style="width:11%"><col style="width:14%"><col style="width:13%"></colgroup>' +
+      '<table class="doc-table"><colgroup><col style="width:21%"><col style="width:9%"><col style="width:8%">' +
+        '<col style="width:9%"><col style="width:14%"><col style="width:11%"><col style="width:13%"><col style="width:15%"></colgroup>' +
         '<thead><tr>' +
         '<th>품명</th><th>수량</th><th>밀도</th><th>단가</th><th>공급가액</th><th>세액</th><th>합계</th><th>비고</th>' +
       '</tr></thead><tbody>' + lineRows + '</tbody>' +
