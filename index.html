@@ -888,8 +888,10 @@
   }
   .settle-filter[hidden]{display:none}
   .settle-filter .filter-actions{display:flex;gap:8px}
-  .st-table{min-width:1420px;font-size:12px}
-  .st-table thead th,.st-table tbody td{padding-left:8px;padding-right:8px}
+  .st-table{min-width:1240px;font-size:12px}
+  .st-table thead th,.st-table tbody td{padding-left:6px;padding-right:6px}
+  .st-table td.name{max-width:160px}
+  .st-table td.item{max-width:132px}
   .st-table th.sortable{cursor:pointer;user-select:none}
   .st-table th.sortable:hover{color:#1d4ed8}
   .st-table th.sortable .arw{opacity:.35;font-size:10px;margin-left:3px}
@@ -11236,6 +11238,15 @@
     if (!a && !b) return "";
     return (a || "—") + " ~ " + (b || "—");
   }
+  function stPeriodShort(r) {
+    var full = stPeriod(r);
+    if (!full) return "";
+    var a = String(r.start_date || "").slice(0, 10), b = String(r.end_date || "").slice(0, 10);
+    if (a && b && a.slice(0, 4) === b.slice(0, 4)) {
+      return a.slice(5) + " ~ " + b.slice(5);
+    }
+    return full;
+  }
   function stGubunLabel(v) {
     var raw = String(v == null ? "" : v).trim();
     if (!raw) return "";
@@ -11595,7 +11606,7 @@
         '<td class="money num strong">' + stMoney(r.amount) + '</td>' +
         '<td class="money num">' + stMoney(r.tax_amount) + '</td>' +
         '<td class="money num strong">' + stMoney(stRowTotal(r)) + '</td>' +
-        '<td class="code nowrap">' + esc(stPeriod(r) || "—") + '</td>' +
+        '<td class="code nowrap" title="' + esc(stPeriod(r)) + '">' + esc(stPeriodShort(r) || "—") + '</td>' +
         '<td class="code nowrap" title="' + esc(inv) + '">' + esc(inv || "—") + '</td>' +
         '<td class="code nowrap">' + esc(r.invoice_date || "—") + '</td>' +
         '<td class="nowrap">' + (r.billing_key ? '<span class="badge badge-gray">' + esc(stGubunLabel(r.billing_key)) + '</span>' : "—") + '</td>' +
