@@ -735,6 +735,62 @@
     .q-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   }
 
+  /* ============ 생지출고 · 수불 ============ */
+  .fab-filter{
+    display:grid;
+    grid-template-columns:minmax(160px,1.2fr) minmax(215px,1.05fr) minmax(130px,auto) minmax(140px,auto) minmax(92px,auto) minmax(120px,auto) auto;
+    gap:10px;align-items:end;padding:14px 20px;background:#fbfcfe;border-bottom:1px solid var(--line);
+  }
+  .fab-filter[hidden]{display:none}
+  .fab-filter .filter-actions{display:flex;gap:8px}
+  .fab-mode{display:flex;align-items:center;gap:10px;padding:12px 20px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .fab-mode .sync-note{margin-left:auto;text-align:right}
+  .fab-gsum{border-bottom:1px solid var(--line)}
+  .fab-gsum-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 20px 0}
+  .fab-gsum-head strong{font-size:12.5px;font-weight:800;color:#334155}
+  .fab-gsum .grade-sum{padding:10px 20px 14px}
+  .fab-table{min-width:1320px;font-size:12.5px}
+  .fab-table.ledger-table{min-width:1120px}
+  .fab-table.bal-table{min-width:1260px}
+  .fab-table thead th,.fab-table tbody td{padding-left:8px;padding-right:8px}
+  .fab-table td.slipno{font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+  .fab-table td.name{font-weight:700;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+  .fab-table td.sub{color:#5b6b82;font-size:12px;max-width:160px;overflow:hidden;text-overflow:ellipsis}
+  .fab-table td.g{padding-top:7px;padding-bottom:7px}
+  .fab-table .g-pair b.neg{color:#b42318}
+  #fabTableWrap{max-height:min(60vh,720px)}
+  .fab-lines-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+  .fab-lines-head h4{margin:0}
+  .fab-lines-head .spacer{flex:1}
+  .fab-lines{display:flex;flex-direction:column;gap:8px}
+  .fab-line{border:1px solid #e6edf8;border-radius:11px;padding:10px;background:#fcfdff}
+  .fab-line-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(110px,.65fr) minmax(92px,.5fr) minmax(92px,.5fr) auto;gap:8px;align-items:end}
+  .fab-line-grid .field > label{font-size:10.5px;color:#8a97aa}
+  .fab-line-grid .input{height:36px;font-size:12.5px}
+  .fab-line-del .btn{height:36px;color:#b42318}
+  .fab-line-hint{margin:6px 2px 0;font-size:11px;color:#5b6b82;line-height:1.5;font-variant-numeric:tabular-nums}
+  .fab-line-hint.warn{color:#b42318;font-weight:700}
+  .fab-warn{margin:9px 0 0;padding:9px 11px;border-radius:9px;background:#fff5f4;border:1px solid #f6d5d1;color:#b42318;font-size:11.5px;font-weight:600;line-height:1.5}
+  .fab-warn[hidden]{display:none}
+  @media (max-width:1200px){
+    .fab-filter{grid-template-columns:minmax(0,1.4fr) minmax(210px,1fr) repeat(2,minmax(120px,auto));row-gap:9px}
+    .fab-filter .filter-actions{grid-column:1/-1;justify-content:flex-end}
+    .fab-line-grid{grid-template-columns:minmax(0,1.3fr) minmax(100px,.6fr) minmax(86px,.5fr) minmax(86px,.5fr) auto}
+  }
+  @media (max-width:900px){
+    .fab-filter{grid-template-columns:1fr 1fr;padding:12px 14px;gap:9px}
+    .fab-filter .field.search,.fab-filter .field.period{grid-column:1/-1}
+    .fab-filter .filter-actions{grid-column:1/-1}
+    .fab-filter .filter-actions .btn{flex:1}
+    .fab-mode{padding:10px 14px 0}
+    .fab-mode .sync-note{width:100%;margin-left:0;text-align:left}
+    .fab-gsum-head{padding:10px 14px 0}
+    .fab-gsum .grade-sum{padding:8px 14px 12px}
+    .fab-line-grid{grid-template-columns:1fr 1fr}
+    .fab-line-grid .field:first-child{grid-column:1/-1}
+    .fab-line-del{grid-column:1/-1}
+    .fab-line-del .btn{width:100%}
+  }
   /* ============ 기초코드 ============ */
   .modal-card.modal-lg{width:min(720px,100%)}
   .tabs{display:flex;gap:6px;padding:12px 20px 0}
@@ -904,6 +960,7 @@
       <button type="button" class="nav-item" data-view="items">품목관리</button>
       <button type="button" class="nav-item" data-view="codes">기초코드</button>
       <button type="button" class="nav-item" data-view="production">생산등록</button>
+      <button type="button" class="nav-item" data-view="fabric">생지출고</button>
       <span class="nav-soon">임직료</span>
     </nav>
     <div class="account-menu" id="accountMenu">
@@ -914,6 +971,7 @@
       <button type="button" data-menu="customers">업체관리</button>
       <button type="button" data-menu="beam">빔입고</button>
       <button type="button" data-menu="production">생산등록</button>
+      <button type="button" data-menu="fabric">생지출고·수불</button>
       <button type="button" data-menu="items">품목관리</button>
       <button type="button" data-menu="codes">기초코드 관리</button>
       <button type="button" data-menu="refresh">DB에서 새로고침</button>
@@ -1512,6 +1570,292 @@
       </div>
       <div class="m-list" id="prodMList"></div>
       <div class="pager" id="prodPager"></div>
+    </section>
+  </main>
+
+  <!-- ================= 생지출고 · 수불 ================= -->
+  <main class="app-main" id="viewFabric" hidden>
+    <div class="page-intro">
+      <div>
+        <h2>생지출고 · 수불/재고</h2>
+        <p>생지 출고 전표를 등록하고, LOT·등급별 이월·생산·출고·재고를 수불로 확인합니다.</p>
+      </div>
+      <span class="today-chip" id="fabToday">오늘</span>
+    </div>
+
+    <section class="kpi-grid" aria-label="생지출고 현황">
+      <div class="kpi">
+        <div class="kpi-icon blue" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label" id="kpiFabCountLabel">조회 건수</div>
+          <div class="kpi-value" id="kpiFabCount">0<small>건</small></div>
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon violet" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v10H4z"/><path d="M4 11h16M9 7v10M15 7v10"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label" id="kpiFabRollsLabel">총 척수</div>
+          <div class="kpi-value" id="kpiFabRolls">0<small>척</small></div>
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon teal" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 7h7.5a2.5 2.5 0 0 1 0 5H9.5a2.5 2.5 0 0 0 0 5H17"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">총 수량</div>
+          <div class="kpi-value" id="kpiFabQty">0<small>YDS</small></div>
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon amber" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2M3 8h18v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 8v3M15 8v3"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label" id="kpiFabExtraLabel">전표 수</div>
+          <div class="kpi-value" id="kpiFabExtra">0<small>건</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="tabs" id="fabTabs" role="tablist" aria-label="생지출고 구분" style="padding:0">
+          <button type="button" class="tab active" id="fabTabOut" role="tab" aria-selected="true" data-ftab="out">생지출고</button>
+          <button type="button" class="tab" id="fabTabStock" role="tab" aria-selected="false" data-ftab="stock">수불·재고</button>
+        </div>
+        <span class="badge badge-gray" id="fabCountBadge">0건</span>
+        <div class="spacer"></div>
+        <span class="sync-note" id="fabSync"></span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnFabRefresh" title="DB에서 다시 조회">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          새로고침
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnFabCsv">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          CSV
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnFabNew">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          신규 출고
+        </button>
+      </div>
+
+      <form class="fab-filter" id="fabFilterForm" autocomplete="off">
+        <div class="field search">
+          <label for="fq">통합검색</label>
+          <input class="input" id="fq" type="search" placeholder="전표 · LOT · 주문번호 · 거래처명 · 품명 · 비고">
+        </div>
+        <div class="field period">
+          <label for="ffFrom">기간</label>
+          <div class="range">
+            <input class="input" id="ffFrom" type="date" aria-label="출고 시작일">
+            <span class="tilde">~</span>
+            <input class="input" id="ffTo" type="date" aria-label="출고 종료일">
+          </div>
+        </div>
+        <div class="field">
+          <label for="fqCust">거래처</label>
+          <select class="input" id="fqCust"><option value="">전체</option></select>
+        </div>
+        <div class="field">
+          <label for="fqItem">생지품목</label>
+          <select class="input" id="fqItem"><option value="">전체</option></select>
+        </div>
+        <div class="field">
+          <label for="fqGrade">등급</label>
+          <select class="input" id="fqGrade"><option value="">전체</option></select>
+        </div>
+        <div class="field">
+          <label for="fqSort">정렬</label>
+          <select class="input" id="fqSort">
+            <option value="outbound_date:desc">일자 ↓</option>
+            <option value="outbound_date:asc">일자 ↑</option>
+            <option value="slip_no:desc">전표 ↓</option>
+            <option value="slip_no:asc">전표 ↑</option>
+            <option value="lot_no:asc">LOT NO ↑</option>
+            <option value="grade:asc">등급 ↑</option>
+            <option value="rolls:desc">척수 ↓</option>
+            <option value="qty:desc">수량 ↓</option>
+            <option value="updated_at:desc">최근 수정</option>
+          </select>
+        </div>
+        <div class="filter-actions">
+          <button type="submit" class="btn btn-primary" id="btnFabSearch">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+            조회
+          </button>
+          <button type="button" class="btn btn-secondary" id="btnFabReset">초기화</button>
+        </div>
+      </form>
+
+      <div id="fabStockPanel" hidden>
+        <div class="fab-mode">
+          <div class="tabs" id="fabModeTabs" role="tablist" aria-label="수불 구분" style="padding:0">
+            <button type="button" class="tab active" id="fabModeLedger" role="tab" aria-selected="true" data-fmode="ledger">수불 집계</button>
+            <button type="button" class="tab" id="fabModeBal" role="tab" aria-selected="false" data-fmode="balances">이월계상 원장</button>
+          </div>
+          <span class="sync-note" id="fabModeNote"></span>
+        </div>
+
+        <form class="fab-filter" id="fabLedgerFilterForm" autocomplete="off">
+          <div class="field search">
+            <label for="sq">통합검색</label>
+            <input class="input" id="sq" type="search" placeholder="LOT NO · 품명 · 거래처명">
+          </div>
+          <div class="field period">
+            <label for="sFrom">기간</label>
+            <div class="range">
+              <input class="input" id="sFrom" type="date" aria-label="수불 시작일">
+              <span class="tilde">~</span>
+              <input class="input" id="sTo" type="date" aria-label="수불 종료일">
+            </div>
+          </div>
+          <div class="field">
+            <label for="sItem">생지품목</label>
+            <select class="input" id="sItem"><option value="">전체</option></select>
+          </div>
+          <div class="field">
+            <label for="sGrade">등급</label>
+            <select class="input" id="sGrade"><option value="">전체</option></select>
+          </div>
+          <div class="field">
+            <label for="sSort">정렬</label>
+            <select class="input" id="sSort">
+              <option value="lot_no:asc">LOT NO ↑</option>
+              <option value="lot_no:desc">LOT NO ↓</option>
+              <option value="grade:asc">등급 ↑</option>
+              <option value="balRolls:desc">재고 척수 ↓</option>
+              <option value="prodRolls:desc">생산 척수 ↓</option>
+              <option value="outRolls:desc">출고 척수 ↓</option>
+              <option value="openRolls:desc">이월 척수 ↓</option>
+            </select>
+          </div>
+          <div class="filter-actions">
+            <button type="submit" class="btn btn-primary" id="btnFabLedgerSearch">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+              집계
+            </button>
+            <button type="button" class="btn btn-secondary" id="btnFabLedgerReset">초기화</button>
+          </div>
+        </form>
+
+        <form class="fab-filter" id="fabBalFilterForm" autocomplete="off" hidden>
+          <div class="field search">
+            <label for="fbq">통합검색</label>
+            <input class="input" id="fbq" type="search" placeholder="LOT · 순번 · 품명 · 거래처명 · 가구">
+          </div>
+          <div class="field period">
+            <label for="bFrom">기간</label>
+            <div class="range">
+              <input class="input" id="bFrom" type="date" aria-label="이월 기준일 시작">
+              <span class="tilde">~</span>
+              <input class="input" id="bTo" type="date" aria-label="이월 기준일 종료">
+            </div>
+          </div>
+          <div class="field">
+            <label for="bItem">생지품목</label>
+            <select class="input" id="bItem"><option value="">전체</option></select>
+          </div>
+          <div class="field">
+            <label for="bGrade">등급</label>
+            <select class="input" id="bGrade"><option value="">전체</option></select>
+          </div>
+          <div class="field">
+            <label for="bSort">정렬</label>
+            <select class="input" id="bSort">
+              <option value="balance_date:desc">기준일 ↓</option>
+              <option value="balance_date:asc">기준일 ↑</option>
+              <option value="seq_no:asc">순번 ↑</option>
+              <option value="seq_no:desc">순번 ↓</option>
+              <option value="lot_no:asc">LOT NO ↑</option>
+              <option value="updated_at:desc">최근 수정</option>
+            </select>
+          </div>
+          <div class="filter-actions">
+            <button type="submit" class="btn btn-primary" id="btnFabBalSearch">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+              조회
+            </button>
+            <button type="button" class="btn btn-secondary" id="btnFabBalReset">초기화</button>
+          </div>
+        </form>
+
+        <div class="fab-gsum" id="fabGsumBox">
+          <div class="fab-gsum-head">
+            <strong id="fabGsumTitle">등급별 재고</strong>
+            <span class="sync-note" id="fabGsumNote"></span>
+          </div>
+          <div class="grade-sum" id="fabGradeSum"></div>
+        </div>
+      </div>
+
+      <div class="table-wrap" id="fabTableWrap">
+        <table class="data-table cust-table fab-table" id="fabOutTable">
+          <thead>
+            <tr>
+              <th scope="col" class="sortable" data-sort="outbound_date">일자<span class="arw">↕</span></th>
+              <th scope="col" class="sortable" data-sort="slip_no">전표<span class="arw">↕</span></th>
+              <th scope="col">거래처</th>
+              <th scope="col">출고처</th>
+              <th scope="col">생지품목</th>
+              <th scope="col" class="sortable" data-sort="lot_no">LOT NO<span class="arw">↕</span></th>
+              <th scope="col" class="sortable" data-sort="grade">등급<span class="arw">↕</span></th>
+              <th scope="col" class="sortable num" data-sort="rolls">척수<span class="arw">↕</span></th>
+              <th scope="col" class="sortable num" data-sort="qty">수량<span class="arw">↕</span></th>
+              <th scope="col">주문번호</th>
+              <th scope="col">비고</th>
+              <th scope="col" class="sortable" data-sort="updated_at">수정일<span class="arw">↕</span></th>
+            </tr>
+          </thead>
+          <tbody id="fabOutTbody"></tbody>
+        </table>
+
+        <table class="data-table cust-table fab-table ledger-table" id="fabLedgerTable" hidden>
+          <thead>
+            <tr>
+              <th scope="col">생지품명</th>
+              <th scope="col" class="sortable" data-sort="lot_no">LOT NO<span class="arw">↕</span></th>
+              <th scope="col" class="sortable" data-sort="grade">등급<span class="arw">↕</span></th>
+              <th scope="col">거래처</th>
+              <th scope="col" class="sortable num" data-sort="openRolls">이월 (척/수량)<span class="arw">↕</span></th>
+              <th scope="col" class="sortable num" data-sort="prodRolls">생산 (척/수량)<span class="arw">↕</span></th>
+              <th scope="col" class="sortable num" data-sort="outRolls">출고 (척/수량)<span class="arw">↕</span></th>
+              <th scope="col" class="sortable num" data-sort="lossRolls">로스 (척/수량)<span class="arw">↕</span></th>
+              <th scope="col" class="sortable num" data-sort="balRolls">재고 (척/수량)<span class="arw">↕</span></th>
+            </tr>
+          </thead>
+          <tbody id="fabLedgerTbody"></tbody>
+        </table>
+
+        <table class="data-table cust-table fab-table bal-table" id="fabBalTable" hidden>
+          <thead>
+            <tr>
+              <th scope="col" class="sortable" data-sort="balance_date">기준일<span class="arw">↕</span></th>
+              <th scope="col" class="sortable" data-sort="seq_no">순번<span class="arw">↕</span></th>
+              <th scope="col">거래처</th>
+              <th scope="col">생지품명</th>
+              <th scope="col" class="sortable" data-sort="lot_no">LOT NO<span class="arw">↕</span></th>
+              <th scope="col" class="num">MA</th>
+              <th scope="col" class="num">A</th>
+              <th scope="col" class="num">B</th>
+              <th scope="col" class="num">C</th>
+              <th scope="col" class="num">자치</th>
+              <th scope="col" class="num">D</th>
+              <th scope="col" class="num">합계 척수</th>
+              <th scope="col" class="num">합계 수량</th>
+              <th scope="col">가구</th>
+            </tr>
+          </thead>
+          <tbody id="fabBalTbody"></tbody>
+        </table>
+      </div>
+      <div class="m-list" id="fabMList"></div>
+      <div class="pager" id="fabPager"></div>
     </section>
   </main>
 
@@ -2211,6 +2555,158 @@
 </div>
 
 <!-- 확인 -->
+<!-- 생지출고 상세 -->
+<div class="modal" id="fabOutDetailModal" aria-hidden="true">
+  <div class="modal-card modal-xl modal-x" role="dialog" aria-modal="true" aria-labelledby="fabOutDetailTitle">
+    <div class="modal-head-line">
+      <div class="mh-main">
+        <h3>
+          <span id="fabOutDetailTitle">생지출고</span>
+          <span class="badge badge-blue" id="fabOutDetailDate">—</span>
+          <span class="badge badge-gray" id="fabOutDetailSlip">—</span>
+        </h3>
+        <p id="fabOutDetailSub"></p>
+      </div>
+      <button type="button" class="icon-btn" data-close="fabOutDetailModal" aria-label="닫기">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="detail-scroll" id="fabOutDetailBody"></div>
+    <p class="kv-meta" id="fabOutDetailMeta"></p>
+    <div class="modal-foot cust-foot">
+      <button type="button" class="btn btn-danger btn-sm" id="fabOutDetailDelete">전표 삭제</button>
+      <div class="spacer"></div>
+      <button type="button" class="btn btn-secondary" data-close="fabOutDetailModal">닫기</button>
+      <button type="button" class="btn btn-primary" id="fabOutDetailEdit">수정</button>
+    </div>
+  </div>
+</div>
+
+<!-- 생지출고 등록·수정 -->
+<div class="modal" id="fabOutEditModal" aria-hidden="true">
+  <div class="modal-card modal-xl modal-x" role="dialog" aria-modal="true" aria-labelledby="fabOutEditTitle">
+    <div class="modal-head-line">
+      <div class="mh-main">
+        <h3 id="fabOutEditTitle">신규 생지출고 등록</h3>
+        <p id="fabOutEditSub">일자·거래처·품목과 LOT·등급별 출고 줄을 입력합니다.</p>
+      </div>
+      <button type="button" class="icon-btn" data-close="fabOutEditModal" aria-label="닫기">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="fabOutForm" novalidate autocomplete="off" class="modal-x" style="min-height:0">
+      <div class="detail-scroll" id="fabOutFormScroll">
+        <div class="form-section">
+          <h4>전표 정보</h4>
+          <div class="form-grid cols-3">
+            <div class="field">
+              <label for="fodDate">일자 <span class="req">*</span></label>
+              <input class="input" id="fodDate" type="date" required>
+              <p class="field-hint" data-faderr="fodDate">원본 DAT</p>
+            </div>
+            <div class="field">
+              <label for="fodSlip">전표번호 <span class="req">*</span></label>
+              <input class="input" id="fodSlip" maxlength="20" placeholder="비우면 YYMM-0001 자동">
+              <p class="field-hint" data-faderr="fodSlip">원본 ILNO — 전표 안에서 LOT·등급이 중복될 수 없습니다</p>
+            </div>
+            <div class="field">
+              <label for="fodOrder">주문번호</label>
+              <input class="input" id="fodOrder" maxlength="30" placeholder="원본 ordno">
+              <p class="field-hint" data-faderr="fodOrder">원본 ordno</p>
+            </div>
+            <div class="field">
+              <label for="fodCust">거래처 <span class="req">*</span></label>
+              <input class="input" id="fodCust" list="partnerList" placeholder="거래처명 입력·선택">
+              <p class="field-hint" data-faderr="fodCust">원본 CUST_CODE</p>
+            </div>
+            <div class="field">
+              <label for="fodOutCust">출고처</label>
+              <input class="input" id="fodOutCust" list="partnerList" placeholder="미입력 시 거래처와 별도 관리">
+              <p class="field-hint" data-faderr="fodOutCust">원본 CHCUST_CODE</p>
+            </div>
+            <div class="field">
+              <label for="fodSchCust">예정출고처</label>
+              <input class="input" id="fodSchCust" list="partnerList" placeholder="예정 출고처">
+              <p class="field-hint" data-faderr="fodSchCust">원본 SCHCUST_CODE</p>
+            </div>
+            <div class="field">
+              <label for="fodItem">생지품목 <span class="req">*</span></label>
+              <input class="input" id="fodItem" list="prodItemList" placeholder="품목명 입력·선택">
+              <p class="field-hint" data-faderr="fodItem">원본 IPUM_CODE — 품목관리와 연결</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="fab-lines-head">
+            <h4>출고 줄 (LOT · 등급별)</h4>
+            <span class="sync-note" id="fodLineSummary">0줄</span>
+            <div class="spacer"></div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnFodAddLine">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              줄 추가
+            </button>
+          </div>
+          <div class="fab-lines" id="fodLines"></div>
+          <p class="fab-warn" id="fodWarn" hidden></p>
+          <p class="field-hint" style="margin-top:8px">
+            LOT NO와 등급을 고르면 생산(fabric_grades) − 기출고(fabric_outbound) 잔량을 계산해 표시하고, 잔량을 넘으면 저장 전에 경고합니다.
+            이월계상(fabric_balances)은 잔량 계산에 넣지 않습니다.
+          </p>
+        </div>
+
+        <div class="form-section">
+          <h4>비고 · 메모</h4>
+          <div class="form-grid cols-3">
+            <div class="field" style="grid-column:1/-1">
+              <label for="fodNote">비고</label>
+              <input class="input" id="fodNote" maxlength="200" placeholder="원본 ETC">
+              <p class="field-hint"></p>
+            </div>
+            <div class="field" style="grid-column:1/-1">
+              <label for="fodMemo">메모</label>
+              <input class="input" id="fodMemo" maxlength="200" placeholder="원본 MEMO">
+              <p class="field-hint"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot cust-foot">
+        <span class="sync-note" id="fodFormNote"></span>
+        <div class="spacer"></div>
+        <button type="button" class="btn btn-secondary" data-close="fabOutEditModal">취소</button>
+        <button type="submit" class="btn btn-primary" id="fabOutFormSave">저장</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 이월계상 상세 -->
+<div class="modal" id="fabBalDetailModal" aria-hidden="true">
+  <div class="modal-card modal-xl modal-x" role="dialog" aria-modal="true" aria-labelledby="fabBalDetailTitle">
+    <div class="modal-head-line">
+      <div class="mh-main">
+        <h3>
+          <span id="fabBalDetailTitle">생지 이월계상</span>
+          <span class="badge badge-blue" id="fabBalDetailDate">—</span>
+          <span class="badge badge-gray" id="fabBalDetailSeq">—</span>
+        </h3>
+        <p id="fabBalDetailSub"></p>
+      </div>
+      <button type="button" class="icon-btn" data-close="fabBalDetailModal" aria-label="닫기">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="detail-scroll" id="fabBalDetailBody"></div>
+    <p class="kv-meta" id="fabBalDetailMeta"></p>
+    <div class="modal-foot cust-foot">
+      <span class="sync-note">이월계상(fabric_balances)은 월말 스냅샷이라 이 화면에서는 조회만 합니다.</span>
+      <div class="spacer"></div>
+      <button type="button" class="btn btn-secondary" data-close="fabBalDetailModal">닫기</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="confirmModal" aria-hidden="true">
   <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
     <div class="modal-head">
@@ -3039,6 +3535,7 @@
 <datalist id="yarnList"></datalist>
 <datalist id="prodItemList"></datalist>
 <datalist id="prodGubunList"></datalist>
+<datalist id="fabLotList"></datalist>
 <datalist id="custClassList"></datalist>
 <datalist id="custOptKeys"></datalist>
 <datalist id="itemSubList"></datalist>
@@ -3120,6 +3617,32 @@
       wsums: { count: 0, rolls: 0, qty: 0, slips: 0, byGrade: {}, capped: false },
       preview: { lot: [], weave: [] }
     },
+    fabric: {
+      tab: "out",
+      mode: "ledger",
+      ready: false,
+      out: {
+        rows: [], total: 0, page: 1, size: 20, sort: "outbound_date", dir: "desc",
+        loaded: false, loading: false, selected: null, sums: null
+      },
+      ledger: {
+        rows: [], total: 0, page: 1, size: 20, sort: "lot_no", dir: "asc",
+        loaded: false, loading: false, sums: null, capped: false, snapshot: null
+      },
+      bal: {
+        rows: [], total: 0, page: 1, size: 20, sort: "balance_date", dir: "desc",
+        loaded: false, loading: false, selected: null, sums: null
+      },
+      q: "", from: "", to: "", customer: "", item: "", grade: "",
+      sq: "", sfrom: "", sto: "", sitem: "", sgrade: "",
+      bq: "", bfrom: "", bto: "", bitem: "", bgrade: "",
+      editSlip: null,
+      lines: [],
+      removed: [],
+      stockCache: {},
+      previewOut: [],
+      previewBal: []
+    },
     supplierCache: {}
   };
 
@@ -3200,6 +3723,7 @@
     yarn: "임직원사 입고 등록 · 조회",
     beam: "경사빔 입고 · 빔입고 관리",
     production: "직조 생산일보 · 생산등록",
+    fabric: "생지 출고 · 수불/재고",
     customers: "거래처 마스터 · 업체관리",
     items: "품목 마스터 · 품목관리",
     codes: "공통코드 · 기초코드"
@@ -3207,10 +3731,11 @@
   function viewSubtitle() { return VIEW_SUBTITLE[state.view] || VIEW_SUBTITLE.yarn; }
 
   function setView(v) {
-    state.view = (v === "beam" || v === "production" || v === "customers" || v === "items" || v === "codes") ? v : "yarn";
+    state.view = (v === "beam" || v === "production" || v === "fabric" || v === "customers" || v === "items" || v === "codes") ? v : "yarn";
     $("viewYarn").hidden = state.view !== "yarn";
     $("viewBeam").hidden = state.view !== "beam";
     $("viewProduction").hidden = state.view !== "production";
+    $("viewFabric").hidden = state.view !== "fabric";
     $("viewCustomers").hidden = state.view !== "customers";
     $("viewItems").hidden = state.view !== "items";
     $("viewCodes").hidden = state.view !== "codes";
@@ -3228,6 +3753,10 @@
       initProdScreen();
       if (!state.prod.lot.loaded && state.prod.tab === "lot") loadProdLot(true);
       if (!state.prod.weave.loaded && state.prod.tab === "weave") loadProdWeave(true);
+    }
+    if (state.view === "fabric") {
+      initFabScreen();
+      if (!state.fabric.out.loaded) loadFabOut(true);
     }
     if (state.view === "customers" && !state.cust.loaded) {
       loadCustomers(true);
@@ -3372,6 +3901,14 @@
     state.prod.lot.loaded = false; state.prod.lot.selected = null; state.prod.lot.editing = null;
     state.prod.weave.rows = []; state.prod.weave.total = 0; state.prod.weave.page = 1;
     state.prod.weave.loaded = false; state.prod.weave.selected = null; state.prod.weave.editing = null;
+    state.fabric.out.rows = []; state.fabric.out.total = 0; state.fabric.out.page = 1;
+    state.fabric.out.loaded = false; state.fabric.out.selected = null; state.fabric.out.sums = null;
+    state.fabric.ledger.rows = []; state.fabric.ledger.total = 0; state.fabric.ledger.page = 1;
+    state.fabric.ledger.loaded = false; state.fabric.ledger.sums = null; state.fabric.ledger.snapshot = null;
+    state.fabric.bal.rows = []; state.fabric.bal.total = 0; state.fabric.bal.page = 1;
+    state.fabric.bal.loaded = false; state.fabric.bal.selected = null; state.fabric.bal.sums = null;
+    state.fabric.tab = "out"; state.fabric.mode = "ledger"; state.fabric.stockCache = {};
+    state.fabric.editSlip = null; state.fabric.lines = []; state.fabric.removed = [];
     state.codes.all = []; state.codes.groups = []; state.codes.loaded = false;
     state.codes.group = ""; state.codes.edit = null; state.codes.groupEdit = null;
     state.supplierCache = {};
@@ -8497,6 +9034,1606 @@
   }
 
   /* ============================================================
+   *  생지출고 · 수불/재고 (fabric_outbound + fabric_balances)
+   * ============================================================ */
+  var FAB_GRADES = PROD_GRADES;
+  var FAB_OUT_SORTS = { outbound_date: 1, slip_no: 1, lot_no: 1, grade: 1, rolls: 1, qty: 1, updated_at: 1 };
+  var FAB_BAL_SORTS = { balance_date: 1, seq_no: 1, lot_no: 1, updated_at: 1 };
+  var FAB_LEDGER_SORTS = { lot_no: 1, grade: 1, openRolls: 1, prodRolls: 1, outRolls: 1, lossRolls: 1, balRolls: 1 };
+  var FAB_CAP = 20000;
+  var FAB_LEDGER_CAP = 5000;
+
+  function fabGradeName(g) { return prodGradeName(g); }
+  function fabCustName(id) { return beamCustName(id); }
+  function fabItemName(id) { return beamItemName(id); }
+  function fabItemLabel(id) { return prodItemLabel(id); }
+  function fabMonthStart() {
+    var d = new Date();
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1, 2) + "-01";
+  }
+  function fabUniq(list) {
+    var seen = {}, out = [];
+    list.forEach(function (v) {
+      v = String(v == null ? "" : v).trim();
+      if (v && !seen[v]) { seen[v] = 1; out.push(v); }
+    });
+    return out;
+  }
+  function fabHasTerms() {
+    var c = state.fabric;
+    if (c.tab === "out") return !!(c.q || c.from || c.to || c.customer || c.item || c.grade);
+    if (c.mode === "ledger") return !!(c.sq || c.sfrom || c.sto || c.sitem || c.sgrade);
+    return !!(c.bq || c.bfrom || c.bto || c.bitem || c.bgrade);
+  }
+
+  /* ---------- 선택지 ---------- */
+  function fabFillCust(el, cur) {
+    if (!el) return;
+    var html = '<option value="">전체</option><option value="__none">거래처 없음</option>';
+    state.customers.slice().sort(function (a, b) { return String(a.name || "").localeCompare(String(b.name || ""), "ko"); })
+      .forEach(function (c) {
+        html += '<option value="' + esc(c.id) + '">' + esc(c.name) + (c.code ? " (" + esc(c.code) + ")" : "") + '</option>';
+      });
+    el.innerHTML = html;
+    el.value = cur || "";
+  }
+  function fabFillItem(el, cur) {
+    if (!el) return;
+    var html = '<option value="">전체</option><option value="__none">품목 없음</option>';
+    state.items.slice().sort(function (a, b) { return String(a.name || "").localeCompare(String(b.name || ""), "ko"); })
+      .forEach(function (it) {
+        html += '<option value="' + esc(it.id) + '">' + esc(it.name) + (it.category ? " · " + esc(it.category) : "") + '</option>';
+      });
+    el.innerHTML = html;
+    el.value = cur || "";
+  }
+  function fabFillGrade(el, cur, blank) {
+    if (!el) return;
+    el.innerHTML = prodGradeOptionHtml("", blank || "전체");
+    el.value = cur || "";
+  }
+  function fabSetSelect(el, value, fallback) {
+    if (!el) return;
+    var ok = false;
+    Array.prototype.forEach.call(el.options, function (o) { if (o.value === value) ok = true; });
+    el.value = ok ? value : fallback;
+  }
+
+  function initFabScreen() {
+    var c = state.fabric;
+    if (!c.ready) {
+      c.ready = true;
+      if (!c.sfrom && !c.sto) { c.sfrom = fabMonthStart(); c.sto = todayStr(); }
+      $("ffFrom").value = c.from || "";
+      $("ffTo").value = c.to || "";
+      $("sFrom").value = c.sfrom || "";
+      $("sTo").value = c.sto || "";
+      $("bFrom").value = c.bfrom || "";
+      $("bTo").value = c.bto || "";
+      loadFabLots();
+    }
+    fabFillCust($("fqCust"), c.customer);
+    fabFillItem($("fqItem"), c.item);
+    fabFillGrade($("fqGrade"), c.grade, "전체");
+    fabFillItem($("sItem"), c.sitem);
+    fabFillGrade($("sGrade"), c.sgrade, "전체");
+    fabFillItem($("bItem"), c.bitem);
+    fabFillGrade($("bGrade"), c.bgrade, "전체");
+    fabSetSelect($("fqSort"), c.out.sort + ":" + c.out.dir, "outbound_date:desc");
+    fabSetSelect($("sSort"), c.ledger.sort + ":" + c.ledger.dir, "lot_no:asc");
+    fabSetSelect($("bSort"), c.bal.sort + ":" + c.bal.dir, "balance_date:desc");
+    renderFab();
+  }
+
+  async function loadFabLots() {
+    var list = [];
+    if (PREVIEW) {
+      list = ["LBT-250159/68차", "BU23-1015", "BU-344W", "BU-7403LL"];
+    } else if (state.sb) {
+      try {
+        var res = await state.sb.from("fabric_grades").select("lot_no,slip_date").order("slip_date", { ascending: false }).limit(1000);
+        if (res.error) throw res.error;
+        list = (res.data || []).map(function (r) { return r.lot_no; });
+        if (!fabUniq(list).length) {
+          var res2 = await state.sb.from("fabric_outbound").select("lot_no,outbound_date").order("outbound_date", { ascending: false }).limit(1000);
+          list = (res2.error ? [] : (res2.data || [])).map(function (r) { return r.lot_no; });
+        }
+      } catch (e) {}
+    }
+    var el = $("fabLotList");
+    if (el) el.innerHTML = fabUniq(list).slice(0, 400).map(function (v) { return '<option value="' + esc(v) + '"></option>'; }).join("");
+  }
+
+  /* ---------- 미리보기 샘플 ---------- */
+  function previewFabOut() {
+    var base = { created_at: "2025-08-18T10:20:00+09:00", updated_at: "2025-08-19T09:00:00+09:00", order_no: "", note: "", memo: "" };
+    return [
+      { id: "pfo-1", slip_no: "2508-0066", outbound_date: "2025-08-18", customer_id: "pv-2", outbound_customer_id: "pv-3", scheduled_customer_id: null, product_item_id: "pi-8", lot_no: "BU23-1015", grade: "MA", rolls: 2, qty: 75 },
+      { id: "pfo-2", slip_no: "2508-0066", outbound_date: "2025-08-18", customer_id: "pv-2", outbound_customer_id: "pv-3", scheduled_customer_id: null, product_item_id: "pi-8", lot_no: "BU-344W", grade: "MA", rolls: 3, qty: 334 },
+      { id: "pfo-3", slip_no: "2508-0067", outbound_date: "2025-08-19", customer_id: "pv-1", outbound_customer_id: null, scheduled_customer_id: null, product_item_id: "pi-9", lot_no: "BU-7403LL", grade: "A", rolls: 1, qty: 66, order_no: "ORD-2508-11", note: "재직" }
+    ].map(function (r) { return Object.assign({}, base, r); });
+  }
+  function previewFabBal() {
+    var base = { created_at: "2025-07-31T18:00:00+09:00", updated_at: "2025-07-31T18:00:00+09:00", kagu_code: "" };
+    return [
+      { id: "pfb-1", balance_date: "2025-07-31", seq_no: "0001", customer_id: "pv-2", product_item_id: "pi-8", lot_no: "BU-344W", grade_rolls: [20, 3, 0, 0, 0, 0], grade_qtys: [2214, 561, 0, 0, 0, 0] },
+      { id: "pfb-2", balance_date: "2025-07-31", seq_no: "0002", customer_id: "pv-1", product_item_id: "pi-8", lot_no: "BU23-1015", grade_rolls: [1, 0, 0, 0, 0, 0], grade_qtys: [57, 0, 0, 0, 0, 0] },
+      { id: "pfb-3", balance_date: "2025-07-31", seq_no: "0003", customer_id: "pv-1", product_item_id: "pi-9", lot_no: "BU-7403LL", grade_rolls: [0, 1, 0, 0, 0, 0], grade_qtys: [0, 66, 0, 0, 0, 0] }
+    ].map(function (r) { return Object.assign({}, base, r); });
+  }
+  function previewFabGrades() {
+    return [
+      { lot_no: "BU23-1015", product_item_id: "pv-2", customer_id: "pv-2", grade_rolls: [1, 0, 0, 0, 0, 0], grade_qtys: [57, 0, 0, 0, 0, 0] },
+      { lot_no: "BU23-1015", product_item_id: "pv-2", customer_id: "pv-2", grade_rolls: [2, 0, 0, 0, 0, 0], grade_qtys: [237, 0, 0, 0, 0, 0] },
+      { lot_no: "BU-344W", product_item_id: "pv-2", customer_id: "pv-2", grade_rolls: [2, 1, 0, 0, 0, 0], grade_qtys: [465, 227, 0, 0, 0, 0] },
+      { lot_no: "BU-344W", product_item_id: "pv-2", customer_id: "pv-2", grade_rolls: [2, 0, 0, 0, 0, 0], grade_qtys: [465, 0, 0, 0, 0, 0] },
+      { lot_no: "BU-7403LL", product_item_id: "pv-9", customer_id: "pv-1", grade_rolls: [0, 1, 0, 0, 0, 0], grade_qtys: [0, 66, 0, 0, 0, 0] },
+      { lot_no: "BU-7406", product_item_id: "pv-9", customer_id: "pv-1", grade_rolls: [1, 0, 0, 0, 0, 0], grade_qtys: [1, 0, 0, 0, 0, 0] }
+    ];
+  }
+
+  /* ---------- 조회 조건 ---------- */
+  function fabOutFilters(q) {
+    var c = state.fabric;
+    if (c.from) q = q.gte("outbound_date", c.from);
+    if (c.to) q = q.lte("outbound_date", c.to);
+    if (c.customer === "__none") q = q.is("customer_id", null);
+    else if (c.customer) q = q.eq("customer_id", c.customer);
+    if (c.item === "__none") q = q.is("product_item_id", null);
+    else if (c.item) q = q.eq("product_item_id", c.item);
+    if (c.grade) q = q.eq("grade", c.grade);
+    var t = custSanitize(c.q);
+    if (t) {
+      var like = "%" + t + "%";
+      var conds = ["slip_no", "lot_no", "order_no", "note", "memo"].map(function (f) { return f + ".ilike." + like; });
+      var lt = t.toLowerCase();
+      var cids = state.customers.filter(function (m) {
+        return String(m.name || "").toLowerCase().indexOf(lt) > -1 || String(m.short_name || "").toLowerCase().indexOf(lt) > -1 || String(m.code || "").toLowerCase().indexOf(lt) > -1;
+      }).slice(0, 40).map(function (m) { return m.id; });
+      if (cids.length) {
+        conds.push("customer_id.in.(" + cids.join(",") + ")");
+        conds.push("outbound_customer_id.in.(" + cids.join(",") + ")");
+        conds.push("scheduled_customer_id.in.(" + cids.join(",") + ")");
+      }
+      var iids = state.items.filter(function (m) {
+        return String(m.name || "").toLowerCase().indexOf(lt) > -1 || String(m.code || "").toLowerCase().indexOf(lt) > -1;
+      }).slice(0, 40).map(function (m) { return m.id; });
+      if (iids.length) conds.push("product_item_id.in.(" + iids.join(",") + ")");
+      q = q.or(conds.join(","));
+    }
+    return q;
+  }
+  function fabOutOrder(q) {
+    var c = state.fabric.out;
+    q = q.order(c.sort, { ascending: c.dir !== "desc", nullsFirst: false });
+    if (c.sort !== "slip_no") q = q.order("slip_no", { ascending: false, nullsFirst: false });
+    if (c.sort !== "lot_no") q = q.order("lot_no", { ascending: true, nullsFirst: false });
+    return q;
+  }
+  function fabBalFilters(q) {
+    var c = state.fabric;
+    if (c.bfrom) q = q.gte("balance_date", c.bfrom);
+    if (c.bto) q = q.lte("balance_date", c.bto);
+    if (c.bitem === "__none") q = q.is("product_item_id", null);
+    else if (c.bitem) q = q.eq("product_item_id", c.bitem);
+    var t = custSanitize(c.bq);
+    if (t) {
+      var like = "%" + t + "%";
+      var conds = ["seq_no", "lot_no", "kagu_code"].map(function (f) { return f + ".ilike." + like; });
+      var lt = t.toLowerCase();
+      var cids = state.customers.filter(function (m) {
+        return String(m.name || "").toLowerCase().indexOf(lt) > -1 || String(m.short_name || "").toLowerCase().indexOf(lt) > -1 || String(m.code || "").toLowerCase().indexOf(lt) > -1;
+      }).slice(0, 40).map(function (m) { return m.id; });
+      if (cids.length) conds.push("customer_id.in.(" + cids.join(",") + ")");
+      var iids = state.items.filter(function (m) {
+        return String(m.name || "").toLowerCase().indexOf(lt) > -1 || String(m.code || "").toLowerCase().indexOf(lt) > -1;
+      }).slice(0, 40).map(function (m) { return m.id; });
+      if (iids.length) conds.push("product_item_id.in.(" + iids.join(",") + ")");
+      q = q.or(conds.join(","));
+    }
+    return q;
+  }
+  function fabBalOrder(q) {
+    var c = state.fabric.bal;
+    q = q.order(c.sort, { ascending: c.dir !== "desc", nullsFirst: false });
+    if (c.sort !== "balance_date") q = q.order("balance_date", { ascending: false, nullsFirst: false });
+    if (c.sort !== "seq_no") q = q.order("seq_no", { ascending: true, nullsFirst: false });
+    return q;
+  }
+
+  /* ---------- 생지출고 조회 ---------- */
+  async function loadFabOut(quiet) {
+    var c = state.fabric.out;
+    if (!state.profile) return;
+    var note = $("fabSync");
+    if (PREVIEW) {
+      c.rows = previewFabOut();
+      c.total = c.rows.length;
+      c.loaded = true;
+      c.sums = { rows: c.rows.length, rolls: c.rows.reduce(function (n, r) { return n + (Number(r.rolls) || 0); }, 0), qty: c.rows.reduce(function (n, r) { return n + (Number(r.qty) || 0); }, 0), slips: 2, capped: false };
+      renderFab();
+      return;
+    }
+    c.loading = true;
+    if (note) note.textContent = "불러오는 중…";
+    try {
+      var from = (c.page - 1) * c.size;
+      var res = await fabOutOrder(fabOutFilters(state.sb.from("fabric_outbound").select("*", { count: "exact" }))).range(from, from + c.size - 1);
+      if (res.error) throw res.error;
+      c.rows = res.data || [];
+      c.total = typeof res.count === "number" ? res.count : c.rows.length;
+      if (!c.rows.length && c.page > 1) {
+        c.page = Math.max(1, Math.ceil(c.total / c.size));
+        return loadFabOut(quiet);
+      }
+      c.loaded = true;
+      renderFab();
+      if (note) note.textContent = "";
+      if (!quiet) toast("생지출고 " + fmtInt(c.total) + "건을 불러왔습니다.");
+      loadFabOutTotals();
+    } catch (err) {
+      if (note) note.textContent = "";
+      var st = err && (err.status || err.statusCode);
+      if ((st === 416 || (err && err.code === "PGRST103")) && c.page > 1) {
+        c.page = 1;
+        return loadFabOut(quiet);
+      }
+      if (isMissingSchema(err)) { showSetup("noschema"); return; }
+      toast(errorText(err));
+    } finally {
+      c.loading = false;
+    }
+  }
+
+  async function loadFabOutTotals() {
+    var c = state.fabric;
+    var out = { rows: 0, rolls: 0, qty: 0, slips: 0, capped: false };
+    var slipSet = {};
+    if (PREVIEW) {
+      out.rows = c.out.rows.length;
+      c.out.rows.forEach(function (r) { out.rolls += Number(r.rolls) || 0; out.qty += Number(r.qty) || 0; if (r.slip_no) slipSet[r.slip_no] = 1; });
+      out.slips = Object.keys(slipSet).length;
+      c.out.sums = out;
+      renderFabKpis();
+      return;
+    }
+    try {
+      var start = 0, step = 1000;
+      while (start < FAB_CAP) {
+        var res = await fabOutOrder(fabOutFilters(state.sb.from("fabric_outbound").select("rolls,qty,slip_no"))).range(start, start + step - 1);
+        if (res.error) throw res.error;
+        var rows = res.data || [];
+        rows.forEach(function (r) {
+          out.rows++;
+          out.rolls += Number(r.rolls) || 0;
+          out.qty += Number(r.qty) || 0;
+          if (r.slip_no) slipSet[r.slip_no] = 1;
+        });
+        if (rows.length < step) break;
+        start += step;
+        if (start >= FAB_CAP) out.capped = true;
+      }
+    } catch (e) { return; }
+    out.slips = Object.keys(slipSet).length;
+    c.out.sums = out;
+    renderFabKpis();
+  }
+
+  /* ---------- 생지출고 렌더 ---------- */
+  function renderFab() {
+    var c = state.fabric;
+    var isOut = c.tab === "out";
+    var mode = c.mode;
+    $("fabTabOut").classList.toggle("active", isOut);
+    $("fabTabStock").classList.toggle("active", !isOut);
+    $("fabTabOut").setAttribute("aria-selected", isOut ? "true" : "false");
+    $("fabTabStock").setAttribute("aria-selected", isOut ? "false" : "true");
+    $("fabFilterForm").hidden = !isOut;
+    $("fabStockPanel").hidden = isOut;
+    $("fabOutTable").hidden = !isOut;
+    $("fabLedgerTable").hidden = isOut || mode !== "ledger";
+    $("fabBalTable").hidden = isOut || mode !== "balances";
+    $("fabLedgerFilterForm").hidden = isOut || mode !== "ledger";
+    $("fabBalFilterForm").hidden = isOut || mode !== "balances";
+    $("fabModeLedger").classList.toggle("active", mode === "ledger");
+    $("fabModeBal").classList.toggle("active", mode === "balances");
+    $("fabGsumBox").hidden = isOut;
+    $("btnFabNew").hidden = !isOut || !canEdit();
+    $("btnFabNew").textContent = "신규 출고";
+    $("fq").placeholder = "전표 · LOT · 주문번호 · 거래처명 · 품명 · 비고";
+    $("sq").placeholder = "LOT NO · 품명 · 거래처명";
+    $("fbq").placeholder = "LOT · 순번 · 품명 · 거래처명 · 가구";
+    $("fabModeNote").textContent = isOut ? "" : (mode === "ledger"
+      ? "재고 = 이월 + 생산 − 출고 − 로스 (기간 " + (c.sfrom || "전체") + " ~ " + (c.sto || "전체") + ")"
+      : "월말 이월계상 원장 (fabric_balances) — 조회 전용");
+    var total = isOut ? c.out.total : (mode === "ledger" ? c.ledger.total : c.bal.total);
+    $("fabCountBadge").textContent = fmtInt(total) + "건";
+    var table = isOut ? $("fabOutTable") : (mode === "ledger" ? $("fabLedgerTable") : $("fabBalTable"));
+    var sort = isOut ? c.out.sort : (mode === "ledger" ? c.ledger.sort : c.bal.sort);
+    var dir = isOut ? c.out.dir : (mode === "ledger" ? c.ledger.dir : c.bal.dir);
+    Array.prototype.forEach.call(table.querySelectorAll("th.sortable"), function (th) {
+      var on = th.getAttribute("data-sort") === sort;
+      th.classList.toggle("on", on);
+      var arw = th.querySelector(".arw");
+      if (arw) arw.textContent = on ? (dir === "desc" ? "↓" : "↑") : "↕";
+    });
+    if (isOut) renderFabOutTable();
+    else if (mode === "ledger") renderFabLedgerTable();
+    else renderFabBalTable();
+    renderFabCards();
+    renderFabPager();
+    renderFabKpis();
+    renderFabGsum();
+  }
+
+  function renderFabOutTable() {
+    var rows = state.fabric.out.rows;
+    if (!rows.length) {
+      $("fabOutTbody").innerHTML = '<tr class="empty-row"><td colspan="12"><div class="empty-state">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h13v10H3zM16 10h3l2 3v4h-5z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17.5" cy="18" r="1.6"/></svg>' +
+        '<strong>' + (fabHasTerms() ? "조건에 맞는 출고 내역이 없습니다" : "등록된 생지출고가 없습니다") + '</strong>' +
+        '<span>' + (fabHasTerms() ? "검색어나 기간·거래처·등급을 바꿔 보세요." : "[신규 출고]로 첫 출고 전표를 등록하세요.") + '</span></div></td></tr>';
+      return;
+    }
+    $("fabOutTbody").innerHTML = rows.map(function (r) {
+      return '<tr data-fid="' + esc(r.id) + '" tabindex="0">' +
+        '<td class="code nowrap">' + esc(r.outbound_date || "—") + '</td>' +
+        '<td class="slipno nowrap">' + esc(r.slip_no || "—") + '</td>' +
+        '<td class="name nowrap">' + esc(fabCustName(r.customer_id) || "—") + '</td>' +
+        '<td class="sub nowrap">' + esc(fabCustName(r.outbound_customer_id) || "—") + '</td>' +
+        '<td class="sub nowrap">' + esc(fabItemName(r.product_item_id) || "—") + '</td>' +
+        '<td class="code nowrap">' + esc(r.lot_no || "—") + '</td>' +
+        '<td class="nowrap"><span class="badge badge-blue">' + esc(fabGradeName(r.grade) || "—") + '</span></td>' +
+        '<td class="num">' + (r.rolls == null ? "—" : fmtInt(r.rolls)) + '</td>' +
+        '<td class="num">' + (r.qty == null ? "—" : fmtInt(r.qty)) + '</td>' +
+        '<td class="code nowrap">' + esc(r.order_no || "—") + '</td>' +
+        '<td class="sub nowrap" title="' + esc(r.note || r.memo || "") + '">' + esc(r.note || r.memo || "—") + '</td>' +
+        '<td class="code nowrap">' + esc(String(r.updated_at || "").slice(0, 10) || "—") + '</td>' +
+      '</tr>';
+    }).join("");
+  }
+
+  function renderFabLedgerTable() {
+    var c = state.fabric.ledger;
+    var list = sortFabLedgerRows(c.rows);
+    var pages = Math.max(1, Math.ceil(list.length / c.size));
+    if (c.page > pages) c.page = pages;
+    var rows = list.slice((c.page - 1) * c.size, c.page * c.size);
+    if (!rows.length) {
+      $("fabLedgerTbody").innerHTML = '<tr class="empty-row"><td colspan="9"><div class="empty-state">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>' +
+        '<strong>' + (fabHasTerms() ? "조건에 맞는 수불 내역이 없습니다" : "수불 내역이 없습니다") + '</strong>' +
+        '<span>' + (fabHasTerms() ? "기간·품목·등급을 바꿔 보세요." : "출고·생산을 등록하면 이월·생산·출고·재고가 계산됩니다.") + '</span></div></td></tr>';
+      return;
+    }
+    $("fabLedgerTbody").innerHTML = rows.map(function (r) {
+      function pair(v, q) {
+        var has = (v || 0) !== 0 || (q || 0) !== 0;
+        return '<div class="g-pair' + (has ? "" : " none") + '"><b>' + (has ? fmtInt(v) : "—") + '</b><span>' + (has ? fmtInt(q) : "") + '</span></div>';
+      }
+      return '<tr>' +
+        '<td class="sub nowrap">' + esc(fabItemName(r.itemId) || "—") + '</td>' +
+        '<td class="code nowrap">' + esc(r.lotNo || "—") + '</td>' +
+        '<td class="nowrap"><span class="badge badge-blue">' + esc(fabGradeName(r.grade) || "—") + '</span></td>' +
+        '<td class="name nowrap">' + esc(fabCustName(r.custId) || "—") + '</td>' +
+        '<td class="num g">' + pair(r.openR, r.openQ) + '</td>' +
+        '<td class="num g">' + pair(r.prodR, r.prodQ) + '</td>' +
+        '<td class="num g">' + pair(r.outR, r.outQ) + '</td>' +
+        '<td class="num g">' + pair(r.lossR, r.lossQ) + '</td>' +
+        '<td class="num g"><div class="g-pair"><b class="' + (r.balR < 0 ? "neg" : "") + '">' + fmtInt(r.balR) + '</b><span>' + fmtInt(r.balQ) + '</span></div></td>' +
+      '</tr>';
+    }).join("");
+  }
+
+  function sortFabLedgerRows(rows) {
+    var c = state.fabric.ledger;
+    var list = rows.slice();
+    list.sort(function (a, b) {
+      var av, bv;
+      if (c.sort === "grade") {
+        av = a.gi < 0 ? 99 : a.gi;
+        bv = b.gi < 0 ? 99 : b.gi;
+      } else if (c.sort === "lot_no") {
+        av = String(a.lotNo || "");
+        bv = String(b.lotNo || "");
+        var cmp = av.localeCompare(bv, "ko");
+        if (cmp) return c.dir === "desc" ? -cmp : cmp;
+        var ga = a.gi < 0 ? 99 : a.gi, gb = b.gi < 0 ? 99 : b.gi;
+        return ga - gb;
+      } else {
+        av = Number(a[c.sort]) || 0;
+        bv = Number(b[c.sort]) || 0;
+      }
+      if (av < bv) return c.dir === "desc" ? 1 : -1;
+      if (av > bv) return c.dir === "desc" ? -1 : 1;
+      var la = String(a.lotNo || ""), lb = String(b.lotNo || "");
+      if (la !== lb) return la.localeCompare(lb, "ko");
+      return (a.gi < 0 ? 99 : a.gi) - (b.gi < 0 ? 99 : b.gi);
+    });
+    return list;
+  }
+
+  function renderFabBalTable() {
+    var rows = state.fabric.bal.rows;
+    if (!rows.length) {
+      $("fabBalTbody").innerHTML = '<tr class="empty-row"><td colspan="14"><div class="empty-state">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>' +
+        '<strong>' + (fabHasTerms() ? "조건에 맞는 이월계상이 없습니다" : "등록된 이월계상이 없습니다") + '</strong>' +
+        '<span>' + (fabHasTerms() ? "기간·품목·등급을 바꿔 보세요." : "월말 이월계상(fabric_balances)이 쌓이면 여기에서 조회합니다.") + '</span></div></td></tr>';
+      return;
+    }
+    $("fabBalTbody").innerHTML = rows.map(function (r) {
+      var cells = FAB_GRADES.map(function (g, i) {
+        var ro = arrAt(r.grade_rolls, i), q = arrAt(r.grade_qtys, i);
+        var has = (ro || 0) > 0 || (q || 0) > 0;
+        return '<td class="num g"><div class="g-pair' + (has ? "" : " none") + '"><b>' + (has ? fmtInt(ro) : "—") + '</b><span>' + (has ? fmtInt(q) : "") + '</span></div></td>';
+      }).join("");
+      return '<tr data-bid="' + esc(r.id) + '" tabindex="0">' +
+        '<td class="code nowrap">' + esc(r.balance_date || "—") + '</td>' +
+        '<td class="code nowrap">' + esc(r.seq_no || "—") + '</td>' +
+        '<td class="name nowrap">' + esc(fabCustName(r.customer_id) || "—") + '</td>' +
+        '<td class="sub nowrap">' + esc(fabItemName(r.product_item_id) || "—") + '</td>' +
+        '<td class="code nowrap">' + esc(r.lot_no || "—") + '</td>' + cells +
+        '<td class="num">' + fmtInt(sumArr(r.grade_rolls)) + '</td>' +
+        '<td class="num">' + fmtInt(sumArr(r.grade_qtys)) + '</td>' +
+        '<td class="code nowrap">' + esc(r.kagu_code || "—") + '</td>' +
+      '</tr>';
+    }).join("");
+  }
+
+  function renderFabCards() {
+    var c = state.fabric;
+    var isOut = c.tab === "out";
+    var mode = c.mode;
+    var rows;
+    if (isOut) rows = c.out.rows;
+    else if (mode === "ledger") {
+      var list = sortFabLedgerRows(c.ledger.rows);
+      var pages = Math.max(1, Math.ceil(list.length / c.ledger.size));
+      if (c.ledger.page > pages) c.ledger.page = pages;
+      rows = list.slice((c.ledger.page - 1) * c.ledger.size, c.ledger.page * c.ledger.size);
+    } else rows = c.bal.rows;
+
+    if (!rows.length) {
+      $("fabMList").innerHTML = '<div class="empty-state" style="background:#fff;border:1px dashed #dfe6f1;border-radius:13px">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h13v10H3zM16 10h3l2 3v4h-5z"/></svg>' +
+        '<strong>' + (fabHasTerms() ? "조건에 맞는 내역이 없습니다" : "등록된 내역이 없습니다") + '</strong>' +
+        '<span>' + (isOut ? "[신규 출고]로 첫 전표를 등록하세요." : "기간·품목·등급을 바꿔 보세요.") + '</span></div>';
+      return;
+    }
+
+    if (isOut) {
+      $("fabMList").innerHTML = rows.map(function (r) {
+        return '<article class="m-card" data-fid="' + esc(r.id) + '" role="button" tabindex="0" aria-label="' + esc("생지출고 " + (r.slip_no || "")) + '">' +
+          '<div class="m-top"><span class="m-date">' + esc(r.outbound_date || "—") + '</span>' +
+            '<span class="badge badge-blue">' + esc(r.slip_no || "전표—") + '</span></div>' +
+          '<div class="m-yarn">' + esc(r.lot_no || "LOT 미지정") + ' <span class="badge badge-gray">' + esc(fabGradeName(r.grade) || "등급—") + '</span></div>' +
+          '<div class="m-route"><span>' + esc(fabCustName(r.customer_id) || "거래처 없음") + '</span><span class="arrow">→</span><span>' + esc(fabCustName(r.outbound_customer_id) || "출고처 없음") + '</span></div>' +
+          '<div class="m-stats">' +
+            '<span class="chip">' + esc(fabItemName(r.product_item_id) || "품목 없음") + '</span>' +
+            (r.rolls != null ? '<span class="chip">척수 <b>' + fmtInt(r.rolls) + '</b></span>' : '') +
+            (r.qty != null ? '<span class="chip accent">수량 <b>' + fmtInt(r.qty) + '</b></span>' : '') +
+          '</div>' +
+          '<div class="m-foot"><span>' + esc(r.order_no ? "주문 " + r.order_no : (r.note || "")) + '</span><span>' + esc(String(r.updated_at || "").slice(0, 10)) + '</span></div>' +
+        '</article>';
+      }).join("");
+      return;
+    }
+
+    if (mode === "ledger") {
+      $("fabMList").innerHTML = rows.map(function (r) {
+        return '<article class="m-card" role="button" tabindex="0" aria-label="' + esc("수불 " + (r.lotNo || "")) + '">' +
+          '<div class="m-top"><span class="m-date">' + esc(r.lotNo || "LOT 미지정") + '</span>' +
+            '<span class="badge badge-blue">' + esc(fabGradeName(r.grade) || "등급—") + '</span></div>' +
+          '<div class="m-yarn">' + esc(fabItemName(r.itemId) || "품목 없음") + '</div>' +
+          '<div class="m-route"><span>' + esc(fabCustName(r.custId) || "거래처 없음") + '</span></div>' +
+          '<div class="m-stats">' +
+            '<span class="chip">이월 <b>' + fmtInt(r.openR) + '</b>/' + fmtInt(r.openQ) + '</span>' +
+            '<span class="chip">생산 <b>' + fmtInt(r.prodR) + '</b>/' + fmtInt(r.prodQ) + '</span>' +
+            '<span class="chip">출고 <b>' + fmtInt(r.outR) + '</b>/' + fmtInt(r.outQ) + '</span>' +
+            '<span class="chip">로스 <b>' + fmtInt(r.lossR) + '</b>/' + fmtInt(r.lossQ) + '</span>' +
+            '<span class="chip accent">재고 <b>' + fmtInt(r.balR) + '</b>/' + fmtInt(r.balQ) + '</span>' +
+          '</div>' +
+        '</article>';
+      }).join("");
+      return;
+    }
+
+    $("fabMList").innerHTML = rows.map(function (r) {
+      var chips = FAB_GRADES.map(function (g, i) {
+        var ro = arrAt(r.grade_rolls, i), q = arrAt(r.grade_qtys, i);
+        if (!((ro || 0) > 0 || (q || 0) > 0)) return "";
+        return '<span class="chip">' + esc(fabGradeName(g)) + ' <b>' + fmtInt(ro) + '</b>/' + fmtInt(q) + '</span>';
+      }).join("");
+      return '<article class="m-card" data-bid="' + esc(r.id) + '" role="button" tabindex="0" aria-label="' + esc("이월계상 " + (r.lot_no || "")) + '">' +
+        '<div class="m-top"><span class="m-date">' + esc(r.balance_date || "—") + '</span>' +
+          '<span class="badge badge-gray">' + esc(r.seq_no || "순번—") + '</span></div>' +
+        '<div class="m-yarn">' + esc(r.lot_no || "LOT 미지정") + '</div>' +
+        '<div class="m-route"><span>' + esc(fabCustName(r.customer_id) || "거래처 없음") + '</span><span class="arrow">·</span><span>' + esc(fabItemName(r.product_item_id) || "품목 없음") + '</span></div>' +
+        '<div class="m-stats">' + (chips || '<span class="chip">등급 수량 없음</span>') + '</div>' +
+        '<div class="m-foot"><span>합계 ' + fmtInt(sumArr(r.grade_rolls)) + '척 · ' + fmtInt(sumArr(r.grade_qtys)) + '</span><span>' + esc(r.kagu_code || "") + '</span></div>' +
+      '</article>';
+    }).join("");
+  }
+
+  function renderFabPager() {
+    var c = state.fabric;
+    var list;
+    if (c.tab === "out") list = c.out;
+    else if (c.mode === "ledger") list = c.ledger;
+    else list = c.bal;
+    var pages = Math.max(1, Math.ceil(list.total / list.size));
+    if (list.page > pages) list.page = pages;
+    var start = list.total ? (list.page - 1) * list.size + 1 : 0;
+    var end = Math.min(list.total, list.page * list.size);
+    $("fabPager").innerHTML =
+      '<span class="pager-info">' + (list.total ? start + "–" + end + " / " : "") + fmtInt(list.total) + '건</span>' +
+      '<span class="spacer"></span>' +
+      '<label class="sync-note" for="fabPageSize">표시</label>' +
+      '<select class="input" id="fabPageSize">' + [20, 50, 100].map(function (n) {
+        return '<option value="' + n + '"' + (n === list.size ? " selected" : "") + '>' + n + '건</option>';
+      }).join("") + '</select>' +
+      '<button type="button" class="page-btn" id="fabPrev" aria-label="이전 페이지"' + (list.page <= 1 ? " disabled" : "") + '>‹</button>' +
+      '<span class="pager-info">' + list.page + ' / ' + pages + '</span>' +
+      '<button type="button" class="page-btn" id="fabNext" aria-label="다음 페이지"' + (list.page >= pages ? " disabled" : "") + '>›</button>';
+    $("fabPrev").addEventListener("click", function () {
+      if (list.page > 1) { list.page--; reloadFab(); }
+    });
+    $("fabNext").addEventListener("click", function () {
+      if (list.page < pages) { list.page++; reloadFab(); }
+    });
+    $("fabPageSize").addEventListener("change", function () {
+      list.size = toInt(this.value) || 20;
+      list.page = 1;
+      reloadFab();
+    });
+  }
+
+  function reloadFab() {
+    var c = state.fabric;
+    if (c.tab === "out") loadFabOut(true);
+    else if (c.mode === "ledger") renderFab();
+    else loadFabBal(true);
+  }
+
+  function renderFabKpis() {
+    var c = state.fabric;
+    var isOut = c.tab === "out";
+    if (isOut) {
+      var s = c.out.sums || { rows: 0, rolls: 0, qty: 0, slips: 0 };
+      $("kpiFabCountLabel").textContent = "조회 건수";
+      $("kpiFabCount").innerHTML = fmtInt(c.out.total) + "<small>건</small>";
+      $("kpiFabRolls").innerHTML = fmtInt(s.rolls) + "<small>척</small>";
+      $("kpiFabQty").innerHTML = fmtInt(s.qty) + "<small>YDS</small>";
+      $("kpiFabExtraLabel").textContent = "전표 수";
+      $("kpiFabExtra").innerHTML = fmtInt(s.slips) + "<small>건</small>";
+    } else if (c.mode === "ledger") {
+      var l = c.ledger;
+      var ls = l.sums || { prodR: 0, outR: 0, balR: 0 };
+      $("kpiFabCountLabel").textContent = "수불 LOT·등급";
+      $("kpiFabCount").innerHTML = fmtInt(l.total) + "<small>건</small>";
+      $("kpiFabRolls").innerHTML = fmtInt(ls.prodR) + "<small>척 생산</small>";
+      $("kpiFabQty").innerHTML = fmtInt(ls.outR) + "<small>척 출고</small>";
+      $("kpiFabExtraLabel").textContent = "총 재고";
+      $("kpiFabExtra").innerHTML = fmtInt(ls.balR) + "<small>척</small>";
+    } else {
+      var b = c.bal;
+      var bs = b.sums || { rolls: 0, qtys: 0, lots: 0 };
+      $("kpiFabCountLabel").textContent = "이월계상 건수";
+      $("kpiFabCount").innerHTML = fmtInt(b.total) + "<small>건</small>";
+      $("kpiFabRolls").innerHTML = fmtInt(bs.rolls) + "<small>척</small>";
+      $("kpiFabQty").innerHTML = fmtInt(bs.qtys) + "<small>YDS</small>";
+      $("kpiFabExtraLabel").textContent = "LOT 수";
+      $("kpiFabExtra").innerHTML = fmtInt(bs.lots) + "<small>개</small>";
+    }
+  }
+
+  function renderFabGsum() {
+    var c = state.fabric;
+    if (c.tab === "out") return;
+    var ledger = c.mode === "ledger";
+    var bg = (ledger ? (c.ledger.sums || { byGrade: { rolls: [0, 0, 0, 0, 0, 0], qtys: [0, 0, 0, 0, 0, 0] } }) : (c.bal.sums || { byGrade: { rolls: [0, 0, 0, 0, 0, 0], qtys: [0, 0, 0, 0, 0, 0] } })).byGrade;
+    $("fabGsumTitle").textContent = ledger ? "등급별 재고 (척 / YDS)" : "등급별 이월 척수 / 수량";
+    $("fabGradeSum").innerHTML = FAB_GRADES.map(function (g, k) {
+      var r = (bg.rolls && bg.rolls[k]) || 0, q = (bg.qtys && bg.qtys[k]) || 0;
+      return '<div class="gs"><div class="gname">' + esc(fabGradeName(g)) + '</div>' +
+        '<div class="gvals">척수 <b class="' + (r ? "" : "zero") + '">' + fmtInt(r) + '</b><br>수량 <b class="' + (q ? "" : "zero") + '">' + fmtInt(q) + '</b></div></div>';
+    }).join("");
+    var note = "";
+    if (ledger) {
+      note = c.ledger.snapshot ? "이월 기준일 " + c.ledger.snapshot : "이월계상 없음 (이월 0)";
+      if (c.ledger.capped) note += " · 최대 5,000행";
+    } else if (c.bal.sums && c.bal.sums.capped) note += "최대 2만 건 기준";
+    $("fabGsumNote").textContent = note;
+  }
+
+  /* ---------- 출고 잔량 계산 ---------- */
+  async function fabStockGet(lot, excludeSlip) {
+    lot = String(lot || "").trim();
+    if (!lot) return null;
+    var cache = state.fabric.stockCache;
+    var key = lot + "|" + (excludeSlip || "");
+    var hit = cache[key];
+    if (hit && hit.val && Date.now() - hit.t < 300000) return hit.val;
+    if (hit && hit.p) return hit.p;
+    var p = (async function () {
+      var st = { prod: { rolls: [], qtys: [] }, out: { rolls: [], qtys: [] } };
+      for (var i = 0; i < FAB_GRADES.length; i++) { st.prod.rolls.push(0); st.prod.qtys.push(0); st.out.rolls.push(0); st.out.qtys.push(0); }
+      var g = await state.sb.from("fabric_grades").select("grade_rolls,grade_qtys").eq("lot_no", lot).limit(2000);
+      if (g.error) throw g.error;
+      (g.data || []).forEach(function (r) {
+        for (var j = 0; j < FAB_GRADES.length; j++) {
+          st.prod.rolls[j] += arrAt(r.grade_rolls, j) || 0;
+          st.prod.qtys[j] += arrAt(r.grade_qtys, j) || 0;
+        }
+      });
+      var o = await state.sb.from("fabric_outbound").select("slip_no,grade,rolls,qty").eq("lot_no", lot).limit(5000);
+      if (o.error) throw o.error;
+      (o.data || []).forEach(function (r) {
+        if (excludeSlip && String(r.slip_no || "") === excludeSlip) return;
+        var gi = FAB_GRADES.indexOf(String(r.grade || "").trim());
+        if (gi < 0) return;
+        st.out.rolls[gi] += Number(r.rolls) || 0;
+        st.out.qtys[gi] += Number(r.qty) || 0;
+      });
+      return st;
+    })();
+    cache[key] = { p: p, t: 0 };
+    try {
+      var val = await p;
+      cache[key] = { val: val, t: Date.now() };
+      return val;
+    } catch (e) {
+      delete cache[key];
+      throw e;
+    }
+  }
+
+  function fabUpdateHint(i) {
+    var c = state.fabric;
+    var l = c.lines[i];
+    var el = $("flHint" + i);
+    if (!l || !el) return;
+    var lot = String(l.lot_no || "").trim();
+    if (!lot) {
+      el.className = "fab-line-hint";
+      el.textContent = "LOT NO를 입력하면 생산·기출고·잔량을 계산합니다.";
+      return;
+    }
+    var gi = FAB_GRADES.indexOf(String(l.grade || ""));
+    el.className = "fab-line-hint";
+    el.textContent = "잔량 계산 중…";
+    if (PREVIEW) {
+      el.textContent = "미리보기에서는 잔량을 계산하지 않습니다.";
+      return;
+    }
+    fabStockGet(lot, c.editSlip).then(function (st) {
+      var cur = state.fabric.lines[i];
+      if (!cur || String(cur.lot_no || "").trim() !== lot) return;
+      var box = $("flHint" + i);
+      if (!box || !st) return;
+      if (gi < 0) { box.className = "fab-line-hint"; box.textContent = "등급을 선택하면 잔량을 계산합니다."; return; }
+      var pr = st.prod.rolls[gi] || 0, pq = st.prod.qtys[gi] || 0;
+      var or = st.out.rolls[gi] || 0, oq = st.out.qtys[gi] || 0;
+      var ar = pr - or, aq = pq - oq;
+      var er = toInt(cur.rolls), eq = toInt(cur.qty);
+      var over = er > ar || eq > aq;
+      var txt = ((pr || pq) ? "생산 " + fmtInt(pr) + "척·" + fmtInt(pq) : "생산 기록 없음") +
+        " · 기출고 " + fmtInt(or) + "척·" + fmtInt(oq) +
+        " · 잔량 " + fmtInt(ar) + "척·" + fmtInt(aq);
+      if (over) txt += " — 입력값이 잔량보다 " + fmtInt(Math.max(0, er - ar)) + "척·" + fmtInt(Math.max(0, eq - aq)) + " 많습니다";
+      box.className = "fab-line-hint" + (over ? " warn" : "");
+      box.textContent = txt;
+    }).catch(function () {
+      var box = $("flHint" + i);
+      if (box) { box.className = "fab-line-hint"; box.textContent = "잔량을 계산하지 못했습니다."; }
+    });
+  }
+
+  async function fabOverLimit(lines, excludeSlip) {
+    var out = [];
+    for (var i = 0; i < lines.length; i++) {
+      var l = lines[i];
+      if (!l.lot_no || !l.grade) continue;
+      var gi = FAB_GRADES.indexOf(l.grade);
+      if (gi < 0) continue;
+      var st;
+      try { st = await fabStockGet(l.lot_no, excludeSlip); } catch (e) { continue; }
+      if (!st) continue;
+      var ar = (st.prod.rolls[gi] || 0) - (st.out.rolls[gi] || 0);
+      var aq = (st.prod.qtys[gi] || 0) - (st.out.qtys[gi] || 0);
+      if (toInt(l.rolls) > ar || toInt(l.qty) > aq) out.push({ line: l, availR: ar, availQ: aq });
+    }
+    return out;
+  }
+
+  /* ---------- 출고 등록·수정 ---------- */
+  function fabLineEmpty(l) {
+    return !String(l.lot_no || "").trim() && !String(l.grade || "").trim() &&
+      !String(l.rolls || "").trim() && !String(l.qty || "").trim();
+  }
+  function fabActiveLines() {
+    return state.fabric.lines.filter(function (l) { return !fabLineEmpty(l); });
+  }
+
+  function fabRenderSummary() {
+    var r = 0, q = 0, n = 0;
+    fabActiveLines().forEach(function (l) { r += toInt(l.rolls); q += toInt(l.qty); n++; });
+    $("fodLineSummary").textContent = n + "줄 · 합계 " + fmtInt(r) + "척 · " + fmtInt(q) + " YDS";
+  }
+
+  function fabRenderLines() {
+    var c = state.fabric;
+    $("fodLines").innerHTML = c.lines.map(function (l, i) {
+      return '<div class="fab-line" data-li="' + i + '">' +
+        '<div class="fab-line-grid">' +
+          '<div class="field"><label for="flLot' + i + '">LOT NO <span class="req">*</span></label>' +
+            '<input class="input" id="flLot' + i + '" data-lkey="lot_no" list="fabLotList" maxlength="30" placeholder="예) BU23-1015" value="' + esc(l.lot_no) + '"></div>' +
+          '<div class="field"><label for="flGrade' + i + '">등급 <span class="req">*</span></label>' +
+            '<select class="input" id="flGrade' + i + '" data-lkey="grade">' + prodGradeOptionHtml(l.grade, "— 선택 —") + '</select></div>' +
+          '<div class="field"><label for="flRolls' + i + '">척수</label><div class="input-unit">' +
+            '<input class="input" id="flRolls' + i + '" data-lkey="rolls" type="number" min="0" step="1" inputmode="numeric" placeholder="0" value="' + esc(l.rolls) + '"><span>척</span></div></div>' +
+          '<div class="field"><label for="flQty' + i + '">수량</label><div class="input-unit">' +
+            '<input class="input" id="flQty' + i + '" data-lkey="qty" type="number" min="0" step="1" inputmode="numeric" placeholder="0" value="' + esc(l.qty) + '"><span>YDS</span></div></div>' +
+          '<div class="field fab-line-del"><label>&nbsp;</label>' +
+            '<button type="button" class="btn btn-ghost btn-sm" data-fdel="' + i + '">줄 삭제</button></div>' +
+        '</div>' +
+        '<p class="fab-line-hint" id="flHint' + i + '"></p>' +
+      '</div>';
+    }).join("");
+    fabRenderSummary();
+    for (var i = 0; i < c.lines.length; i++) fabUpdateHint(i);
+  }
+
+  function fabRemoveLine(i) {
+    var c = state.fabric;
+    if (!c.lines[i]) return;
+    if (c.lines[i].id) c.removed.push(c.lines[i].id);
+    c.lines.splice(i, 1);
+    if (!c.lines.length) c.lines.push({ id: null, lot_no: "", grade: "", rolls: "", qty: "" });
+    fabRenderLines();
+  }
+
+  function fabAddLine() {
+    state.fabric.lines.push({ id: null, lot_no: "", grade: "", rolls: "", qty: "" });
+    fabRenderLines();
+    var last = state.fabric.lines.length - 1;
+    setTimeout(function () { var el = $("flLot" + last); if (el) el.focus(); }, 40);
+  }
+
+  function clearFabErrors() {
+    Array.prototype.forEach.call(document.querySelectorAll("#fabOutForm [data-faderr]"), function (el) { el.textContent = ""; });
+    Array.prototype.forEach.call(document.querySelectorAll("#fabOutForm .input.invalid"), function (el) { el.classList.remove("invalid"); });
+    var w = $("fodWarn");
+    if (w) { w.hidden = true; w.textContent = ""; }
+  }
+  function setFabError(id, msg) {
+    var err = document.querySelector('#fabOutForm [data-faderr="' + id + '"]');
+    if (err) err.textContent = msg;
+    var input = $(id);
+    if (input && input.classList) { input.classList.add("invalid"); if (input.focus) input.focus(); }
+    var w = $("fodWarn");
+    if (w && id === "fodLines") { w.hidden = false; w.textContent = msg; }
+  }
+
+  function readFabOutForm() {
+    return {
+      date: $("fodDate").value,
+      slip: $("fodSlip").value.trim(),
+      cust: $("fodCust").value.trim(),
+      outCust: $("fodOutCust").value.trim(),
+      schCust: $("fodSchCust").value.trim(),
+      item: $("fodItem").value.trim(),
+      order: $("fodOrder").value.trim(),
+      note: $("fodNote").value.trim(),
+      memo: $("fodMemo").value.trim(),
+      lines: state.fabric.lines
+    };
+  }
+
+  function validateFabOut(d) {
+    clearFabErrors();
+    if (!d.date) return { id: "fodDate", msg: "일자를 입력하세요." };
+    if (!d.slip) return { id: "fodSlip", msg: "전표번호를 입력하세요." };
+    if (!/^[0-9A-Za-z가-힣_-]{1,20}$/.test(d.slip)) return { id: "fodSlip", msg: "전표번호는 영문·숫자·한글 20자 이내입니다." };
+    if (!d.cust) return { id: "fodCust", msg: "거래처를 입력하세요." };
+    if (!prodCustByInput(d.cust)) return { id: "fodCust", msg: "등록된 거래처가 없습니다. 업체관리에서 먼저 등록하세요." };
+    if (d.outCust && !prodCustByInput(d.outCust)) return { id: "fodOutCust", msg: "등록된 출고처가 없습니다. 업체관리에서 먼저 등록하세요." };
+    if (d.schCust && !prodCustByInput(d.schCust)) return { id: "fodSchCust", msg: "등록된 예정출고처가 없습니다." };
+    if (!d.item) return { id: "fodItem", msg: "생지품목을 입력하세요." };
+    if (!prodItemByInput(d.item)) return { id: "fodItem", msg: "등록된 품목이 없습니다. 품목관리에서 먼저 등록하세요." };
+    var lines = fabActiveLines();
+    if (!lines.length) return { id: "fodLines", msg: "출고할 LOT·등급 줄을 한 줄 이상 입력하세요." };
+    for (var i = 0; i < lines.length; i++) {
+      var l = lines[i];
+      if (!String(l.lot_no || "").trim()) return { id: "fodLines", msg: (i + 1) + "번째 줄의 LOT NO를 입력하세요." };
+      if (!String(l.grade || "").trim()) return { id: "fodLines", msg: (i + 1) + "번째 줄의 등급을 선택하세요." };
+      if (toInt(l.rolls) < 0 || toInt(l.qty) < 0) return { id: "fodLines", msg: (i + 1) + "번째 줄의 척수·수량은 0 이상 숫자로 입력하세요." };
+      if (toInt(l.rolls) === 0 && toInt(l.qty) === 0) return { id: "fodLines", msg: (i + 1) + "번째 줄의 척수나 수량을 입력하세요." };
+    }
+    var seen = {};
+    for (var j = 0; j < lines.length; j++) {
+      var key = String(lines[j].lot_no).trim() + "|" + String(lines[j].grade);
+      if (seen[key]) return { id: "fodLines", msg: "같은 LOT·등급 줄이 두 번 있습니다. 한 줄로 합쳐 주세요." };
+      seen[key] = 1;
+    }
+    return null;
+  }
+
+  async function nextFabSlip(date) {
+    var d = date || todayStr();
+    var prefix = d.slice(2, 4) + d.slice(5, 7);
+    var res = await state.sb.from("fabric_outbound").select("slip_no")
+      .like("slip_no", prefix + "-%").order("slip_no", { ascending: false }).limit(50);
+    var max = 0;
+    (res.error ? [] : (res.data || [])).forEach(function (r) {
+      var m = String(r.slip_no || "").match(/-(\d+)\s*$/);
+      if (m) max = Math.max(max, parseInt(m[1], 10) || 0);
+    });
+    return prefix + "-" + pad(max + 1, 4);
+  }
+
+  async function fillFabSlipNo() {
+    try {
+      if (!$("fodSlip").value.trim()) {
+        var no = await nextFabSlip($("fodDate").value);
+        if (!$("fodSlip").value.trim()) $("fodSlip").value = no;
+      }
+    } catch (e) {}
+  }
+
+  async function openFabOutEdit(rec) {
+    if (!canEdit()) { toast("등록 권한이 없습니다."); return; }
+    if (PREVIEW) { toast("미리보기 모드입니다. 실제 저장은 로그인 후 가능합니다."); return; }
+    var c = state.fabric;
+    c.editSlip = rec ? rec.slip_no : null;
+    c.removed = [];
+    var slip = null;
+    if (rec) {
+      var res = await state.sb.from("fabric_outbound").select("*").eq("slip_no", rec.slip_no).order("lot_no", { ascending: true });
+      if (res.error) { toast(errorText(res.error)); return; }
+      var rows = res.data || [];
+      slip = rows[0] || rec;
+      c.lines = rows.map(function (r) {
+        return { id: r.id, lot_no: r.lot_no || "", grade: r.grade || "", rolls: r.rolls == null ? "" : r.rolls, qty: r.qty == null ? "" : r.qty };
+      });
+    } else {
+      c.lines = [{ id: null, lot_no: "", grade: "", rolls: "", qty: "" }];
+    }
+    if (!c.lines.length) c.lines = [{ id: null, lot_no: "", grade: "", rolls: "", qty: "" }];
+    $("fodDate").value = slip ? (slip.outbound_date || "") : todayStr();
+    $("fodSlip").value = slip ? (slip.slip_no || "") : "";
+    $("fodCust").value = slip ? fabCustName(slip.customer_id) : "";
+    $("fodOutCust").value = slip ? fabCustName(slip.outbound_customer_id) : "";
+    $("fodSchCust").value = slip ? fabCustName(slip.scheduled_customer_id) : "";
+    $("fodItem").value = slip ? fabItemName(slip.product_item_id) : "";
+    $("fodOrder").value = slip ? (slip.order_no || "") : "";
+    $("fodNote").value = slip ? (slip.note || "") : "";
+    $("fodMemo").value = slip ? (slip.memo || "") : "";
+    $("fabOutEditTitle").textContent = rec ? "생지출고 수정" : "신규 생지출고 등록";
+    $("fabOutEditSub").textContent = rec
+      ? "전표 " + (rec.slip_no || "") + "의 출고 줄을 함께 고칩니다. 목록에서 뺀 줄은 저장할 때 삭제됩니다."
+      : "일자·거래처·품목을 먼저 정하고, LOT·등급별 출고 줄을 입력하세요. 전표번호를 비우면 자동 채번합니다.";
+    $("fodFormNote").textContent = slip ? (slip.outbound_date || "") + " · 전표 " + (slip.slip_no || "—") + " · " + c.lines.length + "줄" : "";
+    clearFabErrors();
+    fabRenderLines();
+    openModal("fabOutEditModal");
+    if (!rec) fillFabSlipNo();
+  }
+
+  async function submitFabOut(e) {
+    if (e) e.preventDefault();
+    if (PREVIEW) { toast("미리보기 모드입니다. 실제 저장은 로그인 후 가능합니다."); return; }
+    if (!canEdit()) { toast("등록 권한이 없습니다."); return; }
+    var d = readFabOutForm();
+    var bad = validateFabOut(d);
+    if (bad) { setFabError(bad.id, bad.msg); toast(bad.msg); return; }
+    var btn = $("fabOutFormSave");
+    btn.disabled = true;
+    btn.textContent = "저장 중…";
+    try {
+      var editing = !!state.fabric.editSlip;
+      var oldSlip = state.fabric.editSlip;
+      if (editing && d.slip !== oldSlip) {
+        var ex = await state.sb.from("fabric_outbound").select("id").eq("slip_no", d.slip).limit(1);
+        if (ex.error) throw ex.error;
+        if ((ex.data || []).length) {
+          setFabError("fodSlip", "이미 사용 중인 전표번호입니다. 다른 번호를 쓰세요.");
+          toast("이미 사용 중인 전표번호입니다.");
+          return;
+        }
+      }
+      var lines = fabActiveLines();
+      var over = await fabOverLimit(lines, oldSlip);
+      if (over.length) {
+        var ok = await confirmDialog({
+          title: "잔량 초과 경고",
+          message: over.map(function (o) {
+            return "LOT " + (o.line.lot_no || "—") + " · " + fabGradeName(o.line.grade) + " — 입력 " +
+              fmtInt(o.line.rolls) + "척·" + fmtInt(o.line.qty) + " / 잔량 " + fmtInt(o.availR) + "척·" + fmtInt(o.availQ);
+          }).join("\n") + "\n\n잔량(생산 − 기출고)보다 많이 출고하려 합니다. 그대로 저장할까요?",
+          confirm: "그래도 저장",
+          danger: true
+        });
+        if (!ok) { toast("저장을 취소했습니다."); return; }
+      }
+      var cust = prodCustByInput(d.cust);
+      var outcust = prodCustByInput(d.outCust);
+      var schcust = prodCustByInput(d.schCust);
+      var item = prodItemByInput(d.item);
+      var base = {
+        slip_no: d.slip,
+        outbound_date: d.date,
+        customer_id: cust ? cust.id : null,
+        outbound_customer_id: outcust ? outcust.id : null,
+        scheduled_customer_id: schcust ? schcust.id : null,
+        product_item_id: item ? item.id : null,
+        order_no: d.order || null,
+        note: d.note || null,
+        memo: d.memo || null
+      };
+      if (editing) {
+        var kept = lines.filter(function (l) { return l.id; });
+        for (var i = 0; i < kept.length; i++) {
+          var l = kept[i];
+          var payload = Object.assign({}, base, {
+            lot_no: String(l.lot_no).trim(),
+            grade: l.grade,
+            rolls: intOrNull(l.rolls),
+            qty: intOrNull(l.qty)
+          });
+          var up = await state.sb.from("fabric_outbound").update(payload).eq("id", l.id);
+          if (up.error) throw up.error;
+        }
+        if (state.fabric.removed.length) {
+          var del = await state.sb.from("fabric_outbound").delete().in("id", state.fabric.removed);
+          if (del.error) throw del.error;
+        }
+        var added = lines.filter(function (l) { return !l.id; });
+        if (added.length) {
+          var insRows = added.map(function (l) {
+            return Object.assign({}, base, {
+              company_id: state.profile.company_id,
+              created_by: state.user ? state.user.id : null,
+              lot_no: String(l.lot_no).trim(),
+              grade: l.grade,
+              rolls: intOrNull(l.rolls),
+              qty: intOrNull(l.qty)
+            });
+          });
+          var ins = await state.sb.from("fabric_outbound").insert(insRows);
+          if (ins.error) throw ins.error;
+        }
+        toast("생지출고를 수정했습니다 · 전표 " + d.slip + " (" + lines.length + "줄)");
+      } else {
+        var rows = lines.map(function (l) {
+          return Object.assign({}, base, {
+            company_id: state.profile.company_id,
+            created_by: state.user ? state.user.id : null,
+            lot_no: String(l.lot_no).trim(),
+            grade: l.grade,
+            rolls: intOrNull(l.rolls),
+            qty: intOrNull(l.qty)
+          });
+        });
+        var ins2 = await state.sb.from("fabric_outbound").insert(rows);
+        if (ins2.error) throw ins2.error;
+        toast("생지출고를 등록했습니다 · 전표 " + d.slip + " (" + rows.length + "줄)");
+      }
+      closeModal("fabOutEditModal");
+      if ($("fabOutDetailModal").classList.contains("open")) closeModal("fabOutDetailModal");
+      state.fabric.editSlip = null;
+      state.fabric.lines = [];
+      state.fabric.removed = [];
+      state.fabric.out.selected = null;
+      await afterFabChange();
+    } catch (err) {
+      if (err && err.code === "23505") {
+        setFabError("fodLines", "같은 전표·LOT·등급 조합이 이미 있습니다. LOT이나 등급을 확인하세요.");
+        toast("같은 전표·LOT·등급 조합이 이미 있습니다.");
+      } else if (err && err.code === "23503") {
+        toast("연결된 거래처·품목을 먼저 확인하세요.");
+      } else {
+        toast(errorText(err));
+      }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "저장";
+    }
+  }
+
+  async function afterFabChange() {
+    var c = state.fabric;
+    c.stockCache = {};
+    await loadFabOut(true);
+    loadFabLots();
+    if (c.ledger.loaded) await loadFabLedger(true);
+    if (c.bal.loaded) await loadFabBal(true);
+  }
+
+  /* ---------- 상세 ---------- */
+  function fabFindOut(id) {
+    var pools = [state.fabric.out.rows, state.fabric.previewOut || []];
+    for (var p = 0; p < pools.length; p++) {
+      for (var i = 0; i < pools[p].length; i++) if (pools[p][i].id === id) return pools[p][i];
+    }
+    return null;
+  }
+  function fabFindBal(id) {
+    var pools = [state.fabric.bal.rows, state.fabric.previewBal || []];
+    for (var p = 0; p < pools.length; p++) {
+      for (var i = 0; i < pools[p].length; i++) if (pools[p][i].id === id) return pools[p][i];
+    }
+    return null;
+  }
+
+  async function openFabOutDetail(id) {
+    var row = fabFindOut(id);
+    if (!row) return;
+    state.fabric.out.selected = row;
+    var lines = [row];
+    if (PREVIEW) {
+      lines = (state.fabric.previewOut || []).filter(function (x) { return x.slip_no === row.slip_no; });
+    } else {
+      var res = await state.sb.from("fabric_outbound").select("*").eq("slip_no", row.slip_no).order("lot_no", { ascending: true });
+      if (!res.error && res.data && res.data.length) lines = res.data;
+    }
+    var head = lines[0] || row;
+    var totalR = 0, totalQ = 0;
+    lines.forEach(function (l) { totalR += Number(l.rolls) || 0; totalQ += Number(l.qty) || 0; });
+
+    $("fabOutDetailTitle").textContent = "전표 " + (head.slip_no || "—");
+    $("fabOutDetailDate").textContent = head.outbound_date || "일자 없음";
+    $("fabOutDetailSlip").textContent = lines.length + "줄";
+    $("fabOutDetailSub").textContent = [fabCustName(head.customer_id), fabItemName(head.product_item_id)].filter(Boolean).join(" · ") || "생지출고 상세";
+
+    var lineHtml = lines.map(function (l) {
+      return '<div class="link-row">' +
+        '<span class="badge badge-blue">' + esc(fabGradeName(l.grade) || "—") + '</span>' +
+        '<span>' + esc(l.lot_no || "LOT —") + '</span>' +
+        '<span class="sub">출고처 ' + esc(fabCustName(l.outbound_customer_id) || "—") + '</span>' +
+        '<span class="sp"></span>' +
+        '<span>' + fmtInt(l.rolls) + '척 · ' + fmtInt(l.qty) + ' YDS</span>' +
+      '</div>';
+    }).join("");
+
+    $("fabOutDetailBody").innerHTML =
+      '<div class="kv-section"><h4>전표 정보</h4><div class="kv-grid">' +
+        kvCell("일자", head.outbound_date) +
+        kvCell("전표번호", head.slip_no) +
+        kvCell("거래처", fabCustName(head.customer_id)) +
+        kvCell("출고처", fabCustName(head.outbound_customer_id)) +
+        kvCell("예정출고처", fabCustName(head.scheduled_customer_id)) +
+        kvCell("생지품목", fabItemLabel(head.product_item_id), "wide") +
+        kvCell("주문번호", head.order_no) +
+        kvCell("등록일", fmtDateTime(head.created_at)) +
+      '</div></div>' +
+      '<div class="kv-section"><h4>출고 줄 (' + lines.length + ')</h4><div class="link-list">' + lineHtml + '</div>' +
+        '<div class="kv-grid" style="margin-top:7px">' +
+          kvCell("합계 척수", fmtInt(totalR) + " 척") +
+          kvCell("합계 수량", fmtInt(totalQ) + " YDS") +
+        '</div></div>' +
+      '<div class="kv-section"><h4>비고 · 메모</h4><div class="kv-grid">' +
+        kvCell("비고", head.note, "full") +
+        kvCell("메모", head.memo, "full") +
+      '</div></div>' +
+      '<div class="kv-section" id="fabOutPriceSection"><h4>참고 단가 · 금액</h4>' +
+        '<div class="kv-grid" id="fabOutPriceBox"><div class="kv full"><dt>계산</dt><dd class="empty">생산 LOT의 T단가를 확인하는 중…</dd></div></div>' +
+        '<p class="field-hint" style="margin-top:6px">fabric_outbound에는 단가·금액 컬럼이 없어 저장하지 않습니다. 생산 LOT(fabric_grades) T단가로 계산한 참고값만 보여 줍니다.</p>' +
+      '</div>';
+
+    $("fabOutDetailMeta").textContent = "등록 " + fmtDateTime(head.created_at) + " · 최근 수정 " + fmtDateTime(head.updated_at);
+    $("fabOutDetailDelete").hidden = !canDelete();
+    $("fabOutDetailEdit").hidden = !canEdit();
+    openModal("fabOutDetailModal");
+
+    if (!PREVIEW) {
+      var lots = fabUniq(lines.map(function (l) { return l.lot_no; }));
+      var refs = await Promise.all(lots.map(function (lot) {
+        return state.sb.from("fabric_balances").select("id", { count: "exact", head: true }).eq("lot_no", lot)
+          .then(function (x) { return { lot: lot, count: x.error ? 0 : (x.count || 0) }; })
+          .catch(function () { return { lot: lot, count: 0 }; });
+      }));
+      var refTotal = refs.reduce(function (n, x) { return n + x.count; }, 0);
+      var meta = $("fabOutDetailMeta");
+      if (meta && state.fabric.out.selected && state.fabric.out.selected.id === id) {
+        meta.textContent += refTotal
+          ? " · 이월계상 참조 " + refs.filter(function (x) { return x.count; }).map(function (x) { return x.lot + " " + fmtInt(x.count) + "건"; }).join(" · ")
+          : " · 참조하는 이월계상이 없습니다";
+      }
+      try {
+        var pmap = {};
+        if (lots.length) {
+          var pr = await state.sb.from("fabric_grades").select("lot_no,unit_price,slip_date")
+            .in("lot_no", lots).not("unit_price", "is", null).order("slip_date", { ascending: false }).limit(500);
+          (pr.error ? [] : (pr.data || [])).forEach(function (r) {
+            var k = String(r.lot_no || "");
+            if (!(k in pmap) && r.unit_price != null) pmap[k] = Number(r.unit_price);
+          });
+        }
+        var refAmt = 0, priced = 0;
+        lines.forEach(function (l) {
+          var u = pmap[String(l.lot_no || "")];
+          if (u != null && u) { refAmt += (Number(l.qty) || 0) * u; priced++; }
+        });
+        var box = $("fabOutPriceBox");
+        if (box && state.fabric.out.selected && state.fabric.out.selected.id === id) {
+          box.innerHTML = priced
+            ? kvCell("참고 T단가", fabUniq(lines.map(function (l) { return pmap[String(l.lot_no || "")]; }).filter(function (v) { return v != null; }).map(function (v) { return fmtMoney(v) + "원"; })).join(" · ")) +
+              kvCell("참고 금액", fmtInt(Math.round(refAmt)) + " 원 (수량 × T단가)")
+            : kvCell("참고 단가", "생산 LOT에 T단가가 없습니다.", "wide");
+        }
+      } catch (e) {}
+    }
+  }
+
+  function openFabBalDetail(id) {
+    var r = fabFindBal(id);
+    if (!r) return;
+    state.fabric.bal.selected = r;
+    $("fabBalDetailTitle").textContent = "이월계상 " + (r.balance_date || "—");
+    $("fabBalDetailDate").textContent = r.balance_date || "일자 없음";
+    $("fabBalDetailSeq").textContent = "순번 " + (r.seq_no || "—");
+    $("fabBalDetailSub").textContent = [fabCustName(r.customer_id), fabItemName(r.product_item_id), r.lot_no].filter(Boolean).join(" · ") || "생지 이월계상";
+    var cells = FAB_GRADES.map(function (g, i) {
+      var ro = arrAt(r.grade_rolls, i), q = arrAt(r.grade_qtys, i);
+      var has = (ro || 0) > 0 || (q || 0) > 0;
+      return kvCell(fabGradeName(g), has ? fmtInt(ro) + "척 · " + fmtInt(q) : "");
+    }).join("");
+    $("fabBalDetailBody").innerHTML =
+      '<div class="kv-section"><h4>이월 정보</h4><div class="kv-grid">' +
+        kvCell("일자", r.balance_date) +
+        kvCell("순번", r.seq_no) +
+        kvCell("거래처", fabCustName(r.customer_id)) +
+        kvCell("생지품목", fabItemLabel(r.product_item_id)) +
+        kvCell("LOT NO", r.lot_no) +
+        kvCell("가구 (KAGU)", r.kagu_code) +
+        kvCell("등록일", fmtDateTime(r.created_at)) +
+      '</div></div>' +
+      '<div class="kv-section"><h4>등급별 척수 · 수량</h4><div class="kv-grid">' + cells + '</div>' +
+        '<div class="kv-grid" style="margin-top:7px">' +
+          kvCell("합계 척수", fmtInt(sumArr(r.grade_rolls)) + " 척") +
+          kvCell("합계 수량", fmtInt(sumArr(r.grade_qtys)) + " YDS") +
+        '</div></div>';
+    $("fabBalDetailMeta").textContent = "등록 " + fmtDateTime(r.created_at) + " · 최근 수정 " + fmtDateTime(r.updated_at);
+    openModal("fabBalDetailModal");
+  }
+
+  /* ---------- 삭제 ---------- */
+  async function deleteFabSlip(slipNo) {
+    if (!canDelete()) { toast("삭제 권한이 없습니다."); return; }
+    if (PREVIEW) { toast("미리보기 모드입니다. 실제 삭제는 로그인 후 가능합니다."); return; }
+    var res = await state.sb.from("fabric_outbound").select("id,lot_no,grade,rolls,qty").eq("slip_no", slipNo);
+    if (res.error) { toast(errorText(res.error)); return; }
+    var rows = res.data || [];
+    if (!rows.length) { toast("삭제할 전표가 없습니다."); return; }
+    var lots = fabUniq(rows.map(function (r) { return r.lot_no; }));
+    var refs = await Promise.all(lots.map(function (lot) {
+      return state.sb.from("fabric_balances").select("id", { count: "exact", head: true }).eq("lot_no", lot)
+        .then(function (x) { return { lot: lot, count: x.error ? 0 : (x.count || 0) }; })
+        .catch(function () { return { lot: lot, count: 0 }; });
+    }));
+    var refTotal = refs.reduce(function (n, x) { return n + x.count; }, 0);
+    if (refTotal > 0) {
+      await confirmDialog({
+        title: "삭제할 수 없습니다",
+        message: "이 전표의 LOT(" + refs.filter(function (x) { return x.count; }).map(function (x) { return x.lot + " " + fmtInt(x.count) + "건"; }).join(" · ") +
+          ")이 이월계상(fabric_balances)에 남아 있습니다. 이월계상을 먼저 정리해야 출고 전표를 삭제할 수 있습니다.",
+        confirm: "확인",
+        danger: false
+      });
+      return;
+    }
+    var ok = await confirmDialog({
+      title: "출고 전표 삭제",
+      message: "전표 " + slipNo + "의 출고 " + rows.length + "줄을 DB에서 삭제할까요? 삭제하면 수불·재고 집계에서도 빠집니다.",
+      confirm: "삭제",
+      danger: true
+    });
+    if (!ok) return;
+    try {
+      var del = await state.sb.from("fabric_outbound").delete().eq("slip_no", slipNo);
+      if (del.error) throw del.error;
+      closeModal("fabOutDetailModal");
+      state.fabric.out.selected = null;
+      toast("출고 전표를 삭제했습니다 · " + slipNo);
+      await afterFabChange();
+    } catch (err) {
+      if (err && err.code === "23503") toast("다른 기록이 참조 중이라 삭제할 수 없습니다.");
+      else toast(errorText(err));
+    }
+  }
+
+  /* ---------- 수불 집계 ---------- */
+  function fabZeroLedger() {
+    return { count: 0, openR: 0, openQ: 0, prodR: 0, prodQ: 0, outR: 0, outQ: 0, lossR: 0, lossQ: 0, balR: 0, balQ: 0, capped: false,
+      byGrade: { rolls: [0, 0, 0, 0, 0, 0], qtys: [0, 0, 0, 0, 0, 0] } };
+  }
+
+  async function fabFetchCapped(table, dateCol, from, to, cols, apply) {
+    var rows = [], start = 0, step = 1000, capped = false;
+    while (start < FAB_CAP) {
+      var q = state.sb.from(table).select(cols);
+      if (from) q = q.gte(dateCol, from);
+      if (to) q = q.lte(dateCol, to);
+      if (apply) q = apply(q);
+      q = q.order(dateCol, { ascending: true }).range(start, start + step - 1);
+      var res = await q;
+      if (res.error) throw res.error;
+      var batch = res.data || [];
+      rows = rows.concat(batch);
+      if (batch.length < step) break;
+      start += step;
+      if (start >= FAB_CAP) capped = true;
+    }
+    return { rows: rows, capped: capped };
+  }
+
+  async function computeFabLedger() {
+    var c = state.fabric;
+    var from = c.sfrom || "";
+    var to = c.sto || "";
+    var out = { rows: [], sums: fabZeroLedger(), capped: false, snapshot: null };
+    var snapshot = null;
+    if (from) {
+      var sr = await state.sb.from("fabric_balances").select("balance_date").lte("balance_date", from)
+        .order("balance_date", { ascending: false }).limit(1);
+      if (sr.error) throw sr.error;
+      if (sr.data && sr.data[0]) snapshot = sr.data[0].balance_date;
+      out.snapshot = snapshot;
+    }
+    var apply = function (q) {
+      if (c.sitem) q = q.eq("product_item_id", c.sitem);
+      return q;
+    };
+    var balances = { rows: [], capped: false };
+    if (snapshot) {
+      balances = await fabFetchCapped("fabric_balances", "balance_date", snapshot, snapshot,
+        "lot_no,grade_rolls,grade_qtys,product_item_id,customer_id", apply);
+    }
+    var grades = await fabFetchCapped("fabric_grades", "slip_date", from, to,
+      "lot_no,grade_rolls,grade_qtys,product_item_id,customer_id", apply);
+    var outs = await fabFetchCapped("fabric_outbound", "outbound_date", from, to,
+      "lot_no,grade,rolls,qty,product_item_id,customer_id", apply);
+    var losses = await fabFetchCapped("fabric_losses", "slip_date", from, to,
+      "lot_no,grade_rolls,grade_qtys,product_item_id,customer_id", apply);
+
+    var map = {}, order = [];
+    function ensure(lot, gLabel, itemId, custId) {
+      var k = (lot || "") + "\u0001" + gLabel;
+      var r = map[k];
+      if (!r) {
+        r = map[k] = {
+          lotNo: lot || "", grade: gLabel, gi: FAB_GRADES.indexOf(gLabel), itemId: null, custId: null,
+          openR: 0, openQ: 0, prodR: 0, prodQ: 0, outR: 0, outQ: 0, lossR: 0, lossQ: 0, balR: 0, balQ: 0
+        };
+        order.push(r);
+      }
+      if (!r.itemId && itemId) r.itemId = itemId;
+      if (!r.custId && custId) r.custId = custId;
+      return r;
+    }
+    function addGradeRows(rows, prefix) {
+      rows.forEach(function (row) {
+        var lot = String(row.lot_no || "");
+        for (var i = 0; i < FAB_GRADES.length; i++) {
+          var ro = arrAt(row.grade_rolls, i) || 0;
+          var q = arrAt(row.grade_qtys, i) || 0;
+          if (!ro && !q) continue;
+          var e = ensure(lot, FAB_GRADES[i], row.product_item_id, row.customer_id);
+          e[prefix + "R"] += ro;
+          e[prefix + "Q"] += q;
+        }
+      });
+    }
+    addGradeRows(balances.rows, "open");
+    addGradeRows(grades.rows, "prod");
+    addGradeRows(losses.rows, "loss");
+    outs.rows.forEach(function (row) {
+      var g = String(row.grade || "").trim();
+      var ro = Number(row.rolls) || 0;
+      var q = Number(row.qty) || 0;
+      if (!g || (!ro && !q)) return;
+      var e = ensure(String(row.lot_no || ""), g, row.product_item_id, row.customer_id);
+      e.outR += ro;
+      e.outQ += q;
+    });
+
+    var t = String(c.sq || "").trim().toLowerCase();
+    var rows = order.filter(function (r) {
+      r.balR = r.openR + r.prodR - r.outR - r.lossR;
+      r.balQ = r.openQ + r.prodQ - r.outQ - r.lossQ;
+      if (c.sgrade && r.grade !== c.sgrade) return false;
+      if (!t) return true;
+      return [r.lotNo, r.grade, fabItemName(r.itemId), fabCustName(r.custId)].join(" ").toLowerCase().indexOf(t) > -1;
+    });
+
+    var sums = fabZeroLedger();
+    rows.forEach(function (r) {
+      sums.count++;
+      sums.openR += r.openR; sums.openQ += r.openQ;
+      sums.prodR += r.prodR; sums.prodQ += r.prodQ;
+      sums.outR += r.outR; sums.outQ += r.outQ;
+      sums.lossR += r.lossR; sums.lossQ += r.lossQ;
+      sums.balR += r.balR; sums.balQ += r.balQ;
+      if (r.gi >= 0) {
+        sums.byGrade.rolls[r.gi] += r.balR;
+        sums.byGrade.qtys[r.gi] += r.balQ;
+      }
+    });
+    sums.capped = balances.capped || grades.capped || outs.capped || losses.capped;
+    out.sums = sums;
+    if (rows.length > FAB_LEDGER_CAP) {
+      rows = sortFabLedgerRowsStatic(rows, c.ledger.sort, c.ledger.dir).slice(0, FAB_LEDGER_CAP);
+      out.capped = true;
+    }
+    out.rows = rows;
+    return out;
+  }
+
+  function sortFabLedgerRowsStatic(rows, sort, dir) {
+    var list = rows.slice();
+    list.sort(function (a, b) {
+      var av, bv;
+      if (sort === "grade") {
+        av = a.gi < 0 ? 99 : a.gi;
+        bv = b.gi < 0 ? 99 : b.gi;
+      } else if (sort === "lot_no") {
+        av = String(a.lotNo || "");
+        bv = String(b.lotNo || "");
+        return dir === "desc" ? bv.localeCompare(av, "ko") : av.localeCompare(bv, "ko");
+      } else {
+        av = Number(a[sort]) || 0;
+        bv = Number(b[sort]) || 0;
+      }
+      if (av < bv) return dir === "desc" ? 1 : -1;
+      if (av > bv) return dir === "desc" ? -1 : 1;
+      return String(a.lotNo || "").localeCompare(String(b.lotNo || ""), "ko");
+    });
+    return list;
+  }
+
+  async function loadFabLedger(quiet) {
+    var c = state.fabric.ledger;
+    if (!state.profile) return;
+    if (PREVIEW) {
+      c.rows = [
+        { lotNo: "BU23-1015", grade: "MA", gi: 0, itemId: "pi-8", custId: "pv-2", openR: 0, openQ: 0, prodR: 3, prodQ: 294, outR: 2, outQ: 75, lossR: 0, lossQ: 0, balR: 1, balQ: 219 },
+        { lotNo: "BU-344W", grade: "MA", gi: 0, itemId: "pi-8", custId: "pv-2", openR: 2, openQ: 228, prodR: 4, prodQ: 930, outR: 3, outQ: 334, lossR: 0, lossQ: 0, balR: 3, balQ: 824 },
+        { lotNo: "BU-344W", grade: "A", gi: 1, itemId: "pi-8", custId: "pv-2", openR: 0, openQ: 0, prodR: 1, prodQ: 227, outR: 0, outQ: 0, lossR: 0, lossQ: 0, balR: 1, balQ: 227 }
+      ];
+      c.total = c.rows.length;
+      c.sums = fabZeroLedger();
+      c.rows.forEach(function (r) {
+        c.sums.count++; c.sums.openR += r.openR; c.sums.openQ += r.openQ; c.sums.prodR += r.prodR; c.sums.prodQ += r.prodQ;
+        c.sums.outR += r.outR; c.sums.outQ += r.outQ; c.sums.lossR += r.lossR; c.sums.lossQ += r.lossQ;
+        c.sums.balR += r.balR; c.sums.balQ += r.balQ;
+        if (r.gi >= 0) { c.sums.byGrade.rolls[r.gi] += r.balR; c.sums.byGrade.qtys[r.gi] += r.balQ; }
+      });
+      c.snapshot = "2025-07-31";
+      c.loaded = true;
+      renderFab();
+      return;
+    }
+    var note = $("fabSync");
+    if (note) note.textContent = "수불 집계 중…";
+    c.loading = true;
+    try {
+      var res = await computeFabLedger();
+      c.rows = res.rows;
+      c.total = res.rows.length;
+      c.sums = res.sums;
+      c.capped = res.capped;
+      c.snapshot = res.snapshot;
+      c.loaded = true;
+      var pages = Math.max(1, Math.ceil(c.total / c.size));
+      if (c.page > pages) c.page = pages;
+      if (note) note.textContent = res.capped ? "집계는 LOT·등급 최대 5,000행, 원본 최대 2만 건 기준입니다" : "";
+      renderFab();
+      if (!quiet) toast("수불 집계 " + fmtInt(c.total) + "개 LOT·등급을 계산했습니다.");
+    } catch (err) {
+      if (note) note.textContent = "";
+      if (isMissingSchema(err)) { showSetup("noschema"); return; }
+      toast(errorText(err));
+    } finally {
+      c.loading = false;
+    }
+  }
+
+  /* ---------- 이월계상 원장 ---------- */
+  async function loadFabBal(quiet) {
+    var c = state.fabric.bal;
+    if (!state.profile) return;
+    var note = $("fabSync");
+    if (PREVIEW) {
+      c.rows = previewFabBal();
+      c.total = c.rows.length;
+      c.loaded = true;
+      c.sums = { rolls: 0, qtys: 0, lots: 2, capped: false, byGrade: { rolls: [0, 0, 0, 0, 0, 0], qtys: [0, 0, 0, 0, 0, 0] } };
+      c.rows.forEach(function (r) {
+        for (var i = 0; i < FAB_GRADES.length; i++) {
+          c.sums.rolls += arrAt(r.grade_rolls, i) || 0;
+          c.sums.qtys += arrAt(r.grade_qtys, i) || 0;
+          c.sums.byGrade.rolls[i] += arrAt(r.grade_rolls, i) || 0;
+          c.sums.byGrade.qtys[i] += arrAt(r.grade_qtys, i) || 0;
+        }
+      });
+      renderFab();
+      return;
+    }
+    c.loading = true;
+    if (note) note.textContent = "불러오는 중…";
+    try {
+      if (c.bgrade) {
+        var idx = FAB_GRADES.indexOf(c.bgrade);
+        var all = [], start = 0, step = 1000;
+        while (start < FAB_CAP) {
+          var rs = await fabBalOrder(fabBalFilters(state.sb.from("fabric_balances").select("*"))).range(start, start + step - 1);
+          if (rs.error) throw rs.error;
+          var batch = rs.data || [];
+          all = all.concat(batch.filter(function (r) {
+            return idx < 0 || (arrAt(r.grade_rolls, idx) || 0) > 0 || (arrAt(r.grade_qtys, idx) || 0) > 0;
+          }));
+          if (batch.length < step) break;
+          start += step;
+        }
+        c.total = all.length;
+        var pages = Math.max(1, Math.ceil(c.total / c.size));
+        if (c.page > pages) c.page = pages;
+        c.rows = all.slice((c.page - 1) * c.size, c.page * c.size);
+      } else {
+        var from = (c.page - 1) * c.size;
+        var res = await fabBalOrder(fabBalFilters(state.sb.from("fabric_balances").select("*", { count: "exact" }))).range(from, from + c.size - 1);
+        if (res.error) throw res.error;
+        c.rows = res.data || [];
+        c.total = typeof res.count === "number" ? res.count : c.rows.length;
+        if (!c.rows.length && c.page > 1) {
+          c.page = Math.max(1, Math.ceil(c.total / c.size));
+          return loadFabBal(quiet);
+        }
+      }
+      c.loaded = true;
+      if (note) note.textContent = c.bgrade ? "등급 필터는 최대 2만 건까지 확인합니다" : "";
+      renderFab();
+      if (!quiet) toast("이월계상 " + fmtInt(c.total) + "건을 불러왔습니다.");
+      loadFabBalTotals();
+    } catch (err) {
+      if (note) note.textContent = "";
+      var st = err && (err.status || err.statusCode);
+      if ((st === 416 || (err && err.code === "PGRST103")) && c.page > 1) {
+        c.page = 1;
+        return loadFabBal(quiet);
+      }
+      if (isMissingSchema(err)) { showSetup("noschema"); return; }
+      toast(errorText(err));
+    } finally {
+      c.loading = false;
+    }
+  }
+
+  async function loadFabBalTotals() {
+    var c = state.fabric;
+    var out = { rolls: 0, qtys: 0, lots: 0, capped: false, byGrade: { rolls: [0, 0, 0, 0, 0, 0], qtys: [0, 0, 0, 0, 0, 0] } };
+    var idx = c.bgrade ? FAB_GRADES.indexOf(c.bgrade) : -1;
+    var lots = {};
+    function add(r) {
+      for (var i = 0; i < FAB_GRADES.length; i++) {
+        var ro = arrAt(r.grade_rolls, i) || 0;
+        var q = arrAt(r.grade_qtys, i) || 0;
+        if (idx > -1 && i !== idx) continue;
+        out.rolls += ro;
+        out.qtys += q;
+        out.byGrade.rolls[i] += ro;
+        out.byGrade.qtys[i] += q;
+      }
+      if (r.lot_no) lots[String(r.lot_no)] = 1;
+    }
+    if (PREVIEW) {
+      previewFabBal().forEach(add);
+      out.lots = Object.keys(lots).length;
+      c.bal.sums = out;
+      renderFabKpis();
+      renderFabGsum();
+      return;
+    }
+    try {
+      var start = 0, step = 1000;
+      while (start < FAB_CAP) {
+        var res = await fabBalOrder(fabBalFilters(state.sb.from("fabric_balances").select("grade_rolls,grade_qtys,lot_no"))).range(start, start + step - 1);
+        if (res.error) throw res.error;
+        var rows = res.data || [];
+        rows.forEach(add);
+        if (rows.length < step) break;
+        start += step;
+        if (start >= FAB_CAP) out.capped = true;
+      }
+    } catch (e) { return; }
+    out.lots = Object.keys(lots).length;
+    c.bal.sums = out;
+    renderFabKpis();
+    renderFabGsum();
+  }
+
+  /* ---------- CSV ---------- */
+  async function fetchFabOutRows(max) {
+    var out = [], start = 0, step = 1000;
+    while (out.length < max) {
+      var res = await fabOutOrder(fabOutFilters(state.sb.from("fabric_outbound").select("*"))).range(start, start + step - 1);
+      if (res.error) throw res.error;
+      var batch = res.data || [];
+      out = out.concat(batch);
+      if (batch.length < step) break;
+      start += step;
+    }
+    return out.slice(0, max);
+  }
+
+  async function exportFabCsv() {
+    var c = state.fabric;
+    var isOut = c.tab === "out";
+    var head, lines;
+    if (isOut) {
+      var rows = [];
+      if (PREVIEW) rows = previewFabOut();
+      else {
+        try { rows = await fetchFabOutRows(10000); } catch (err) { toast(errorText(err)); return; }
+      }
+      if (!rows.length) { toast("내보낼 내역이 없습니다."); return; }
+      head = ["일자", "전표번호", "거래처", "출고처", "예정출고처", "생지품명", "LOT NO", "등급", "척수", "수량(YDS)", "주문번호", "비고", "메모", "등록일", "수정일"];
+      lines = [head].concat(rows.map(function (r) {
+        return [r.outbound_date, r.slip_no, fabCustName(r.customer_id), fabCustName(r.outbound_customer_id), fabCustName(r.scheduled_customer_id),
+          fabItemName(r.product_item_id), r.lot_no, fabGradeName(r.grade) || r.grade, r.rolls, r.qty, r.order_no, r.note, r.memo,
+          fmtDateTime(r.created_at), fmtDateTime(r.updated_at)];
+      }));
+    } else if (c.mode === "ledger") {
+      var list = sortFabLedgerRows(c.rows);
+      if (!list.length) { toast("내보낼 내역이 없습니다."); return; }
+      head = ["생지품명", "LOT NO", "등급", "거래처", "이월척수", "이월수량", "생산척수", "생산수량", "출고척수", "출고수량", "로스척수", "로스수량", "재고척수", "재고수량"];
+      lines = [head].concat(list.map(function (r) {
+        return [fabItemName(r.itemId), r.lotNo, fabGradeName(r.grade) || r.grade, fabCustName(r.custId), r.openR, r.openQ, r.prodR, r.prodQ, r.outR, r.outQ, r.lossR, r.lossQ, r.balR, r.balQ];
+      }));
+    } else {
+      var brows = [];
+      if (PREVIEW) brows = previewFabBal();
+      else {
+        try {
+          var start = 0, step = 1000;
+          while (brows.length < 10000 && start < FAB_CAP) {
+            var res = await fabBalOrder(fabBalFilters(state.sb.from("fabric_balances").select("*"))).range(start, start + step - 1);
+            if (res.error) throw res.error;
+            var batch = res.data || [];
+            brows = brows.concat(batch);
+            if (batch.length < step) break;
+            start += step;
+          }
+          brows = brows.slice(0, 10000);
+        } catch (err) { toast(errorText(err)); return; }
+      }
+      if (!brows.length) { toast("내보낼 내역이 없습니다."); return; }
+      head = ["일자", "순번", "거래처", "생지품명", "LOT NO", "가구"].concat(
+        FAB_GRADES.map(function (g) { return fabGradeName(g) + " 척수"; })
+      ).concat(FAB_GRADES.map(function (g) { return fabGradeName(g) + " 수량"; })).concat(["합계척수", "합계수량", "등록일", "수정일"]);
+      lines = [head].concat(brows.map(function (r) {
+        return [r.balance_date, r.seq_no, fabCustName(r.customer_id), fabItemName(r.product_item_id), r.lot_no, r.kagu_code]
+          .concat(FAB_GRADES.map(function (g, i) { return arrAt(r.grade_rolls, i); }))
+          .concat(FAB_GRADES.map(function (g, i) { return arrAt(r.grade_qtys, i); }))
+          .concat([sumArr(r.grade_rolls), sumArr(r.grade_qtys), fmtDateTime(r.created_at), fmtDateTime(r.updated_at)]);
+      }));
+    }
+    var csv = "\uFEFF" + lines.map(function (line) { return line.map(csvCell).join(","); }).join("\r\n");
+    var blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = (isOut ? "생지출고내역_" : (c.mode === "ledger" ? "생지수불집계_" : "생지이월계상_")) + todayStr().replace(/-/g, "") + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    toast((lines.length - 1) + "건을 CSV로 내려받았습니다.");
+  }
+
+  /* ============================================================
    *  CSV
    * ============================================================ */
   function exportCsv() {
@@ -8566,6 +10703,7 @@
     $("todayLabel").textContent = text;
     $("beamToday").textContent = text;
     $("prodToday").textContent = text;
+    $("fabToday").textContent = text;
     $("custToday").textContent = text;
     $("itemToday").textContent = text;
     $("codeToday").textContent = text;
@@ -8600,6 +10738,7 @@
       else if (act === "items") setView("items");
       else if (act === "beam") setView("beam");
       else if (act === "production") setView("production");
+      else if (act === "fabric") setView("fabric");
       else if (act === "codes") setView("codes");
       else if (act === "customers") setView("customers");
       else if (act === "refresh") refreshAll(false);
@@ -9147,6 +11286,237 @@
       deleteProdWeave(r.id);
     });
 
+    // 생지출고 · 수불
+    $("fabTabs").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-ftab]");
+      if (!b) return;
+      var tab = b.getAttribute("data-ftab");
+      if (tab !== "out" && tab !== "stock") return;
+      if (state.fabric.tab === tab) return;
+      state.fabric.tab = tab;
+      renderFab();
+      if (tab === "out" && !state.fabric.out.loaded) loadFabOut(true);
+      if (tab === "stock") {
+        if (state.fabric.mode === "ledger" && !state.fabric.ledger.loaded) loadFabLedger(true);
+        if (state.fabric.mode === "balances" && !state.fabric.bal.loaded) loadFabBal(true);
+      }
+    });
+    $("fabModeTabs").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-fmode]");
+      if (!b) return;
+      var mode = b.getAttribute("data-fmode");
+      if (mode !== "ledger" && mode !== "balances") return;
+      if (state.fabric.mode === mode) return;
+      state.fabric.mode = mode;
+      state.fabric[mode === "ledger" ? "ledger" : "bal"].page = 1;
+      renderFab();
+      if (mode === "ledger" && !state.fabric.ledger.loaded) loadFabLedger(true);
+      if (mode === "balances" && !state.fabric.bal.loaded) loadFabBal(true);
+    });
+    $("fabFilterForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var c = state.fabric;
+      var from = $("ffFrom").value, to = $("ffTo").value;
+      if (from && to && from > to) { toast("시작일이 종료일보다 늦습니다."); return; }
+      c.q = $("fq").value;
+      c.from = from;
+      c.to = to;
+      c.customer = $("fqCust").value;
+      c.item = $("fqItem").value;
+      c.grade = $("fqGrade").value;
+      var s = $("fqSort").value.split(":");
+      c.out.sort = FAB_OUT_SORTS[s[0]] ? s[0] : "outbound_date";
+      c.out.dir = s[1] === "asc" ? "asc" : "desc";
+      c.out.page = 1;
+      loadFabOut(false);
+    });
+    $("btnFabReset").addEventListener("click", function () {
+      var c = state.fabric;
+      $("fq").value = ""; $("ffFrom").value = ""; $("ffTo").value = "";
+      $("fqCust").value = ""; $("fqItem").value = ""; $("fqGrade").value = "";
+      $("fqSort").value = "outbound_date:desc";
+      c.q = ""; c.from = ""; c.to = ""; c.customer = ""; c.item = ""; c.grade = "";
+      c.out.sort = "outbound_date"; c.out.dir = "desc"; c.out.page = 1;
+      loadFabOut(true);
+    });
+    $("fabLedgerFilterForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var c = state.fabric;
+      var from = $("sFrom").value, to = $("sTo").value;
+      if (from && to && from > to) { toast("시작일이 종료일보다 늦습니다."); return; }
+      c.sq = $("sq").value;
+      c.sfrom = from;
+      c.sto = to;
+      c.sitem = $("sItem").value;
+      c.sgrade = $("sGrade").value;
+      var s = $("sSort").value.split(":");
+      c.ledger.sort = FAB_LEDGER_SORTS[s[0]] ? s[0] : "lot_no";
+      c.ledger.dir = s[1] === "desc" ? "desc" : "asc";
+      c.ledger.page = 1;
+      loadFabLedger(false);
+    });
+    $("btnFabLedgerReset").addEventListener("click", function () {
+      var c = state.fabric;
+      $("sq").value = "";
+      $("sFrom").value = fabMonthStart();
+      $("sTo").value = todayStr();
+      $("sItem").value = ""; $("sGrade").value = ""; $("sSort").value = "lot_no:asc";
+      c.sq = ""; c.sfrom = fabMonthStart(); c.sto = todayStr(); c.sitem = ""; c.sgrade = "";
+      c.ledger.sort = "lot_no"; c.ledger.dir = "asc"; c.ledger.page = 1;
+      loadFabLedger(true);
+    });
+    $("fabBalFilterForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var c = state.fabric;
+      var from = $("bFrom").value, to = $("bTo").value;
+      if (from && to && from > to) { toast("시작일이 종료일보다 늦습니다."); return; }
+      c.bq = $("fbq").value;
+      c.bfrom = from;
+      c.bto = to;
+      c.bitem = $("bItem").value;
+      c.bgrade = $("bGrade").value;
+      var s = $("bSort").value.split(":");
+      c.bal.sort = FAB_BAL_SORTS[s[0]] ? s[0] : "balance_date";
+      c.bal.dir = s[1] === "asc" ? "asc" : "desc";
+      c.bal.page = 1;
+      loadFabBal(false);
+    });
+    $("btnFabBalReset").addEventListener("click", function () {
+      var c = state.fabric;
+      $("fbq").value = ""; $("bFrom").value = ""; $("bTo").value = "";
+      $("bItem").value = ""; $("bGrade").value = ""; $("bSort").value = "balance_date:desc";
+      c.bq = ""; c.bfrom = ""; c.bto = ""; c.bitem = ""; c.bgrade = "";
+      c.bal.sort = "balance_date"; c.bal.dir = "desc"; c.bal.page = 1;
+      loadFabBal(true);
+    });
+    $("btnFabRefresh").addEventListener("click", function () {
+      var c = state.fabric;
+      c.stockCache = {};
+      fabFillCust($("fqCust"), c.customer);
+      fabFillItem($("fqItem"), c.item);
+      fabFillItem($("sItem"), c.sitem);
+      fabFillItem($("bItem"), c.bitem);
+      fabFillGrade($("fqGrade"), c.grade, "전체");
+      fabFillGrade($("sGrade"), c.sgrade, "전체");
+      fabFillGrade($("bGrade"), c.bgrade, "전체");
+      loadFabLots();
+      if (c.tab === "out") loadFabOut(false);
+      else if (c.mode === "ledger") loadFabLedger(false);
+      else loadFabBal(false);
+    });
+    $("btnFabCsv").addEventListener("click", exportFabCsv);
+    $("btnFabNew").addEventListener("click", function () { openFabOutEdit(null); });
+
+    function bindFabSort(tableId, kind) {
+      $(tableId).addEventListener("click", function (e) {
+        var th = e.target.closest("th.sortable");
+        if (!th) return;
+        var col = th.getAttribute("data-sort");
+        var c = state.fabric;
+        if (kind === "out") {
+          if (!FAB_OUT_SORTS[col]) return;
+          if (c.out.sort === col) c.out.dir = c.out.dir === "asc" ? "desc" : "asc";
+          else { c.out.sort = col; c.out.dir = (col === "outbound_date" || col === "rolls" || col === "qty" || col === "updated_at") ? "desc" : "asc"; }
+          c.out.page = 1;
+          var want = col + ":" + c.out.dir, sel = $("fqSort"), found = false;
+          Array.prototype.forEach.call(sel.options, function (o) { if (o.value === want) { found = true; sel.value = want; } });
+          if (!found) sel.value = "outbound_date:desc";
+          loadFabOut(true);
+        } else if (kind === "ledger") {
+          if (!FAB_LEDGER_SORTS[col]) return;
+          if (c.ledger.sort === col) c.ledger.dir = c.ledger.dir === "asc" ? "desc" : "asc";
+          else { c.ledger.sort = col; c.ledger.dir = (col === "lot_no" || col === "grade") ? "asc" : "desc"; }
+          c.ledger.page = 1;
+          var w2 = col + ":" + c.ledger.dir, s2 = $("sSort"), f2 = false;
+          Array.prototype.forEach.call(s2.options, function (o) { if (o.value === w2) { f2 = true; s2.value = w2; } });
+          if (!f2) s2.value = "lot_no:asc";
+          renderFab();
+        } else {
+          if (!FAB_BAL_SORTS[col]) return;
+          if (c.bal.sort === col) c.bal.dir = c.bal.dir === "asc" ? "desc" : "asc";
+          else { c.bal.sort = col; c.bal.dir = (col === "balance_date" || col === "updated_at") ? "desc" : "asc"; }
+          c.bal.page = 1;
+          var w3 = col + ":" + c.bal.dir, s3 = $("bSort"), f3 = false;
+          Array.prototype.forEach.call(s3.options, function (o) { if (o.value === w3) { f3 = true; s3.value = w3; } });
+          if (!f3) s3.value = "balance_date:desc";
+          loadFabBal(true);
+        }
+      });
+    }
+    bindFabSort("fabOutTable", "out");
+    bindFabSort("fabLedgerTable", "ledger");
+    bindFabSort("fabBalTable", "bal");
+
+    function openFabFromTarget(target) {
+      var o = target.closest ? target.closest("[data-fid]") : null;
+      if (o) { openFabOutDetail(o.getAttribute("data-fid")); return; }
+      var b = target.closest ? target.closest("[data-bid]") : null;
+      if (b) openFabBalDetail(b.getAttribute("data-bid"));
+    }
+    $("fabOutTbody").addEventListener("click", function (e) { openFabFromTarget(e.target); });
+    $("fabOutTbody").addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var tr = e.target.closest("tr[data-fid]");
+      if (tr) { e.preventDefault(); openFabOutDetail(tr.getAttribute("data-fid")); }
+    });
+    $("fabBalTbody").addEventListener("click", function (e) { openFabFromTarget(e.target); });
+    $("fabBalTbody").addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var tr = e.target.closest("tr[data-bid]");
+      if (tr) { e.preventDefault(); openFabBalDetail(tr.getAttribute("data-bid")); }
+    });
+    $("fabMList").addEventListener("click", function (e) { openFabFromTarget(e.target); });
+    $("fabMList").addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openFabFromTarget(e.target); }
+    });
+
+    $("fabOutForm").addEventListener("submit", submitFabOut);
+    $("fabOutForm").addEventListener("input", function (e) {
+      var id = e.target && e.target.id;
+      if (!id) return;
+      var err = document.querySelector('#fabOutForm [data-faderr="' + id + '"]');
+      if (err && err.textContent) err.textContent = "";
+      if (e.target.classList) e.target.classList.remove("invalid");
+    });
+    $("fodDate").addEventListener("change", function () { if (!state.fabric.editSlip) fillFabSlipNo(); });
+    $("btnFodAddLine").addEventListener("click", fabAddLine);
+    $("fodLines").addEventListener("input", function (e) {
+      var box = e.target.closest ? e.target.closest("[data-li]") : null;
+      if (!box) return;
+      var i = toInt(box.getAttribute("data-li"));
+      var key = e.target.getAttribute("data-lkey");
+      if (!state.fabric.lines[i] || !key) return;
+      state.fabric.lines[i][key] = e.target.value;
+      fabRenderSummary();
+      if (key === "rolls" || key === "qty") fabUpdateHint(i);
+    });
+    $("fodLines").addEventListener("change", function (e) {
+      var box = e.target.closest ? e.target.closest("[data-li]") : null;
+      if (!box) return;
+      var i = toInt(box.getAttribute("data-li"));
+      var key = e.target.getAttribute("data-lkey");
+      if (!state.fabric.lines[i] || !key) return;
+      state.fabric.lines[i][key] = e.target.value;
+      fabRenderSummary();
+      if (key === "lot_no" || key === "grade") fabUpdateHint(i);
+    });
+    $("fodLines").addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("[data-fdel]") : null;
+      if (!b) return;
+      fabRemoveLine(toInt(b.getAttribute("data-fdel")));
+    });
+    $("fabOutDetailEdit").addEventListener("click", function () {
+      var r = state.fabric.out.selected;
+      if (!r) return;
+      closeModal("fabOutDetailModal");
+      openFabOutEdit(r);
+    });
+    $("fabOutDetailDelete").addEventListener("click", function () {
+      var r = state.fabric.out.selected;
+      if (!r) return;
+      deleteFabSlip(r.slip_no);
+    });
+
     // 공통 닫기
     Array.prototype.forEach.call(document.querySelectorAll("[data-close]"), function (btn) {
       btn.addEventListener("click", function () { closeModal(btn.getAttribute("data-close")); });
@@ -9188,6 +11558,8 @@
     state.beam.gubuns = ["생산", "임직"];
     state.prod.preview.lot = previewProdLot();
     state.prod.preview.weave = previewProdWeave();
+    state.fabric.previewOut = previewFabOut();
+    state.fabric.previewBal = previewFabBal();
     state.codes.all = previewCodes();
     state.codes.loaded = true;
     buildCodeGroups();
