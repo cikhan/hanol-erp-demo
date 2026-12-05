@@ -12158,10 +12158,10 @@
   function stGroupLines(rows) {
     var map = {}, order = [];
     rows.forEach(function (r) {
-      var key = String(r.product_item_id || "") + "|" + String(r.unit_price == null ? "" : r.unit_price);
+      var key = String(r.product_item_id || "none");
       if (!map[key]) {
-        map[key] = { item: r.product_item_id, price: r.unit_price, density: r.cost_amount,
-          qty: 0, amount: 0, tax: 0, total: 0, count: 0, note: [] };
+        map[key] = { item: r.product_item_id, price: r.unit_price, mixed: false, prices: {},
+          density: r.cost_amount, qty: 0, amount: 0, tax: 0, total: 0, count: 0, note: [] };
         order.push(key);
       }
       var g = map[key];
@@ -12172,6 +12172,9 @@
       g.count++;
       if (g.density == null) g.density = r.cost_amount;
       if (r.note) g.note.push(r.note);
+      var pk = r.unit_price == null ? "" : String(r.unit_price);
+      if (!g.prices[pk]) g.prices[pk] = 1;
+      if (Object.keys(g.prices).length > 1) g.mixed = true;
     });
     return order.map(function (k) { return map[k]; });
   }
@@ -12264,11 +12267,11 @@
         '<td>' + esc(stItemName(g.item) || "품목 없음") + '</td>' +
         '<td class="num">' + fmtInt(g.qty) + '</td>' +
         '<td class="num">' + stNum2(g.density) + '</td>' +
-        '<td class="num">' + stMoney(g.price) + '</td>' +
+        '<td class="num">' + (g.mixed ? "복수" : stMoney(g.price)) + '</td>' +
         '<td class="num">' + fmtMoney(g.amount) + '</td>' +
         '<td class="num">' + fmtMoney(g.tax) + '</td>' +
         '<td class="num">' + fmtMoney(g.total) + '</td>' +
-        '<td>' + esc(g.note.join(" / ")) + '</td>' +
+        '<td>' + esc(g.note.slice(0, 3).join(" / ") + (g.note.length > 3 ? " 외 " + (g.note.length - 3) : "")) + '</td>' +
       '</tr>';
     }).join("") : '<tr class="none"><td colspan="8">이 기간에 등록된 임직료 집계가 없습니다.</td></tr>';
 
