@@ -558,6 +558,7 @@
 
   /* 확인 다이얼로그는 상세·편집 모달 위에 뜨도록 */
   #confirmModal{z-index:130}
+  #custTableWrap{max-height:min(62vh,720px)}
 
   /* ============ 로그인 ============ */
   .auth-wrap{
@@ -1597,6 +1598,9 @@
       b.classList.toggle("active", b.getAttribute("data-view") === state.view);
     });
     $("fab").hidden = !canEdit() || state.view !== "yarn";
+    $("companyLine").textContent = state.view === "customers"
+      ? state.companyName + " · 거래처 마스터 · 업체관리"
+      : state.companyName + " · 임직원사 입고 등록 · 조회";
     if (state.view === "customers" && !state.cust.loaded) {
       loadCustomers(true);
       loadCustStats();
