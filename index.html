@@ -7096,7 +7096,18 @@
   function prodGradeName(g) { return codeName("등급", g) || String(g || ""); }
   function prodCustName(id) { return beamCustName(id); }
   function prodItemName(id) { return beamItemName(id); }
-  function prodItemLabel(id) { return beamItemLabel(id); }
+  function prodItemLabel(id) {
+    var n = prodItemName(id);
+    if (!n) return "";
+    var code = "";
+    var pools = [state.items, state.item.preview || []];
+    for (var p = 0; p < pools.length; p++) {
+      for (var i = 0; i < pools[p].length; i++) {
+        if (pools[p][i].id === id && pools[p][i].code) code = String(pools[p][i].code);
+      }
+    }
+    return code && code !== n ? n + " (" + code + ")" : n;
+  }
   function arrAt(a, i) {
     if (!a || !a.length) return null;
     var v = a[i];
@@ -8138,7 +8149,7 @@
     if (total > 0) {
       await confirmDialog({
         title: "삭제할 수 없습니다",
-        message: "LOT " + (r.lot_no || "(LOT NO 없음)") + "는 " +
+        message: "LOT ‘" + (r.lot_no || "LOT NO 없음") + "’은(는) " +
           refs.map(function (x) { return x.label + " " + fmtInt(x.count) + "건"; }).join(" · ") +
           "에서 참조 중입니다. 출고·수불 기록을 먼저 정리해야 생산 LOT를 삭제할 수 있습니다.",
         confirm: "확인",
@@ -8378,7 +8389,7 @@
     if (refs.length) {
       await confirmDialog({
         title: "삭제할 수 없습니다",
-        message: "LOT " + lot + "는 " + refs.map(function (x) { return x.label + " " + fmtInt(x.count) + "건"; }).join(" · ") +
+        message: "LOT ‘" + lot + "’은(는) " + refs.map(function (x) { return x.label + " " + fmtInt(x.count) + "건"; }).join(" · ") +
           "에서 참조 중입니다. 출고·수불 기록을 먼저 정리해야 직조 상세를 삭제할 수 있습니다.",
         confirm: "확인",
         danger: false
