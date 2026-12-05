@@ -35,28 +35,6 @@ $$;
 
 comment on function public.set_updated_at() is 'updated_at 자동 갱신 트리거 함수';
 
--- 현재 요청의 테넌트(회사) id.
---  1) JWT 커스텀 클레임(company_id, app_metadata.company_id)
---  2) 없으면 user_profiles 에서 현재 로그인 사용자의 company_id 조회
---     (Supabase 대시보드의 Custom Access Token 훅 설정 없이도 동작하는 fallback)
---  security definer: user_profiles 의 RLS 를 우회해 정책 재귀 평가를 피한다.
-create or replace function public.current_company_id()
-returns uuid
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select coalesce(
-           nullif(auth.jwt() ->> 'company_id', '')::uuid,
-           nullif(auth.jwt() -> 'app_metadata' ->> 'company_id', '')::uuid,
-           (select p.company_id from public.user_profiles p where p.id = auth.uid())
-         );
-$$;
-
-comment on function public.current_company_id() is
-  'JWT의 company_id 클레임을 uuid로 반환. RLS 테넌트 격리 기준값';
-
 create table if not exists public.companies (
   id                        uuid primary key default gen_random_uuid(),
   code                      text not null unique,
@@ -885,6 +863,30 @@ drop trigger if exists monthly_settlements_set_updated_at on public.monthly_sett
 create trigger monthly_settlements_set_updated_at
   before update on public.monthly_settlements
   for each row execute function public.set_updated_at();
+
+-- 함수는 user_profiles 테이블을 참조하므로 테이블 생성 뒤, 정책 생성 전에 만든다.
+-- 현재 요청의 테넌트(회사) id.
+--  1) JWT 커스텀 클레임(company_id, app_metadata.company_id)
+--  2) 없으면 user_profiles 에서 현재 로그인 사용자의 company_id 조회
+--     (Supabase 대시보드의 Custom Access Token 훅 설정 없이도 동작하는 fallback)
+--  security definer: user_profiles 의 RLS 를 우회해 정책 재귀 평가를 피한다.
+create or replace function public.current_company_id()
+returns uuid
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(
+           nullif(auth.jwt() ->> 'company_id', '')::uuid,
+           nullif(auth.jwt() -> 'app_metadata' ->> 'company_id', '')::uuid,
+           (select p.company_id from public.user_profiles p where p.id = auth.uid())
+         );
+$$;
+
+comment on function public.current_company_id() is
+  '요청의 company_id(JWT 클레임 우선, 없으면 user_profiles). RLS 테넌트 격리 기준값';
+
 
 alter table public.companies enable row level security;
 
