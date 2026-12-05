@@ -28,7 +28,9 @@ Supabase(`https://aohjesypdrwrvbtgixbx.supabase.co`)로 옮기는 스크립트�
 - 주민번호(`company_tbl.jumin_no`) → **기본값은 이관 안 함**. 필요하면 2단계의 `MIGRATE_RESIDENT_ID=true`
   (평문 저장이므로 Supabase Vault/암호화 설정을 먼저 하세요)
 - `user_profiles`(임직원) → Auth 계정을 만든 뒤 `created_by` 매핑에만 사용.
-  계정이 없으면 `created_by` 는 NULL 로 들어가고, 계정을 만든 뒤 다시 실행하면 채워집니다.
+  계정 프로필의 `employee_code` 가 원본 `User_Tbl.EmplCode`(사번)와 같거나, 프로필 이메일이
+  원본 `User_Tbl.EMAIL` 과 같으면 `created_by` 가 연결됩니다. 둘 다 아니면 NULL 로 들어갑니다.
+  (사번이 비어 있으면 앱 설정에서 채우거나 `update public.user_profiles set employee_code='1001' where email='...';` 실행 후 재이관)
 
 ---
 

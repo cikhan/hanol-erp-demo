@@ -221,6 +221,13 @@ class LedgerBuildTests(unittest.TestCase):
         self.assertIsNone(built["tmp_memo"])
         self.assertEqual(built["billing_key"], "1")
 
+    def test_created_by_email_fallback(self):
+        ctx = make_ctx()
+        ctx.maps["users"] = {"email:kim@hanol.co.kr": USER}
+        ctx.source_users = {"1001": {"EMAIL": "Kim@Hanol.co.kr"}}
+        self.assertEqual(ctx.created_by({"WORK_USER": "1001"}), USER)
+        self.assertIsNone(ctx.created_by({"WORK_USER": "9999"}))
+
     def test_unknown_optional_code_stays_null_but_counted(self):
         ctx = make_ctx()
         row = {"DAT": "20250806", "SEQN_NUMB": "000001", "CUST_CODE": "7777"}

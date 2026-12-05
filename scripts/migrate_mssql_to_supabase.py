@@ -527,13 +527,15 @@ def count_rows(conn, table: str) -> int:
 
 class Ctx:
     def __init__(self, cfg: Config, company_id: str, dry_run: bool,
-                 maps: dict[str, dict[str, str]], source_codes: dict[str, set[str]]):
+                 maps: dict[str, dict[str, str]], source_codes: dict[str, set[str]],
+                 source_users: dict[str, dict] | None = None):
         self.cfg = cfg
         self.company_id = company_id
         self.dry_run = dry_run
         self.tz = cfg.source_tz
         self.maps = maps                 # customers/items/users: code → uuid
         self.source_codes = source_codes  # 원본 마스터 코드 집합
+        self.source_users = source_users or {}  # 원본 User_Tbl: EmplCode → 행
         self.missing: Counter = Counter()
 
     # 공통 행 앞부분
@@ -545,7 +547,15 @@ class Ctx:
         code = to_text(row.get("WORK_USER"))
         if not code:
             return None
-        return self.maps["users"].get(code)
+        found = self.maps["users"].get(code)
+        if found:
+            return found
+        # 사번이 프로필에 없으면 원본 User_Tbl 의 이메일로 한 번 더 찾는다
+        source = self.source_users.get(code) or {}
+        email = to_text(source.get("EMAIL"))
+        if email:
+            return self.maps["users"].get("email:" + email.lower())
+        return None
 
     def _resolve(self, kind: str, value: Any, required: bool, label: str) -> str | None:
         code = to_text(value)
@@ -1447,6 +1457,28 @@ def migrate_company_settings(conn, rest: Rest, ctx: Ctx, dry_run: bool) -> Stats
     return stats
 
 
+def load_user_map(rest: Rest, company_id: str | None) -> dict[str, str]:
+    """user_profiles 를 사번(employee_code)과 이메일 두 키로 캐시."""
+    filters = {"company_id": f"eq.{company_id}"} if company_id else {}
+    rows = rest.select("user_profiles", filters, select="id,employee_code,email")
+    mapping: dict[str, str] = {}
+    for row in rows:
+        if row.get("employee_code"):
+            mapping[str(row["employee_code"])] = row["id"]
+        if row.get("email"):
+            mapping["email:" + str(row["email"]).lower()] = row["id"]
+    return mapping
+
+
+def load_source_users(conn) -> dict[str, dict]:
+    users: dict[str, dict] = {}
+    for row in fetch_rows(conn, "User_Tbl"):
+        code = to_text(row.get("EmplCode"))
+        if code:
+            users[code] = row
+    return users
+
+
 def load_id_map(rest: Rest, table: str, code_column: str, company_id: str | None) -> dict[str, str]:
     filters: dict[str, str] = {}
     if company_id:
@@ -1621,19 +1653,20 @@ def main(argv: list[str] | None = None) -> int:
     maps = {
         "customers": load_id_map(rest, "customers", "code", company_id),
         "items": load_id_map(rest, "items", "code", company_id),
-        "users": load_id_map(rest, "user_profiles", "employee_code", company_id),
+        "users": load_user_map(rest, company_id),
     }
+    source_users = load_source_users(conn)
     source_codes = {
         "customers": load_source_codes(conn, "cust_tbl", "cust_id"),
         "items": load_source_codes(conn, "ITEM_INFO", "ITEM_CODE"),
     }
     print(f"  마스터 캐시: 거래처 {len(maps['customers']):,} · 품목 {len(maps['items']):,} · "
-          f"직원 {len(maps['users']):,} / 원본코드 거래처 {len(source_codes['customers']):,} · "
+          f"직원 {len(maps['users']):,}(원본 {len(source_users):,}) / 원본코드 거래처 {len(source_codes['customers']):,} · "
           f"품목 {len(source_codes['items']):,}")
     if not maps["users"]:
         print("  · user_profiles 가 비어 있어 created_by 는 NULL 로 들어갑니다(계정 생성 후 재실행하면 채워집니다)")
 
-    ctx = Ctx(cfg, ctx_company, args.dry_run, maps, source_codes)
+    ctx = Ctx(cfg, ctx_company, args.dry_run, maps, source_codes, source_users)
 
     stats_list: list[Stats] = []
     if args.clean_demo:
