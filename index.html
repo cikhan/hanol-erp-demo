@@ -4750,7 +4750,7 @@
   /* ---------- 목록 렌더 ---------- */
   function renderCustomers() {
     var c = state.cust;
-    Array.prototype.forEach.call(document.querySelectorAll(".cust-table th.sortable"), function (th) {
+    Array.prototype.forEach.call(document.querySelectorAll("#viewCustomers .cust-table th.sortable"), function (th) {
       var on = th.getAttribute("data-sort") === c.sort;
       th.classList.toggle("on", on);
       var arw = th.querySelector(".arw");
@@ -5425,7 +5425,7 @@
     $("btnCustCsv").addEventListener("click", exportCustCsv);
     $("btnCustNew").addEventListener("click", function () { openCustEdit(null); });
 
-    Array.prototype.forEach.call(document.querySelectorAll(".cust-table th.sortable"), function (th) {
+    Array.prototype.forEach.call(document.querySelectorAll("#viewCustomers .cust-table th.sortable"), function (th) {
       th.addEventListener("click", function () {
         var col = th.getAttribute("data-sort");
         var c = state.cust;
