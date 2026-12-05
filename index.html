@@ -11290,9 +11290,10 @@
   }
   function stFillItem(el, cur, blank) {
     if (!el) return;
+    var pool = state.items.length ? state.items : (state.item.preview || []);
     var html = '<option value="">' + esc(blank || "전체") + '</option>';
     var found = !cur;
-    state.items.slice().sort(function (a, b) {
+    pool.slice().sort(function (a, b) {
       return String(a.name || "").localeCompare(String(b.name || ""), "ko");
     }).forEach(function (it) {
       if (it.id === cur) found = true;
@@ -13489,6 +13490,10 @@
     state.fabric.previewOut = previewFabOut();
     state.fabric.previewBal = previewFabBal();
     state.settle.previewRows = previewSettlements();
+    state.settle.from = "2025-07-01";
+    state.settle.to = "2025-07-31";
+    state.settle.sheet.from = "2025-07-01";
+    state.settle.sheet.to = "2025-07-31";
     state.settle.sheet.company = {
       name: "한올텍스", representative_name: "신명환",
       address: "대구시 달서구 성서공단북로65길 24(갈산동)", business_id: "504-81-23456",
