@@ -1011,7 +1011,7 @@
     manager: { label: "현장 담당자", badge: "현", edit: true,  del: false },
     staff:   { label: "현장 담당자", badge: "현", edit: true,  del: false },
     viewer:  { label: "조회 전용",   badge: "조회", edit: false, del: false },
-    preview: { label: "화면 미리보기", badge: "뷰", edit: false, del: false }
+    preview: { label: "화면 미리보기", badge: "관", edit: true, del: true }
   };
   var ROLE_SQL_HINT = "owner/admin: 전체 · manager/staff: 등록·수정 · viewer: 조회";
 
@@ -1411,6 +1411,7 @@
 
   async function refreshAll(quiet) {
     if (!state.profile) return;
+    if (PREVIEW) { render(); toast("미리보기 화면입니다. 실제 조회는 로그인 후 가능합니다."); return; }
     state.loading = true;
     var badge = $("syncNote");
     if (badge) badge.textContent = "불러오는 중…";
@@ -1795,6 +1796,7 @@
   /* ---------- 저장 / 삭제 ---------- */
   async function handleSubmit(e) {
     if (e) e.preventDefault();
+    if (PREVIEW) { toast("미리보기 모드입니다. 실제 저장은 로그인 후 가능합니다."); return; }
     if (!canEdit()) { toast("등록 권한이 없습니다."); return; }
     if (state.loading) return;
 
@@ -1863,6 +1865,7 @@
   }
 
   function handleDelete() {
+    if (PREVIEW) { toast("미리보기 모드입니다. 실제 삭제는 로그인 후 가능합니다."); return; }
     if (!canDelete()) { toast("삭제 권한이 없습니다."); return; }
     if (!state.editingId) { toast("목록에서 삭제할 내역을 먼저 선택하세요."); return; }
     var row = state.rows.filter(function (r) { return r.id === state.editingId; })[0];
@@ -1932,6 +1935,7 @@
   }
 
   async function seedSamples() {
+    if (PREVIEW) { toast("미리보기 모드입니다. 실제 등록은 로그인 후 가능합니다."); return; }
     if (!canEdit()) { toast("등록 권한이 없습니다."); return; }
     var ok = await confirmDialog({
       title: "샘플 26건 넣기",
@@ -2041,6 +2045,7 @@
   }
 
   function openMaster() {
+    if (PREVIEW) { toast("미리보기 모드입니다. 실제 수정은 로그인 후 가능합니다."); return; }
     if (!canEdit()) { toast("조회 전용 계정입니다."); return; }
     state.master.q = "";
     state.master.editing = null;
@@ -2050,6 +2055,7 @@
   }
 
   async function saveMaster(form) {
+    if (PREVIEW) { toast("미리보기 모드입니다."); return; }
     var ed = state.master.editing;
     if (!ed) return;
     var name = $("mName").value.trim();
