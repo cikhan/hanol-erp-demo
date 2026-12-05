@@ -1,83 +1,78 @@
-# 한올텍스 임직관리 시스템 — 임직원사 입고 (웹·모바일 프로토타입)
+# 한올텍스 임직관리 시스템 — 임직원사 입고 (Supabase 연동판)
 
-기존 Windows용 임직관리 프로그램(Visual Basic / PowerBuilder 계열)의 **`임직원사 입고 등록`** 화면을
-브라우저와 모바일에서 그대로 쓸 수 있게 다시 만든 **정적 웹 프로토타입**입니다.
+기존 Windows용 임직관리 프로그램의 **`임직원사 입고 등록`** 화면을 브라우저·모바일에서 그대로 쓰도록 다시 만든 웹 앱입니다.
+이제 **Supabase Auth 로그인 + 실제 PostgreSQL 저장·조회**로 동작합니다.
 
-- 원본 화면: `원사입고등록.png` (2025년 8월 내역 26건)
-- 의존성 없음: HTML + CSS + Vanilla JS 한 파일. CDN·빌드 도구·서버 불필요.
-- 데이터는 브라우저 `localStorage`에 저장되어 새로고침해도 유지됩니다.
+- 라이브: **https://cikhan.github.io/hanol-erp-demo/**
+- 화면 미리보기(로그인 없이 UI만): https://cikhan.github.io/hanol-erp-demo/?preview=1
+- Supabase 프로젝트: `https://aohjesypdrwrvbtgixbx.supabase.co`
 
-## 바로 보기
+## 처음 설정 (1회)
 
-- **웹·모바일:** https://cikhan.github.io/hanol-erp-demo/
-- 로컬: `index.html`을 더블클릭하거나,
-  ```bash
-  python3 -m http.server 8000
-  # http://localhost:8000
-  ```
+1. **스키마 만들기** — Supabase 대시보드 → SQL Editor 에서 [`supabase-setup.sql`](supabase-setup.sql) **전체를 붙여넣고 Run**.
+   테이블 23개 + RLS 정책 + 트리거 + 회사(`한올텍스`) 시드 + 첫 계정 연결까지 한 번에 됩니다. 여러 번 실행해도 안전합니다.
+2. **로그인 계정 만들기** — Authentication → Users → Add user → Create new user (**Auto Confirm User** 체크).
+   이미 만든 계정이 있으면 SQL이 첫 계정을 자동으로 인증·연결합니다.
+3. **로그인** — 위 계정으로 https://cikhan.github.io/hanol-erp-demo/ 에서 로그인.
 
-## 화면 구성
+> 로그인만 되고 화면이 "설정 필요"로 나오면, 그 화면이 **현재 계정 이메일이 들어간 1회용 SQL**을 만들어 줍니다. 복사해서 SQL Editor에서 실행하면 됩니다.
+
+## 화면과 기능
 
 | 영역 | 내용 |
 | --- | --- |
-| 헤더 | 한올텍스 임직관리 시스템 · 웹·모바일 프로토타입 배지, 로그인 사용자 배지 |
-| 요약 KPI | 조회 건수 · 총 BOX 수 · 총 CON 수 · 총 입고 수량(Kg) — 조회 조건에 따라 자동 집계 |
-| 원사입고 등록 | 일자, 일련번호(자동 채번 `YYMM-0001`), 거래처, 실입고처, 원사LOT, 원사품명, 연도(TM), BOX수, CON수, 수량(Kg), 비고, 운임 |
-| 원사입고 내역 | 기간(시작~종료), 거래처, 원사품명 검색, 합계 행, 행 클릭 시 수정 |
+| 로그인 | Supabase 이메일·비밀번호, 세션 유지(새로고침해도 로그인 유지), 로그아웃 |
+| 요약 KPI | 조회 건수 · 총 BOX · 총 CON · 총 입고 수량(Kg) |
+| 원사입고 등록 | 일자, 일련번호(자동 채번), 거래처, 실입고처, 원사LOT, 원사품명, TM, BOX, CON, 수량(Kg), 운임, 비고 |
+| 원사입고 내역 | 기간·거래처·원사품명 검색, 합계 행, 행 클릭 → 수정, 삭제 |
+| 기초코드 관리 | 거래처·원사품목 조회/추가/이름·사용여부 수정 (등록 폼의 자동완성과 즉시 연동) |
+| CSV | 조회 결과를 UTF-8(BOM) CSV로 다운로드 |
+| 샘플 | 원본 화면(2025-08) 26건을 DB에 넣기(중복은 건너뜀) |
 
-### 동작하는 기능
+### 권한 (`user_profiles.role`)
 
-- **신규 / 저장 / 수정 / 삭제**: 일자 기준 일련번호 자동 채번, 필수값 검증, 수정 대상 표시
-- **CSV 다운로드**: 현재 조회 결과를 엑셀에서 바로 열리는 UTF-8(BOM) CSV로 내보내기
-- **검색**: 기간·거래처·원사품명(부분 일치) 조회, 초기화
-- **샘플 초기화**: 원본 화면의 2025-08 내역 26건으로 되돌리기
-- **반응형**: 데스크톱은 ERP형 표, 모바일(<900px)은 카드 목록 + 우하단 `+ 입고등록` 버튼
-- **역할 구분 데모 로그인**: 관리자 / 현장 담당자 / 조회 전용
-
-## 데모 계정
-
-| 계정 | 권한 |
+| role | 권한 |
 | --- | --- |
-| 관리자 · 한올텍스 | 등록 · 수정 · 삭제 · 전체 조회 (기본값) |
-| 현장 담당자 · 한올텍스 | 등록 · 수정 · 조회 (삭제 불가) |
-| 조회 전용 · 거래처 | 조회만 가능 (입력 폼 숨김) |
+| `owner` / `admin` | 등록 · 수정 · 삭제 · 조회 |
+| `manager` / `staff` | 등록 · 수정 · 조회 (삭제 불가) |
+| `viewer` | 조회 전용 |
 
-비밀번호 없이 역할만 골라 체험하는 데모입니다. 실제 운영에서는 서버 인증(JWT/Supabase Auth 등)으로 대체해야 합니다.
+## DB 매핑
 
-## 데이터
+- 원본 MS-SQL 162개 테이블 → 23개 테이블 설계: [`db-mapping.md`](db-mapping.md)
+- 스키마 전문(주석 포함): [`supabase-schema.sql`](supabase-schema.sql) / 주석 제거본: [`supabase-schema-clean.sql`](supabase-schema-clean.sql)
+- **실행용**: [`supabase-setup.sql`](supabase-setup.sql) — 주석 제거본에 `current_company_id()` 보강(프로필 기반 fallback), 회사 시드, 첫 계정 자동 연결 트리거를 더한 파일
 
-- 저장 키: `hanol.yarnReceipts.v1` (입고 내역), `hanol.yarnSession.v1` (로그인 역할)
-- 샘플 26건은 `원사입고등록.png`의 2025-08-01 ~ 08-07 내역을 그대로 옮겼습니다.
-  (일자·거래처·실입고처·LOT·품명·BOX/CON·수량·운임)
-- 품명 코드 힌트는 `품명-원사.png`의 예시 코드(000001 N 70/34 FD, 002001 N40/13+SP20 등)를 사용했습니다.
+이 화면이 쓰는 테이블:
 
-## 파일 구조
+| 화면 필드 | 테이블.컬럼 |
+| --- | --- |
+| 일자 | `yarn_transactions.slip_date` |
+| 일련번호 | `yarn_transactions.seq_no` (일자별 자동 채번, 화면 표시 `YYMM-0001`) |
+| 거래처 / 실입고처 | `yarn_transactions.customer_id` / `receipt_customer_id` → `customers` |
+| 원사품명 | `yarn_transactions.yarn_item_id` → `items` |
+| BOX / CON / 수량 | `box_qty` / `cone_qty` / `weight_kg` |
+| 운임 | `slip_no` (원본 `IM_WNSA.ILNO`, 운임 전표번호) |
+| 비고 | `note` |
 
-```
-hanol-erp-demo/
-├── index.html   # 화면 + 스타일 + 로직 (단일 파일)
-└── README.md
+## 로컬 실행
+
+```bash
+python3 -m http.server 8000
+# http://localhost:8000
 ```
 
 ## 배포
 
-GitHub Pages가 `gh-pages` 브랜치를 소스로 빌드합니다(커밋 `main` → 배포 `gh-pages`).
-수정 사항을 올릴 때는 `main`에 커밋한 뒤 배포 브랜치도 같은 내용으로 맞춰 주세요.
+GitHub Pages가 `gh-pages` 브랜치를 소스로 빌드합니다.
 
 ```bash
 git push origin main
-git push -f origin main:gh-pages   # gh-pages = 배포용 사본
+git push -f origin main:gh-pages
 ```
-
-또는 저장소 **Settings → Pages → Source**를 `main` / `(root)`로 바꾸면 `main` 푸시만으로 배포됩니다.
-
-## 실제 시스템으로 확장할 때
-
-- **DB**: Supabase(PostgreSQL) 무료 플랜으로 충분 (연 수만 건 ≈ 10~30MB)
-- **테이블 예시**: `yarn_receipt(id, receipt_date, serial_no, partner_id, site_id, lot_no, yarn_code, tm, box_qty, con_qty, weight_kg, note, freight_no, created_by, created_at)`
-- **다음 화면 후보**: 원사수불명세서, 빔입고등록, 생지수불명세서, 임직생산·LOSS, 정산서
-- **인쇄/엑셀**: 브라우저 인쇄 CSS와 CSV 외에 ExcelJS로 서식 있는 엑셀 출력 가능
 
 ## 한계
 
-이 저장소는 **화면 확인용 프로토타입**입니다. 데이터는 사용자의 브라우저에만 저장되고 서버·다중 사용자 동기화·실제 권한 검증은 없습니다.
+- 목록은 최근 1,000건까지 읽고, 기간·거래처·품명 필터는 그 범위 안에서 처리합니다.
+- 원사품목 자동완성은 이름순 상위 2,000건을 불러옵니다. 입력한 이름이 목록에 없으면 DB에서 정확히 다시 찾고, 없으면 새로 등록합니다.
+- 인쇄(수불명세서·정산서)와 실데이터 이관(MS-SQL → Supabase)은 다음 단계입니다.

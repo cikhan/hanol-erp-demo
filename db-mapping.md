@@ -374,6 +374,7 @@ YLOT_TBL, YPUM_INOUT, YPUM_INOUT_DTL, YPUM_JAN, YPUM_TOT, YPUM_WH_INOUT
 | --- | --- |
 | `hanol-erp-demo/supabase-schema.sql` | 테이블 23개 + 인덱스 36 + RLS 25정책 + 트리거 23. 컬럼마다 원본명 주석 |
 | `hanol-erp-demo/db-mapping.md` | 이 문서 (매핑표·변환규칙·이관절차) |
-| `hanol-erp-demo/index.html` | 기존 원사입고 웹 프로토타입 (변경 없음) |
+| `hanol-erp-demo/supabase-setup.sql` | 실행용 통합본(스키마 + RLS + 회사 시드 + 첫 계정 자동 연결). 여러 번 실행해도 안전 |
+| `hanol-erp-demo/index.html` | 원사입고 웹 앱 — Supabase Auth 로그인 + `yarn_transactions` 실 DB 저장·조회 |
 
 > `supabase-schema.sql`은 PostgreSQL 파서로 전체 문장 구문 검증과, FK·유니크·인덱스·정책 참조 검사를 마쳤습니다. 실제 Supabase 프로젝트에 적용한 것은 아닙니다(다음 단계).
