@@ -1,0 +1,5 @@
+# MS-SQL → Supabase 이관 스크립트 의존성
+# 설치:  python -m pip install -r requirements.txt
+pyodbc>=5.1.0
+requests>=2.31.0
+python-dotenv>=1.0.0

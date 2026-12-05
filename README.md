@@ -17,6 +17,14 @@ Supabase Auth 로그인 + 실제 PostgreSQL 저장·조회로 동작하며, 2단
 
 > 로그인만 되고 화면이 "설정 필요"로 나오면, 그 화면이 **현재 계정 이메일이 들어간 1회용 SQL**을 만들어 줍니다. 복사해서 SQL Editor에서 실행하면 됩니다.
 
+## 실데이터 이관 (MS-SQL → Supabase)
+
+집 PC의 MS-SQL `hanall_db` 실데이터(약 48.5만 행)를 옮기는 스크립트는 [`scripts/`](scripts/) 에 있습니다.
+`--dry-run` 검증 → 실제 이관 → 행 수 대조까지 순서대로 안내합니다.
+
+- 안내서: [`scripts/README_MIGRATE.md`](scripts/README_MIGRATE.md)
+- 스크립트: [`scripts/migrate_mssql_to_supabase.py`](scripts/migrate_mssql_to_supabase.py)
+
 ## 화면과 기능
 
 | 영역 | 내용 |

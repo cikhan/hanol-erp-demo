@@ -1,0 +1,9 @@
+# 이관 스크립트 비밀정보·산출물 제외
+.env
+.env.*
+!.env.example
+
+__pycache__/
+*.py[cod]
+migration_errors.log
+*.log
