@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>한올텍스 임직관리 시스템 · 원사입고 · 업체관리 · 품목관리 · 기초코드</title>
+<title>한올텍스 임직관리 시스템 · 원사입고 · 빔입고 · 생산등록 · 생지출고·수불 · 업체관리 · 품목관리 · 기초코드</title>
 <meta name="description" content="한올텍스 임직관리 시스템 — 원사입고 등록·조회, 업체(거래처)·품목 마스터와 기초코드 관리 웹·모바일">
 <style>
   :root{
@@ -9245,7 +9245,7 @@
   async function loadFabOut(quiet) {
     var c = state.fabric.out;
     if (!state.profile) return;
-    var note = $("fabSync");
+    var note = state.fabric.tab === "out" ? $("fabSync") : null;
     if (PREVIEW) {
       c.rows = previewFabOut();
       c.total = c.rows.length;
@@ -9337,6 +9337,8 @@
     $("fabBalFilterForm").hidden = isOut || mode !== "balances";
     $("fabModeLedger").classList.toggle("active", mode === "ledger");
     $("fabModeBal").classList.toggle("active", mode === "balances");
+    $("fabModeLedger").setAttribute("aria-selected", mode === "ledger" ? "true" : "false");
+    $("fabModeBal").setAttribute("aria-selected", mode === "balances" ? "true" : "false");
     $("fabGsumBox").hidden = isOut;
     $("btnFabNew").hidden = !isOut || !canEdit();
     $("btnFabNew").textContent = "신규 출고";
@@ -10047,8 +10049,12 @@
     c.stockCache = {};
     await loadFabOut(true);
     loadFabLots();
-    if (c.ledger.loaded) await loadFabLedger(true);
-    if (c.bal.loaded) await loadFabBal(true);
+    c.ledger.loaded = false;
+    c.bal.loaded = false;
+    if (c.tab === "stock") {
+      if (c.mode === "ledger") loadFabLedger(true);
+      else loadFabBal(true);
+    }
   }
 
   /* ---------- 상세 ---------- */
@@ -10415,7 +10421,7 @@
       renderFab();
       return;
     }
-    var note = $("fabSync");
+    var note = state.fabric.tab === "stock" && state.fabric.mode === "ledger" ? $("fabSync") : null;
     if (note) note.textContent = "수불 집계 중…";
     c.loading = true;
     try {
@@ -10444,7 +10450,7 @@
   async function loadFabBal(quiet) {
     var c = state.fabric.bal;
     if (!state.profile) return;
-    var note = $("fabSync");
+    var note = state.fabric.tab === "stock" && state.fabric.mode === "balances" ? $("fabSync") : null;
     if (PREVIEW) {
       c.rows = previewFabBal();
       c.total = c.rows.length;
@@ -10586,7 +10592,7 @@
           fmtDateTime(r.created_at), fmtDateTime(r.updated_at)];
       }));
     } else if (c.mode === "ledger") {
-      var list = sortFabLedgerRows(c.rows);
+      var list = sortFabLedgerRows(state.fabric.ledger.rows);
       if (!list.length) { toast("내보낼 내역이 없습니다."); return; }
       head = ["생지품명", "LOT NO", "등급", "거래처", "이월척수", "이월수량", "생산척수", "생산수량", "출고척수", "출고수량", "로스척수", "로스수량", "재고척수", "재고수량"];
       lines = [head].concat(list.map(function (r) {
