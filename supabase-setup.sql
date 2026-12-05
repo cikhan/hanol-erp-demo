@@ -1104,6 +1104,13 @@ on conflict (code) do nothing;
 --      · 여러 계정이 있으면 가장 먼저 만든 계정이 owner 가 됩니다.
 --      · 특정 이메일을 지정하려면 앱의 설정 화면이 만들어 주는 SQL 을 쓰세요.
 -- ---------------------------------------------------------------------------
+-- 대시보드에서 만든 계정이 "Email not confirmed" 로 로그인되지 않을 때를 위한 처리.
+-- 가장 먼저 만든 계정 하나만, 아직 미인증일 때만 인증 처리합니다(그 뒤로는 아무 일도 안 함).
+update auth.users u
+set email_confirmed_at = coalesce(u.email_confirmed_at, now())
+where u.id = (select uu.id from auth.users uu order by uu.created_at asc limit 1)
+  and u.email_confirmed_at is null;
+
 insert into public.user_profiles (id, company_id, name, email, role, is_active)
 select u.id,
        c.id,
