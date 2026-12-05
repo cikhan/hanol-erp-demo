@@ -2351,8 +2351,8 @@
 
   function isMissingSchema(err) {
     var m = String((err && err.message) || "") + " " + String((err && err.details) || "");
-    return (err && (err.code === "PGRST205" || err.code === "42P01")) ||
-      /could not find the table|schema cache|does not exist/i.test(m);
+    if (err && (err.code === "PGRST205" || err.code === "42P01")) return true;
+    return /could not find the table|schema cache/i.test(m) || /relation "[^"]+" does not exist/i.test(m);
   }
 
   async function doLogout() {
@@ -3354,11 +3354,11 @@
 
   function renderCodeTable(rows, total) {
     if (!rows.length) {
-      var terms = state.codes.q || state.codes.active || !state.codes.group;
+      var terms = state.codes.q || state.codes.active;
       $("codeTbody").innerHTML = '<tr class="empty-row"><td colspan="6"><div class="empty-state">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>' +
-        '<strong>' + (terms ? "조건에 맞는 코드가 없습니다" : "이 그룹에 코드가 없습니다") + '</strong>' +
-        '<span>' + (terms ? "검색어나 필터를 바꿔 보세요." : "[코드 추가]로 첫 코드를 등록하세요.") + '</span></div></td></tr>';
+        '<strong>' + (terms ? "조건에 맞는 코드가 없습니다" : (state.codes.group ? "이 그룹에 코드가 없습니다" : "등록된 코드가 없습니다")) + '</strong>' +
+        '<span>' + (terms ? "검색어나 필터를 바꿔 보세요." : "[기본 코드 채우기]로 시작하거나 [코드 추가]로 등록하세요.") + '</span></div></td></tr>';
       return;
     }
     $("codeTbody").innerHTML = rows.map(function (r) {
