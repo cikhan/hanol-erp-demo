@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>한올텍스 임직관리 시스템 · 원사입고 · 업체관리</title>
-<meta name="description" content="한올텍스 임직관리 시스템 — 원사입고 등록·조회와 업체(거래처) 관리 웹·모바일">
+<title>한올텍스 임직관리 시스템 · 원사입고 · 업체관리 · 품목관리 · 기초코드</title>
+<meta name="description" content="한올텍스 임직관리 시스템 — 원사입고 등록·조회, 업체(거래처)·품목 마스터와 기초코드 관리 웹·모바일">
 <style>
   :root{
     --brand:#1d4ed8;
@@ -678,6 +678,54 @@
   .check-line input{width:16px;height:16px}
   .sync-note{font-size:11px;color:var(--muted)}
 
+  /* ============ 품목관리 ============ */
+  .item-table{min-width:1300px}
+  .item-table td.code{font-variant-numeric:tabular-nums;font-size:12px;color:#5b6b82}
+  .item-table td.name{font-weight:700;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+  .item-table td.name .sub{display:block;font-weight:500;font-size:11px;color:#8a97aa;overflow:hidden;text-overflow:ellipsis}
+  .item-table th.num,.item-table td.num{text-align:right;font-variant-numeric:tabular-nums}
+  #itemTableWrap{max-height:min(62vh,720px)}
+  .item-filter-extra{display:flex;gap:8px;flex-wrap:wrap}
+
+  /* ============ 기초코드 ============ */
+  .code-wrap{display:grid;grid-template-columns:288px minmax(0,1fr);min-height:440px;border-top:1px solid var(--line)}
+  .code-groups{border-right:1px solid var(--line);background:#fbfcfe;display:flex;flex-direction:column;min-width:0}
+  .code-groups-head{display:flex;gap:6px;padding:12px 12px 9px;align-items:center}
+  .code-groups-head .input{height:34px;font-size:12.5px}
+  .code-group-list{overflow:auto;max-height:min(58vh,560px);padding:0 8px 12px}
+  .code-group{
+    display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;margin-bottom:4px;
+    border:1px solid transparent;border-radius:9px;background:none;text-align:left;
+  }
+  .code-group:hover{background:#f1f5f9}
+  .code-group.on{background:#eef4ff;border-color:#dbe7ff}
+  .code-group .nm{flex:1;min-width:0;font-size:12.5px;font-weight:700;color:#1f2a3d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .code-group .cd{display:block;font-size:10.5px;color:#8a97aa;font-weight:500}
+  .code-group .ct{font-size:10.5px;font-weight:700;color:#475569;background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 6px;flex:none}
+  .code-group.on .ct{background:#fff;border-color:#c9dcff;color:#1d4ed8}
+  .code-panel{display:flex;flex-direction:column;min-width:0}
+  .code-panel-head{display:flex;align-items:center;gap:8px;padding:14px 18px 6px;flex-wrap:wrap}
+  .code-panel-head h4{font-size:14.5px;font-weight:800;letter-spacing:-.2px}
+  .code-panel-head .spacer{flex:1}
+  .code-filter{display:grid;grid-template-columns:minmax(0,2fr) minmax(110px,auto) minmax(130px,auto);gap:9px;padding:6px 18px 12px;align-items:end}
+  .code-table{min-width:620px}
+  .code-table td.code{font-variant-numeric:tabular-nums;font-weight:600}
+  .code-table td.name{font-weight:600}
+  .code-table td.extra{color:var(--muted);font-size:11.5px;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+  .code-table tr.off td.code,.code-table tr.off td.name{color:#94a3b8}
+  .code-table td.num{text-align:right;font-variant-numeric:tabular-nums;color:#64748b}
+  #codeTableWrap{max-height:min(52vh,560px)}
+  .code-empty{padding:30px 10px;text-align:center;font-size:12.5px;color:var(--muted)}
+  @media (max-width:900px){
+    .code-wrap{grid-template-columns:1fr}
+    .code-groups{border-right:0;border-bottom:1px solid var(--line)}
+    .code-group-list{max-height:190px}
+    .code-filter{grid-template-columns:1fr 1fr;padding:6px 14px 12px}
+    .code-filter .field:first-child{grid-column:1/-1}
+    .code-panel-head{padding:12px 14px 4px}
+    #codeTableWrap{max-height:none}
+  }
+
   @media (max-width:900px){
     .auth-card{padding:24px 20px 18px}
     .setup-wrap{padding:18px 12px 40px}
@@ -769,7 +817,8 @@
     <nav class="app-nav" id="appNav" aria-label="주 메뉴">
       <button type="button" class="nav-item active" data-view="yarn">원사입고</button>
       <button type="button" class="nav-item" data-view="customers">업체관리</button>
-      <span class="nav-soon">품목관리</span>
+      <button type="button" class="nav-item" data-view="items">품목관리</button>
+      <button type="button" class="nav-item" data-view="codes">기초코드</button>
       <span class="nav-soon">빔입고</span>
       <span class="nav-soon">생산등록</span>
       <span class="nav-soon">임직료</span>
@@ -780,7 +829,8 @@
         <span id="menuEmail">-</span>
       </div>
       <button type="button" data-menu="customers">업체관리</button>
-      <button type="button" data-menu="master">원사품목 관리</button>
+      <button type="button" data-menu="items">품목관리</button>
+      <button type="button" data-menu="codes">기초코드 관리</button>
       <button type="button" data-menu="refresh">DB에서 새로고침</button>
       <button type="button" data-menu="seed" id="menuSeed">샘플 26건 넣기</button>
       <div class="account-sep"></div>
@@ -1163,6 +1213,271 @@
     </section>
   </main>
 
+  <!-- ================= 품목관리 ================= -->
+  <main class="app-main" id="viewItems" hidden>
+    <div class="page-intro">
+      <div>
+        <h2>품목관리</h2>
+        <p>원사·생지·원단·부자재 품목 마스터 — 코드·규격·단가·공급처를 등록하고 관리합니다.</p>
+      </div>
+      <span class="today-chip" id="itemToday">오늘</span>
+    </div>
+
+    <section class="kpi-grid" aria-label="품목 현황">
+      <div class="kpi">
+        <div class="kpi-icon blue" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">전체 품목</div>
+          <div class="kpi-value" id="kpiItemTotal">0<small>건</small></div>
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon teal" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">사용 중</div>
+          <div class="kpi-value" id="kpiItemActive">0<small>건</small></div>
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon amber" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 9h6v6H9z"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">사용 중지</div>
+          <div class="kpi-value" id="kpiItemOff">0<small>건</small></div>
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon violet" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">조회 결과</div>
+          <div class="kpi-value" id="kpiItemResult">0<small>건</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h3>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
+          품목 목록
+        </h3>
+        <span class="badge badge-gray" id="itemCountBadge">0건</span>
+        <div class="spacer"></div>
+        <span class="sync-note" id="itemSync"></span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnItemRefresh" title="DB에서 다시 조회">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          새로고침
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnItemCsv">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          CSV
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnItemNew">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          신규 품목
+        </button>
+      </div>
+
+      <form class="cust-filter" id="itemFilterForm" autocomplete="off">
+        <div class="field search">
+          <label for="iq">검색</label>
+          <input class="input" id="iq" type="search" placeholder="품목명 · 코드 · 정식품명 · 구품번 · 규격 · 데니어">
+        </div>
+        <div class="field">
+          <label for="iqCat">품목구분</label>
+          <select class="input" id="iqCat"><option value="">전체</option></select>
+        </div>
+        <div class="field">
+          <label for="iqActive">사용여부</label>
+          <select class="input" id="iqActive">
+            <option value="">전체</option>
+            <option value="Y">사용 중</option>
+            <option value="N">사용 중지</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="iqSort">정렬</label>
+          <select class="input" id="iqSort">
+            <option value="name:asc">품목명 ↑</option>
+            <option value="name:desc">품목명 ↓</option>
+            <option value="code:asc">품목코드 ↑</option>
+            <option value="code:desc">품목코드 ↓</option>
+            <option value="category:asc">품목구분 ↑</option>
+            <option value="unit_price:desc">통당단가 ↓</option>
+            <option value="cost:desc">원사단가 ↓</option>
+            <option value="updated_at:desc">최근 수정</option>
+          </select>
+        </div>
+        <div class="filter-actions">
+          <button type="submit" class="btn btn-primary" id="btnItemSearch">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+            조회
+          </button>
+          <button type="button" class="btn btn-secondary" id="btnItemReset">초기화</button>
+        </div>
+      </form>
+
+      <div class="table-wrap" id="itemTableWrap">
+        <table class="data-table cust-table item-table">
+          <thead>
+            <tr>
+              <th scope="col" class="sortable" data-sort="code">코드<span class="arw">↕</span></th>
+              <th scope="col" class="sortable" data-sort="name">품목명<span class="arw">↕</span></th>
+              <th scope="col" class="sortable" data-sort="category">구분<span class="arw">↕</span></th>
+              <th scope="col">중분류</th>
+              <th scope="col">공급처</th>
+              <th scope="col">단위</th>
+              <th scope="col" class="sortable num" data-sort="unit_price">통당단가<span class="arw">↕</span></th>
+              <th scope="col" class="sortable num" data-sort="cost">원사단가<span class="arw">↕</span></th>
+              <th scope="col">규격(제직폭)</th>
+              <th scope="col" class="sortable" data-sort="is_active">사용<span class="arw">↕</span></th>
+            </tr>
+          </thead>
+          <tbody id="itemTbody"></tbody>
+        </table>
+      </div>
+      <div class="m-list" id="itemMList"></div>
+      <div class="pager" id="itemPager"></div>
+    </section>
+  </main>
+
+  <!-- ================= 기초코드 ================= -->
+  <main class="app-main" id="viewCodes" hidden>
+    <div class="page-intro">
+      <div>
+        <h2>기초코드</h2>
+        <p>공통코드 마스터 — 코드그룹별로 코드를 등록·수정하고, 품목·업체 화면의 선택값으로 연결합니다.</p>
+      </div>
+      <span class="today-chip" id="codeToday">오늘</span>
+    </div>
+
+    <section class="kpi-grid" aria-label="기초코드 현황">
+      <div class="kpi">
+        <div class="kpi-icon blue" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">코드그룹</div>
+          <div class="kpi-value" id="kpiCodeGroups">0<small>개</small></div>
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon violet" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M7 7v13h10V7M9 7V4h6v3"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">전체 코드</div>
+          <div class="kpi-value" id="kpiCodeTotal">0<small>건</small></div>
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon teal" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">사용 중</div>
+          <div class="kpi-value" id="kpiCodeActive">0<small>건</small></div>
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon amber" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">사용 중지</div>
+          <div class="kpi-value" id="kpiCodeOff">0<small>건</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h3>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          코드그룹 · 코드
+        </h3>
+        <span class="badge badge-gray" id="codeCountBadge">0건</span>
+        <div class="spacer"></div>
+        <span class="sync-note" id="codeSync"></span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnCodeRefresh" title="DB에서 다시 조회">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          새로고침
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnCodeSeed">기본 코드 채우기</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnCodeNew">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          코드 추가
+        </button>
+      </div>
+      <div class="code-wrap">
+        <aside class="code-groups">
+          <div class="code-groups-head">
+            <input class="input" id="cgSearch" type="search" placeholder="코드그룹 검색">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnGroupNew" title="새 코드그룹">그룹</button>
+          </div>
+          <div class="code-group-list" id="codeGroupList"></div>
+        </aside>
+        <div class="code-panel">
+          <div class="code-panel-head">
+            <h4 id="codeGroupTitle">코드그룹</h4>
+            <span class="badge badge-blue" id="codeGroupCode">—</span>
+            <span class="sync-note" id="codeGroupLink"></span>
+            <div class="spacer"></div>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnGroupRename">그룹명 수정</button>
+          </div>
+          <div class="code-filter">
+            <div class="field">
+              <label for="codeQ">코드·이름 검색</label>
+              <input class="input" id="codeQ" type="search" placeholder="코드 또는 이름">
+            </div>
+            <div class="field">
+              <label for="codeActive">사용여부</label>
+              <select class="input" id="codeActive">
+                <option value="">전체</option>
+                <option value="Y">사용 중</option>
+                <option value="N">사용 중지</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="codeSort">정렬</label>
+              <select class="input" id="codeSort">
+                <option value="sort:asc">정렬순서 ↑</option>
+                <option value="code:asc">코드 ↑</option>
+                <option value="code:desc">코드 ↓</option>
+                <option value="name:asc">이름 ↑</option>
+                <option value="updated_at:desc">최근 수정</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap" id="codeTableWrap">
+            <table class="data-table cust-table code-table">
+              <thead>
+                <tr>
+                  <th scope="col" class="num" style="width:70px">순서</th>
+                  <th scope="col">코드</th>
+                  <th scope="col">이름</th>
+                  <th scope="col" style="width:64px">등급</th>
+                  <th scope="col" style="width:78px">사용</th>
+                  <th scope="col">비고(extra)</th>
+                </tr>
+              </thead>
+              <tbody id="codeTbody"></tbody>
+            </table>
+          </div>
+          <div class="m-list" id="codeMList"></div>
+          <div class="pager" id="codePager"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
   <footer class="app-foot">
     <span>한올텍스 임직관리 시스템 · Supabase 실시간 연동</span>
     <span id="footNote">데이터는 Supabase 프로젝트에 저장됩니다.</span>
@@ -1191,29 +1506,318 @@
   </div>
 </div>
 
-<!-- 기초코드 관리 -->
-<div class="modal" id="masterModal" aria-hidden="true">
-  <div class="modal-card modal-lg" role="dialog" aria-modal="true" aria-labelledby="masterTitle">
-    <div class="card-head" style="border-bottom:0">
-      <h3 id="masterTitle">원사품목 관리</h3>
-      <div class="spacer"></div>
-      <button type="button" class="icon-btn" data-close="masterModal" aria-label="닫기">
+<!-- 품목 상세 -->
+<div class="modal" id="itemDetailModal" aria-hidden="true">
+  <div class="modal-card modal-xl modal-x" role="dialog" aria-modal="true" aria-labelledby="itemDetailTitle">
+    <div class="modal-head-line">
+      <div class="mh-main">
+        <h3>
+          <span id="itemDetailTitle">품목</span>
+          <span class="badge badge-blue" id="itemDetailCode">0000000</span>
+          <span class="badge badge-gray" id="itemDetailState">사용 중</span>
+        </h3>
+        <p id="itemDetailSub"></p>
+      </div>
+      <button type="button" class="icon-btn" data-close="itemDetailModal" aria-label="닫기">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
     </div>
-    <div class="tabs">
-      <button type="button" class="tab active" data-tab="items">원사품목</button>
-    </div>
-    <div class="master-search">
-      <input class="input" id="masterSearch" type="search" placeholder="이름 또는 코드 검색">
-    </div>
-    <div class="master-list" id="masterList"></div>
-    <div class="modal-foot">
-      <span class="sync-note" id="masterCount"></span>
+    <div class="detail-scroll" id="itemDetailBody"></div>
+    <p class="kv-meta" id="itemDetailMeta"></p>
+    <div class="modal-foot cust-foot">
+      <button type="button" class="btn btn-danger btn-sm" id="itemDetailDelete">삭제</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="itemDetailToggle">사용중지</button>
       <div class="spacer"></div>
-      <button type="button" class="btn btn-secondary" data-close="masterModal">닫기</button>
-      <button type="button" class="btn btn-primary" id="masterAdd">새로 추가</button>
+      <button type="button" class="btn btn-secondary" data-close="itemDetailModal">닫기</button>
+      <button type="button" class="btn btn-primary" id="itemDetailEdit">수정</button>
     </div>
+  </div>
+</div>
+
+<!-- 품목 등록·수정 -->
+<div class="modal" id="itemEditModal" aria-hidden="true">
+  <div class="modal-card modal-xl modal-x" role="dialog" aria-modal="true" aria-labelledby="itemEditTitle">
+    <div class="modal-head-line">
+      <div class="mh-main">
+        <h3 id="itemEditTitle">신규 품목 등록</h3>
+        <p id="itemEditSub">품목코드는 비워 두면 자동으로 채번합니다.</p>
+      </div>
+      <button type="button" class="icon-btn" data-close="itemEditModal" aria-label="닫기">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="itemForm" novalidate autocomplete="off" class="modal-x" style="min-height:0">
+      <div class="detail-scroll" id="itemFormScroll">
+        <div class="form-section">
+          <h4>기본 정보</h4>
+          <div class="form-grid cols-3">
+            <div class="field">
+              <label for="ieCode">품목코드 <span class="req">*</span></label>
+              <input class="input" id="ieCode" maxlength="20" placeholder="빈칸이면 자동 채번">
+              <p class="field-hint" data-ierr="ieCode">원본 ITEM_CODE</p>
+            </div>
+            <div class="field" style="grid-column:span 2">
+              <label for="ieName">품목명 <span class="req">*</span></label>
+              <input class="input" id="ieName" maxlength="120" placeholder="예) N 70/34 FD">
+              <p class="field-hint" data-ierr="ieName">전표·목록에 표시되는 이름(ITEM_NAME)</p>
+            </div>
+            <div class="field" style="grid-column:span 2">
+              <label for="ieFull">정식품명</label>
+              <input class="input" id="ieFull" maxlength="160" placeholder="정식 품명(ITEM_FULLNAME)">
+              <p class="field-hint"></p>
+            </div>
+            <div class="field">
+              <label for="ieLegacy">구품번 / 바코드</label>
+              <input class="input" id="ieLegacy" maxlength="30" placeholder="원본 ITEMNO">
+              <p class="field-hint"></p>
+            </div>
+            <div class="field">
+              <label for="ieCat">품목구분</label>
+              <select class="input" id="ieCat"></select>
+              <p class="field-hint">기초코드 '품목구분' 그룹과 연결</p>
+            </div>
+            <div class="field">
+              <label for="ieSub">중분류</label>
+              <input class="input" id="ieSub" maxlength="40" list="itemSubList" placeholder="원본 ITEM_MID_GU">
+              <p class="field-hint"></p>
+            </div>
+            <div class="field">
+              <label for="ieMat">원사중분류(원사종류)</label>
+              <input class="input" id="ieMat" maxlength="40" list="itemMatList" placeholder="원본 WONJ_MID_GU">
+              <p class="field-hint"></p>
+            </div>
+            <div class="field">
+              <label for="ieType">품목유형</label>
+              <input class="input" id="ieType" maxlength="40" list="itemTypeList" placeholder="원본 ITEM_TYPE">
+              <p class="field-hint"></p>
+            </div>
+            <div class="field" style="grid-column:span 2">
+              <label for="ieSupplier">공급처</label>
+              <select class="input" id="ieSupplier"><option value="">— 없음 —</option></select>
+              <p class="field-hint">거래처별 품목일 때 지정(원본 CUST_CODE)</p>
+            </div>
+            <div class="field">
+              <label>사용여부</label>
+              <label class="check-line"><input type="checkbox" id="ieActive" checked> 사용 중</label>
+              <p class="field-hint">중지는 삭제 대신 보존합니다</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h4>단위 · 단가</h4>
+          <div class="form-grid cols-3">
+            <div class="field">
+              <label for="ieUnit">단위</label>
+              <select class="input" id="ieUnit"></select>
+              <p class="field-hint">기초코드 '단위' 그룹과 연결(UNIT)</p>
+            </div>
+            <div class="field">
+              <label for="ieUnitCode">단위코드</label>
+              <input class="input" id="ieUnitCode" maxlength="20" placeholder="원본 UNIT_CODE">
+              <p class="field-hint"></p>
+            </div>
+            <div class="field">
+              <label for="ieCostUnit">단가단위</label>
+              <input class="input" id="ieCostUnit" maxlength="20" placeholder="원본 COST_UNIT">
+              <p class="field-hint"></p>
+            </div>
+            <div class="field">
+              <label for="ieUnitPrice">통당단가</label>
+              <div class="input-unit">
+                <input class="input" id="ieUnitPrice" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00">
+                <span>원/본</span>
+              </div>
+              <p class="field-hint" data-ierr="ieUnitPrice">원본 UNIT_COST</p>
+            </div>
+            <div class="field">
+              <label for="iePrice">단가</label>
+              <div class="input-unit">
+                <input class="input" id="iePrice" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00">
+                <span>원</span>
+              </div>
+              <p class="field-hint" data-ierr="iePrice">원본 UNT</p>
+            </div>
+            <div class="field">
+              <label for="ieCost">원사단가</label>
+              <div class="input-unit">
+                <input class="input" id="ieCost" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00">
+                <span>원/Kg</span>
+              </div>
+              <p class="field-hint" data-ierr="ieCost">원본 WON_UNT</p>
+            </div>
+            <div class="field">
+              <label for="ieSizeUnit">SIZING료 / 사이징</label>
+              <div class="input-unit">
+                <input class="input" id="ieSizeUnit" type="number" step="0.001" min="0" inputmode="decimal" placeholder="0.000">
+                <span>원</span>
+              </div>
+              <p class="field-hint" data-ierr="ieSizeUnit">원본 SIZ_UNT</p>
+            </div>
+            <div class="field">
+              <label for="ieWeightUnit">통 / 고리 단위</label>
+              <input class="input" id="ieWeightUnit" type="number" step="0.001" inputmode="decimal" placeholder="0.000">
+              <p class="field-hint" data-ierr="ieWeightUnit">원본 GORI_UNT</p>
+            </div>
+            <div class="field">
+              <label for="ieDensity">밀도</label>
+              <input class="input" id="ieDensity" type="number" step="0.001" min="0" inputmode="decimal" placeholder="0.000">
+              <p class="field-hint" data-ierr="ieDensity">원본 RATE</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h4>원사 · 규격</h4>
+          <div class="form-grid cols-3">
+            <div class="field">
+              <label for="ieDenier">데니어</label>
+              <input class="input" id="ieDenier" maxlength="30" placeholder="예) 70/34">
+              <p class="field-hint">원본 ITEM_DEN</p>
+            </div>
+            <div class="field">
+              <label for="ieWidth1">제직폭 1</label>
+              <div class="input-unit">
+                <input class="input" id="ieWidth1" type="number" step="1" min="0" inputmode="numeric" placeholder="0">
+                <span>mm</span>
+              </div>
+              <p class="field-hint" data-ierr="ieWidth1">원본 OFFR_SPC1</p>
+            </div>
+            <div class="field">
+              <label for="ieWidth2">제직폭 2</label>
+              <div class="input-unit">
+                <input class="input" id="ieWidth2" type="number" step="1" min="0" inputmode="numeric" placeholder="0">
+                <span>mm</span>
+              </div>
+              <p class="field-hint" data-ierr="ieWidth2">원본 OFFR_SPC2</p>
+            </div>
+            <div class="field">
+              <label for="ieJung">JUNG</label>
+              <input class="input" id="ieJung" type="number" step="1" inputmode="numeric" placeholder="0">
+              <p class="field-hint" data-ierr="ieJung">원본 JUNG (의미 확인 필요)</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h4>비고 · 옵션</h4>
+          <div class="form-grid cols-3">
+            <div class="field" style="grid-column:1/-1">
+              <label for="ieNote">비고</label>
+              <textarea class="input" id="ieNote" rows="2" maxlength="500" placeholder="특이사항·메모 (options.MEMO 에 저장)"></textarea>
+              <p class="field-hint">items 테이블에 비고 컬럼이 없어 options jsonb의 MEMO 키로 보관합니다.</p>
+            </div>
+          </div>
+          <div class="opt-head">
+            <span class="field-hint">원본 ITEM_INFO의 옵션 플래그(JEGU·ITEM_IMAG·UNITDAN·UNITTAX 등)를 jsonb로 이관한 항목입니다.</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="ieAddOption">옵션 추가</button>
+          </div>
+          <div class="opt-list" id="ieOptions"></div>
+          <p class="opt-empty" id="ieOptEmpty">설정된 옵션이 없습니다.</p>
+        </div>
+      </div>
+      <div class="modal-foot cust-foot">
+        <span class="sync-note" id="itemFormNote"></span>
+        <div class="spacer"></div>
+        <button type="button" class="btn btn-secondary" data-close="itemEditModal">취소</button>
+        <button type="submit" class="btn btn-primary" id="itemFormSave">저장</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 기초코드 등록·수정 -->
+<div class="modal" id="codeEditModal" aria-hidden="true">
+  <div class="modal-card modal-lg" role="dialog" aria-modal="true" aria-labelledby="codeEditTitle">
+    <div class="modal-head-line">
+      <div class="mh-main">
+        <h3 id="codeEditTitle">코드 등록</h3>
+        <p id="codeEditSub">코드그룹 안에 코드를 등록합니다.</p>
+      </div>
+      <button type="button" class="icon-btn" data-close="codeEditModal" aria-label="닫기">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="codeForm" novalidate autocomplete="off">
+      <div class="detail-scroll" style="max-height:min(56vh,520px)">
+        <div class="form-section">
+          <h4>코드 정보</h4>
+          <div class="form-grid cols-2">
+            <div class="field">
+              <label for="ccGroup">코드그룹 <span class="req">*</span></label>
+              <input class="input" id="ccGroup" maxlength="40" list="codeGroupList2" placeholder="예) 품목구분">
+              <p class="field-hint" data-cerr="ccGroup">원본 WORK_CODE</p>
+            </div>
+            <div class="field">
+              <label for="ccGroupName">코드그룹 이름</label>
+              <input class="input" id="ccGroupName" maxlength="60" placeholder="예) 품목구분">
+              <p class="field-hint">원본 WORK_NAME</p>
+            </div>
+            <div class="field">
+              <label for="ccCode">코드 <span class="req">*</span></label>
+              <input class="input" id="ccCode" maxlength="20" placeholder="예) 원사">
+              <p class="field-hint" data-cerr="ccCode">원본 CODE_VALU · 같은 그룹 안에서 유일</p>
+            </div>
+            <div class="field">
+              <label for="ccName">이름</label>
+              <input class="input" id="ccName" maxlength="80" placeholder="예) 원사">
+              <p class="field-hint">원본 CODE_NAME</p>
+            </div>
+            <div class="field">
+              <label for="ccSort">정렬순서</label>
+              <input class="input" id="ccSort" type="number" step="1" inputmode="numeric" placeholder="0">
+              <p class="field-hint">원본 SMLL_SQEN</p>
+            </div>
+            <div class="field">
+              <label for="ccGrade">등급</label>
+              <input class="input" id="ccGrade" type="number" step="1" inputmode="numeric" placeholder="">
+              <p class="field-hint">원본 GRAD_GUBN (비어 있어도 됨)</p>
+            </div>
+            <div class="field">
+              <label>사용여부</label>
+              <label class="check-line"><input type="checkbox" id="ccActive" checked> 사용 중</label>
+              <p class="field-hint">중지는 삭제 대신 보존합니다</p>
+            </div>
+          </div>
+          <p class="opt-empty" id="codeLinkHint"></p>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-danger btn-sm" id="codeFormDelete" hidden>삭제</button>
+        <span class="sync-note" id="codeFormNote"></span>
+        <div class="spacer"></div>
+        <button type="button" class="btn btn-secondary" data-close="codeEditModal">취소</button>
+        <button type="submit" class="btn btn-primary" id="codeFormSave">저장</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 코드그룹 이름 수정 -->
+<div class="modal" id="groupEditModal" aria-hidden="true">
+  <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-labelledby="groupEditTitle">
+    <div class="modal-head">
+      <h3 id="groupEditTitle">코드그룹 이름 수정</h3>
+      <p id="groupEditSub">그룹에 속한 코드 전체에 같은 이름이 적용됩니다.</p>
+    </div>
+    <form id="groupForm" autocomplete="off">
+      <div style="padding:14px 20px 4px">
+        <div class="field">
+          <label for="gcCode">코드그룹</label>
+          <input class="input" id="gcCode" readonly>
+        </div>
+        <div class="field" style="margin-top:10px">
+          <label for="gcName">그룹 이름</label>
+          <input class="input" id="gcName" maxlength="60" placeholder="예) 거래처구분">
+          <p class="field-hint" data-cerr="gcName"></p>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <div class="spacer"></div>
+        <button type="button" class="btn btn-secondary" data-close="groupEditModal">취소</button>
+        <button type="submit" class="btn btn-primary" id="groupFormSave">저장</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -1470,6 +2074,10 @@
 <datalist id="yarnList"></datalist>
 <datalist id="custClassList"></datalist>
 <datalist id="custOptKeys"></datalist>
+<datalist id="itemSubList"></datalist>
+<datalist id="itemMatList"></datalist>
+<datalist id="itemTypeList"></datalist>
+<datalist id="codeGroupList2"></datalist>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
@@ -1514,7 +2122,19 @@
       rows: [], total: 0, page: 1, size: 20, q: "", cls: "", active: "",
       sort: "name", dir: "asc", classes: [], loaded: false, loading: false,
       selected: null, editing: null, preview: null
-    }
+    },
+    item: {
+      rows: [], total: 0, page: 1, size: 20, q: "", cat: "", active: "",
+      sort: "name", dir: "asc", cats: [], loaded: false, loading: false,
+      selected: null, editing: null, preview: null, truncated: false
+    },
+    codes: {
+      all: [], groups: [], group: "", gq: "", q: "", active: "",
+      sort: "sort", dir: "asc", page: 1, size: 20,
+      loaded: false, loading: false, truncated: false,
+      edit: null, groupEdit: null
+    },
+    supplierCache: {}
   };
 
   /* ============================================================
@@ -1590,21 +2210,37 @@
   }
 
   /* ---------- 뷰 전환 ---------- */
+  var VIEW_SUBTITLE = {
+    yarn: "임직원사 입고 등록 · 조회",
+    customers: "거래처 마스터 · 업체관리",
+    items: "품목 마스터 · 품목관리",
+    codes: "공통코드 · 기초코드"
+  };
+  function viewSubtitle() { return VIEW_SUBTITLE[state.view] || VIEW_SUBTITLE.yarn; }
+
   function setView(v) {
-    state.view = v === "customers" ? "customers" : "yarn";
+    state.view = (v === "customers" || v === "items" || v === "codes") ? v : "yarn";
     $("viewYarn").hidden = state.view !== "yarn";
     $("viewCustomers").hidden = state.view !== "customers";
+    $("viewItems").hidden = state.view !== "items";
+    $("viewCodes").hidden = state.view !== "codes";
     Array.prototype.forEach.call(document.querySelectorAll("#appNav .nav-item"), function (b) {
       b.classList.toggle("active", b.getAttribute("data-view") === state.view);
     });
     $("fab").hidden = !canEdit() || state.view !== "yarn";
-    $("companyLine").textContent = state.view === "customers"
-      ? state.companyName + " · 거래처 마스터 · 업체관리"
-      : state.companyName + " · 임직원사 입고 등록 · 조회";
+    $("companyLine").textContent = state.companyName + " · " + viewSubtitle();
     if (state.view === "customers" && !state.cust.loaded) {
       loadCustomers(true);
       loadCustStats();
       loadCustClasses();
+    }
+    if (state.view === "items" && !state.item.loaded) {
+      loadItems(true);
+      loadItemStats();
+      loadItemCats();
+    }
+    if (state.view === "codes" && !state.codes.loaded) {
+      loadCodes(true);
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -1704,10 +2340,11 @@
     showApp();
     applyIdentity();
     await refreshAll(true);
+    await loadCodes(true);
     loadCustStats();
     loadCustClasses();
     resetForm();
-    $("companyLine").textContent = "임직원사 입고 등록 · 조회";
+    $("companyLine").textContent = state.companyName + " · " + viewSubtitle();
     if (isMobile() && canEdit()) closeForm();
     if (!state.rows.length && canEdit()) openForm(false);
   }
@@ -1725,6 +2362,11 @@
     state.editingId = null; state.selectedId = null;
     state.cust.rows = []; state.cust.total = 0; state.cust.page = 1;
     state.cust.loaded = false; state.cust.selected = null; state.cust.editing = null;
+    state.item.rows = []; state.item.total = 0; state.item.page = 1;
+    state.item.loaded = false; state.item.selected = null; state.item.editing = null;
+    state.codes.all = []; state.codes.groups = []; state.codes.loaded = false;
+    state.codes.group = ""; state.codes.edit = null; state.codes.groupEdit = null;
+    state.supplierCache = {};
     state.view = "yarn";
     $("accountMenu").classList.remove("open");
     showAuth();
@@ -1964,7 +2606,7 @@
     $("avatar").textContent = info.badge;
     $("menuName").textContent = p.name || "사용자";
     $("menuEmail").textContent = p.email || (state.user && state.user.email) || "";
-    $("companyLine").textContent = state.companyName + " · 임직원사 입고 등록 · 조회";
+    $("companyLine").textContent = state.companyName + " · " + viewSubtitle();
     $("dbBadge").textContent = PREVIEW ? "미리보기" : "DB 연결";
     $("dbBadge").className = "env-badge" + (PREVIEW ? "" : " live");
     $("menuSeed").hidden = !canEdit();
@@ -2198,7 +2840,7 @@
       }
     }
     if (found) $("yarnHint").textContent = "품명코드 " + found.code + " · " + found.name;
-    else if (v) $("yarnHint").textContent = "품목 마스터에 없는 품명 · 저장하면 새로 등록됩니다.";
+    else if (v) $("yarnHint").textContent = "품목 마스터에 없는 품명 · 저장하면 새로 등록됩니다(품목관리에서 상세 등록 가능).";
     else $("yarnHint").textContent = "품명을 입력하면 코드가 표시됩니다.";
   }
 
@@ -2511,105 +3153,1372 @@
   }
 
   /* ============================================================
-   *  기초코드 관리
+   *  공통코드 (common_codes) — 기초코드
    * ============================================================ */
-  function masterListSource() {
-    var list = state.master.tab === "items" ? state.items : state.customers;
-    var q = state.master.q.trim().toLowerCase();
-    if (!q) return list;
-    return list.filter(function (r) {
-      return String(r.name || "").toLowerCase().indexOf(q) > -1 || String(r.code || "").toLowerCase().indexOf(q) > -1;
+  var CODE_LINKS = {
+    "거래처구분": "업체관리 · 거래처 구분(customers.partner_class)",
+    "품목구분": "품목관리 · 품목구분(items.category)",
+    "품목중분류": "품목관리 · 중분류(items.sub_category)",
+    "원사종류": "품목관리 · 원사중분류(items.material_category)",
+    "원사구분": "품명등록 · 원사구분",
+    "품목유형": "품목관리 · 품목유형(items.item_type)",
+    "단위": "품목관리 · 단위(items.unit)",
+    "등급": "생지 등급(MA·A·B·C·자치·D)"
+  };
+
+  var CODE_REFS = {
+    "거래처구분": [["customers", "partner_class", "업체"]],
+    "품목구분": [["items", "category", "품목"]],
+    "품목중분류": [["items", "sub_category", "품목"]],
+    "원사종류": [["items", "material_category", "품목"]],
+    "품목유형": [["items", "item_type", "품목"]],
+    "단위": [["items", "unit", "품목"], ["items", "cost_unit", "품목"]]
+  };
+
+  /* 기본 코드 — 원본 화면(품명등록·임직생산 등급)에서 확인된 값만 넣습니다. */
+  var DEFAULT_CODES = [
+    ["품목구분", "원사", "원사", 1],
+    ["품목구분", "생지", "생지", 2],
+    ["품목구분", "원단", "원단", 3],
+    ["품목구분", "부자재", "부자재", 4],
+    ["원사종류", "1", "정섬류", 1],
+    ["원사구분", "BD", "원사", 1],
+    ["단위", "Kg", "Kg", 1],
+    ["단위", "본", "본", 2],
+    ["단위", "Yds", "Yds", 3],
+    ["단위", "M", "M", 4],
+    ["단위", "롤", "롤", 5],
+    ["등급", "MA", "MA", 1],
+    ["등급", "A", "A", 2],
+    ["등급", "B", "B", 3],
+    ["등급", "C", "C", 4],
+    ["등급", "자치", "자치", 5],
+    ["등급", "D", "D", 6]
+  ];
+
+  function codeOptions(group) {
+    var out = [];
+    state.codes.all.forEach(function (r) {
+      if (r.group_code !== group || r.is_active === false) return;
+      out.push({ code: String(r.code), name: r.name || String(r.code), sort: r.sort_order == null ? 0 : Number(r.sort_order) });
     });
+    out.sort(function (a, b) {
+      if (a.sort !== b.sort) return a.sort - b.sort;
+      return a.code.localeCompare(b.code, "ko");
+    });
+    return out;
   }
 
-  function renderMaster() {
-    var isItems = state.master.tab === "items";
-    Array.prototype.forEach.call(document.querySelectorAll("#masterModal .tab"), function (t) {
-      t.classList.toggle("active", t.getAttribute("data-tab") === state.master.tab);
-    });
-    var html = "";
-    var ed = state.master.editing;
-    if (ed) {
-      html += '<form class="master-edit" id="masterForm">' +
-        '<div class="master-edit-grid">' +
-          '<div class="field"><label for="mName">이름 <span class="req">*</span></label><input class="input" id="mName" value="' + esc(ed.name || "") + '" placeholder="' + (isItems ? "원사품명" : "거래처명") + '"></div>' +
-          '<div class="field"><label for="mCode">코드</label><input class="input" id="mCode" value="' + esc(ed.code || "") + '" ' + (ed.mode === "edit" ? "readonly" : "") + ' placeholder="빈칸이면 자동"></div>' +
-          (isItems
-            ? '<div class="field"><label for="mCat">분류</label><input class="input" id="mCat" value="' + esc(ed.category || "원사") + '"></div>'
-            : '<div class="field"><label for="mShort">약칭</label><input class="input" id="mShort" value="' + esc(ed.short_name || "") + '"></div>') +
-          '<div class="field"><label>사용</label><label class="check-line"><input type="checkbox" id="mActive" ' + (ed.is_active === false ? "" : "checked") + '> 사용 중</label></div>' +
-        '</div>' +
-        '<div class="master-edit-actions">' +
-          '<button type="button" class="btn btn-secondary btn-sm" data-act="cancel-master">취소</button>' +
-          '<button type="submit" class="btn btn-primary btn-sm">저장</button>' +
-        '</div>' +
-      '</form>';
+  function codeName(group, code) {
+    var v = String(code == null ? "" : code).trim();
+    if (!v) return "";
+    for (var i = 0; i < state.codes.all.length; i++) {
+      var r = state.codes.all[i];
+      if (r.group_code === group && String(r.code) === v && r.is_active !== false) return r.name || v;
     }
-    var rows = masterListSource();
+    return "";
+  }
+
+  function codeLabel(group, code) {
+    var v = String(code == null ? "" : code).trim();
+    if (!v) return "";
+    var n = codeName(group, v);
+    return n && n !== v ? v + " · " + n : v;
+  }
+
+  function buildCodeGroups() {
+    var map = {}, list = [];
+    state.codes.all.forEach(function (r) {
+      var g = map[r.group_code];
+      if (!g) { g = map[r.group_code] = { code: r.group_code, name: r.group_name || "", count: 0, active: 0 }; }
+      g.count++;
+      if (r.is_active !== false) g.active++;
+      if (!g.name && r.group_name) g.name = r.group_name;
+    });
+    Object.keys(map).forEach(function (k) { list.push(map[k]); });
+    list.sort(function (a, b) { return String(a.name || a.code).localeCompare(String(b.name || b.code), "ko"); });
+    state.codes.groups = list;
+    return list;
+  }
+
+  function extraText(extra) {
+    if (!extra || typeof extra !== "object") return "";
+    return Object.keys(extra).map(function (k) { return k + ":" + extra[k]; }).join(" ");
+  }
+
+  async function loadCodes(quiet) {
+    var c = state.codes;
+    if (!state.profile) return;
+    if (PREVIEW) { c.all = previewCodes(); c.loaded = true; c.group = c.group || (buildCodeGroups()[0] || {}).code || ""; renderCodes(); return; }
+    c.loading = true;
+    var note = $("codeSync");
+    if (note) note.textContent = "불러오는 중…";
+    try {
+      var all = [], from = 0, size = 1000, truncated = false;
+      for (var i = 0; i < 12; i++) {
+        var res = await state.sb.from("common_codes").select("*")
+          .order("group_code", { ascending: true })
+          .order("sort_order", { ascending: true })
+          .order("code", { ascending: true })
+          .range(from, from + size - 1);
+        if (res.error) throw res.error;
+        var chunk = res.data || [];
+        all = all.concat(chunk);
+        if (chunk.length < size) break;
+        from += size;
+        if (i === 11) truncated = true;
+      }
+      c.all = all;
+      c.truncated = truncated;
+      c.loaded = true;
+      var groups = buildCodeGroups();
+      var exists = groups.some(function (g) { return g.code === c.group; });
+      if (!c.group || !exists) c.group = groups.length ? groups[0].code : "";
+      renderCodes();
+      if (note) note.textContent = truncated ? "최근 12,000건" : "";
+      if (!quiet) toast("공통코드 " + fmtInt(all.length) + "건을 불러왔습니다.");
+    } catch (err) {
+      if (note) note.textContent = "";
+      if (isMissingSchema(err)) { showSetup("noschema"); return; }
+      toast(errorText(err));
+    } finally {
+      c.loading = false;
+    }
+  }
+
+  function currentCodes() {
+    var c = state.codes;
+    var q = c.q.trim().toLowerCase();
+    var list = c.all.filter(function (r) {
+      if (r.group_code !== c.group) return false;
+      if (c.active === "Y" && r.is_active === false) return false;
+      if (c.active === "N" && r.is_active !== false) return false;
+      if (!q) return true;
+      return (String(r.code || "") + " " + String(r.name || "")).toLowerCase().indexOf(q) > -1;
+    });
+    list.sort(function (a, b) {
+      var av, bv;
+      if (c.sort === "code") { av = String(a.code || ""); bv = String(b.code || ""); }
+      else if (c.sort === "name") { av = String(a.name || ""); bv = String(b.name || ""); }
+      else if (c.sort === "updated_at") { av = String(a.updated_at || ""); bv = String(b.updated_at || ""); }
+      else { av = a.sort_order == null ? 0 : Number(a.sort_order); bv = b.sort_order == null ? 0 : Number(b.sort_order); }
+      var r2;
+      if (typeof av === "string") r2 = av.localeCompare(bv, "ko");
+      else r2 = av - bv;
+      return c.dir === "desc" ? -r2 : r2;
+    });
+    return list;
+  }
+
+  function renderCodes() {
+    var c = state.codes;
+    buildCodeGroups();
+    var gq = c.gq.trim().toLowerCase();
+    var groups = c.groups.filter(function (g) {
+      if (!gq) return true;
+      return (String(g.code) + " " + String(g.name || "")).toLowerCase().indexOf(gq) > -1;
+    });
+
+    $("codeGroupList").innerHTML = groups.length ? groups.map(function (g) {
+      return '<button type="button" class="code-group' + (g.code === c.group ? " on" : "") + '" data-gcode="' + esc(g.code) + '">' +
+        '<span class="nm">' + esc(g.name || g.code) + '<span class="cd">' + esc(g.code) + '</span></span>' +
+        '<span class="ct">' + fmtInt(g.count) + '</span></button>';
+    }).join("") : '<p class="code-empty">' + (gq ? "일치하는 코드그룹이 없습니다." : "등록된 코드가 없습니다.<br>‘기본 코드 채우기’로 시작하세요.") + '</p>';
+
+    var g = null;
+    for (var i = 0; i < c.groups.length; i++) if (c.groups[i].code === c.group) g = c.groups[i];
+    $("codeGroupTitle").textContent = g ? (g.name || g.code) : "코드그룹을 선택하세요";
+    $("codeGroupCode").textContent = c.group || "—";
+    $("codeGroupLink").textContent = g && CODE_LINKS[c.group] ? "연결: " + CODE_LINKS[c.group] : (g ? "" : "왼쪽에서 코드그룹을 고르세요");
+    $("btnGroupRename").hidden = !g || !canEdit();
+    $("btnCodeNew").hidden = !canEdit();
+    $("btnCodeSeed").hidden = !canEdit();
+
+    var total = c.all.length;
+    var active = 0;
+    c.all.forEach(function (r) { if (r.is_active !== false) active++; });
+    $("kpiCodeGroups").innerHTML = fmtInt(c.groups.length) + "<small>개</small>";
+    $("kpiCodeTotal").innerHTML = fmtInt(total) + "<small>건</small>";
+    $("kpiCodeActive").innerHTML = fmtInt(active) + "<small>건</small>";
+    $("kpiCodeOff").innerHTML = fmtInt(total - active) + "<small>건</small>";
+    $("codeCountBadge").textContent = (c.group ? fmtInt(g ? g.count : 0) : fmtInt(total)) + "건";
+
+    var list = c.group ? currentCodes() : [];
+    var pages = Math.max(1, Math.ceil(list.length / c.size));
+    if (c.page > pages) c.page = pages;
+    var start = (c.page - 1) * c.size;
+    renderCodeTable(list.slice(start, start + c.size), list.length);
+    renderCodeCards(list.slice(start, start + c.size), list.length);
+    renderCodePager(list.length, pages);
+  }
+
+  function renderCodeTable(rows, total) {
     if (!rows.length) {
-      html += '<p class="master-empty">' + (state.master.q ? "검색 결과가 없습니다." : "등록된 항목이 없습니다. [새로 추가]로 만드세요.") + '</p>';
-    } else {
-      html += rows.slice(0, 300).map(function (r) {
-        return '<div class="master-row' + (r.is_active === false ? " off" : "") + '" data-id="' + esc(r.id) + '" data-kind="' + state.master.tab + '">' +
-          '<span class="nm">' + esc(r.name) + '</span>' +
-          '<span class="cd">' + esc(r.code || "") + (isItems && r.category ? " · " + esc(r.category) : "") + '</span>' +
-          (r.is_active === false ? '<span class="badge badge-gray">미사용</span>' : "") +
-        '</div>';
-      }).join("");
+      var terms = state.codes.q || state.codes.active || !state.codes.group;
+      $("codeTbody").innerHTML = '<tr class="empty-row"><td colspan="6"><div class="empty-state">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>' +
+        '<strong>' + (terms ? "조건에 맞는 코드가 없습니다" : "이 그룹에 코드가 없습니다") + '</strong>' +
+        '<span>' + (terms ? "검색어나 필터를 바꿔 보세요." : "[코드 추가]로 첫 코드를 등록하세요.") + '</span></div></td></tr>';
+      return;
     }
-    $("masterList").innerHTML = html;
-    var total = state.master.tab === "items" ? state.items.length : state.customers.length;
-    $("masterCount").textContent = (isItems ? "원사품목 " : "거래처 ") + total + "건 · " + ROLE_SQL_HINT;
+    $("codeTbody").innerHTML = rows.map(function (r) {
+      return '<tr data-ccid="' + esc(r.id) + '" tabindex="0"' + (r.is_active === false ? ' class="off"' : '') + '>' +
+        '<td class="num">' + (r.sort_order == null ? "" : fmtInt(r.sort_order)) + '</td>' +
+        '<td class="code nowrap">' + esc(r.code) + '</td>' +
+        '<td class="name nowrap">' + esc(r.name || "—") + '</td>' +
+        '<td class="nowrap">' + (r.grade == null ? "" : esc(r.grade)) + '</td>' +
+        '<td class="nowrap">' + (r.is_active === false
+          ? '<span class="badge badge-red">중지</span>'
+          : '<span class="badge badge-green">사용</span>') + '</td>' +
+        '<td class="extra nowrap">' + esc(extraText(r.extra) || "—") + '</td>' +
+      '</tr>';
+    }).join("");
   }
 
-  function openMaster() {
-    if (PREVIEW) { toast("미리보기 모드입니다. 실제 수정은 로그인 후 가능합니다."); return; }
+  function renderCodeCards(rows, total) {
+    if (!rows.length) {
+      $("codeMList").innerHTML = '<div class="empty-state" style="background:#fff;border:1px dashed #dfe6f1;border-radius:13px">' +
+        '<strong>코드가 없습니다</strong><span>[코드 추가]로 등록하세요.</span></div>';
+      return;
+    }
+    $("codeMList").innerHTML = rows.map(function (r) {
+      return '<article class="m-card" data-ccid="' + esc(r.id) + '" role="button" tabindex="0" aria-label="' + esc(r.code) + '">' +
+        '<div class="m-top"><span class="m-date">' + esc(state.codes.group) + '</span>' +
+          (r.is_active === false ? '<span class="badge badge-red">사용 중지</span>' : '<span class="badge badge-green">사용 중</span>') + '</div>' +
+        '<div class="m-yarn">' + esc(r.name || r.code) + '</div>' +
+        '<div class="m-route"><span>코드 <b>' + esc(r.code) + '</b></span>' +
+          (r.sort_order != null ? '<span class="arrow">·</span><span>순서 <b>' + fmtInt(r.sort_order) + '</b></span>' : '') +
+          (r.grade != null ? '<span class="arrow">·</span><span>등급 <b>' + esc(r.grade) + '</b></span>' : '') + '</div>' +
+        (extraText(r.extra) ? '<div class="m-foot"><span>' + esc(extraText(r.extra)) + '</span></div>' : '') +
+      '</article>';
+    }).join("");
+  }
+
+  function renderCodePager(total, pages) {
+    var c = state.codes;
+    var start = total ? (c.page - 1) * c.size + 1 : 0;
+    var end = Math.min(total, c.page * c.size);
+    $("codePager").innerHTML =
+      '<span class="pager-info">' + (total ? start + "–" + end + " / " : "") + fmtInt(total) + '건</span>' +
+      '<span class="spacer"></span>' +
+      '<label class="sync-note" for="codePageSize">표시</label>' +
+      '<select class="input" id="codePageSize">' + [20, 50, 100].map(function (n) {
+        return '<option value="' + n + '"' + (n === c.size ? " selected" : "") + '>' + n + '건</option>';
+      }).join("") + '</select>' +
+      '<button type="button" class="page-btn" id="codePrev" aria-label="이전 페이지"' + (c.page <= 1 ? " disabled" : "") + '>‹</button>' +
+      '<span class="pager-info">' + c.page + ' / ' + pages + '</span>' +
+      '<button type="button" class="page-btn" id="codeNext" aria-label="다음 페이지"' + (c.page >= pages ? " disabled" : "") + '>›</button>';
+    $("codePrev").addEventListener("click", function () { if (state.codes.page > 1) { state.codes.page--; renderCodes(); } });
+    $("codeNext").addEventListener("click", function () { if (state.codes.page < pages) { state.codes.page++; renderCodes(); } });
+    $("codePageSize").addEventListener("change", function () {
+      state.codes.size = toInt(this.value) || 20;
+      state.codes.page = 1;
+      renderCodes();
+    });
+  }
+
+  function codeFind(id) {
+    for (var i = 0; i < state.codes.all.length; i++) if (state.codes.all[i].id === id) return state.codes.all[i];
+    return null;
+  }
+
+  function clearCodeErrors() {
+    Array.prototype.forEach.call(document.querySelectorAll("#codeForm [data-cerr]"), function (el) { el.textContent = ""; });
+    Array.prototype.forEach.call(document.querySelectorAll("#codeForm .input.invalid"), function (el) { el.classList.remove("invalid"); });
+  }
+  function setCodeError(id, msg) {
+    var err = document.querySelector('#codeForm [data-cerr="' + id + '"]');
+    if (err) err.textContent = msg;
+    var input = $(id);
+    if (input) { input.classList.add("invalid"); if (input.focus) input.focus(); }
+  }
+
+  function nextSortOrder(group) {
+    var max = 0;
+    state.codes.all.forEach(function (r) {
+      if (r.group_code === group && r.sort_order != null && Number(r.sort_order) > max) max = Number(r.sort_order);
+    });
+    return max + 1;
+  }
+
+  function openCodeEdit(rec) {
+    if (PREVIEW) { toast("미리보기 모드입니다. 실제 저장은 로그인 후 가능합니다."); return; }
     if (!canEdit()) { toast("조회 전용 계정입니다."); return; }
-    state.master.q = "";
-    state.master.editing = null;
-    $("masterSearch").value = "";
-    renderMaster();
-    openModal("masterModal");
+    var c = state.codes;
+    if (!rec && !c.group) { toast("먼저 코드그룹을 선택하세요."); return; }
+    var g = null;
+    for (var i = 0; i < c.groups.length; i++) if (c.groups[i].code === c.group) g = c.groups[i];
+    c.edit = rec ? { mode: "edit", row: rec } : { mode: "new" };
+    $("codeEditTitle").textContent = rec ? "코드 수정" : "코드 등록";
+    $("codeEditSub").textContent = rec
+      ? "그룹·코드는 다른 화면이 참조하므로 바꿀 수 없습니다."
+      : "‘" + (g ? (g.name || g.code) : c.group) + "’ 그룹에 코드를 추가합니다.";
+    $("ccGroup").value = rec ? rec.group_code : c.group;
+    $("ccGroup").readOnly = true;
+    $("ccGroupName").value = rec ? (rec.group_name || "") : (g ? (g.name || "") : "");
+    $("ccCode").value = rec ? rec.code : "";
+    $("ccCode").readOnly = !!rec;
+    $("ccName").value = rec ? (rec.name || "") : "";
+    $("ccSort").value = rec && rec.sort_order != null ? rec.sort_order : nextSortOrder(rec ? rec.group_code : c.group);
+    $("ccGrade").value = rec && rec.grade != null ? rec.grade : "";
+    $("ccActive").checked = rec ? rec.is_active !== false : true;
+    $("codeFormNote").textContent = rec ? rec.group_code + " · " + rec.code : "";
+    $("codeFormDelete").hidden = !rec || !canDelete();
+    var link = CODE_LINKS[rec ? rec.group_code : c.group];
+    $("codeLinkHint").textContent = link ? "이 코드그룹은 " + link + " 에 연결되어 있어, 이름을 바꾸면 해당 화면의 표시도 함께 바뀝니다." : "";
+    clearCodeErrors();
+    openModal("codeEditModal");
+    setTimeout(function () { if (rec) $("ccName").focus(); else $("ccCode").focus(); }, 60);
   }
 
-  async function saveMaster(form) {
-    if (PREVIEW) { toast("미리보기 모드입니다."); return; }
-    var ed = state.master.editing;
+  function openGroupNew() {
+    if (PREVIEW) { toast("미리보기 모드입니다. 실제 저장은 로그인 후 가능합니다."); return; }
+    if (!canEdit()) { toast("조회 전용 계정입니다."); return; }
+    state.codes.edit = { mode: "newGroup" };
+    $("codeEditTitle").textContent = "새 코드그룹";
+    $("codeEditSub").textContent = "새 코드그룹과 첫 코드를 함께 등록합니다.";
+    $("ccGroup").value = "";
+    $("ccGroup").readOnly = false;
+    $("ccGroupName").value = "";
+    $("ccCode").value = "";
+    $("ccCode").readOnly = false;
+    $("ccName").value = "";
+    $("ccSort").value = 1;
+    $("ccGrade").value = "";
+    $("ccActive").checked = true;
+    $("codeFormNote").textContent = "";
+    $("codeFormDelete").hidden = true;
+    $("codeLinkHint").textContent = "그룹 코드는 한글·영문 모두 가능합니다. 예) 품목구분, 거래처구분";
+    clearCodeErrors();
+    openModal("codeEditModal");
+    setTimeout(function () { $("ccGroup").focus(); }, 60);
+  }
+
+  function readCodeForm() {
+    return {
+      group: $("ccGroup").value.trim(),
+      groupName: $("ccGroupName").value.trim(),
+      code: $("ccCode").value.trim(),
+      name: $("ccName").value.trim(),
+      sort: $("ccSort").value.trim(),
+      grade: $("ccGrade").value.trim(),
+      active: $("ccActive").checked
+    };
+  }
+
+  async function submitCode(e) {
+    if (e) e.preventDefault();
+    if (PREVIEW) { toast("미리보기 모드입니다. 실제 저장은 로그인 후 가능합니다."); return; }
+    if (!canEdit()) { toast("등록 권한이 없습니다."); return; }
+    var ed = state.codes.edit;
     if (!ed) return;
-    var name = $("mName").value.trim();
-    if (!name) { toast("이름을 입력하세요."); return; }
-    var isItem = state.master.tab === "items";
-    var table = isItem ? "items" : "customers";
+    var d = readCodeForm();
+    clearCodeErrors();
+    if (!d.group) { setCodeError("ccGroup", "코드그룹을 입력하세요."); toast("코드그룹을 입력하세요."); return; }
+    if (d.group.length > 40) { setCodeError("ccGroup", "코드그룹은 40자 이내입니다."); return; }
+    if (!d.code) { setCodeError("ccCode", "코드를 입력하세요."); toast("코드를 입력하세요."); return; }
+    if (d.code.length > 20) { setCodeError("ccCode", "코드는 20자 이내입니다."); return; }
+    if (d.sort !== "" && isNaN(Number(d.sort))) { toast("정렬순서는 숫자입니다."); return; }
+    if (d.grade !== "" && isNaN(Number(d.grade))) { toast("등급은 숫자입니다."); return; }
+
+    var btn = $("codeFormSave");
+    btn.disabled = true; btn.textContent = "저장 중…";
     try {
       if (ed.mode === "edit") {
-        var patch = { name: name, is_active: $("mActive").checked };
-        if (isItem) patch.category = $("mCat").value.trim() || "원사";
-        else patch.short_name = $("mShort").value.trim() || null;
-        var up = await state.sb.from(table).update(patch).eq("id", ed.id);
-        if (up.error) throw up.error;
-        toast("수정했습니다.");
-      } else {
-        var row = {
-          company_id: state.profile.company_id,
-          name: name,
-          code: $("mCode").value.trim() || await nextCode(table, isItem ? 7 : 4),
-          is_active: $("mActive").checked,
-          created_by: state.user.id
+        var row = ed.row;
+        var patch = {
+          name: d.name || null,
+          sort_order: d.sort === "" ? 0 : toInt(d.sort),
+          grade: d.grade === "" ? null : toInt(d.grade),
+          is_active: d.active,
+          group_name: d.groupName || row.group_code
         };
-        if (isItem) row.category = $("mCat").value.trim() || "원사";
-        else row.short_name = $("mShort").value.trim() || null;
-        var ins = await state.sb.from(table).insert(row);
+        var up = await state.sb.from("common_codes").update(patch).eq("id", row.id);
+        if (up.error) throw up.error;
+        if ((d.groupName || row.group_code) !== (row.group_name || "")) {
+          await state.sb.from("common_codes").update({ group_name: patch.group_name })
+            .eq("company_id", state.profile.company_id).eq("group_code", row.group_code);
+        }
+        toast("코드를 수정했습니다 · " + row.group_code + " " + row.code);
+      } else {
+        var ins = await state.sb.from("common_codes").insert({
+          company_id: state.profile.company_id,
+          group_code: d.group,
+          group_name: d.groupName || d.group,
+          code: d.code,
+          name: d.name || null,
+          sort_order: d.sort === "" ? 0 : toInt(d.sort),
+          grade: d.grade === "" ? null : toInt(d.grade),
+          is_active: d.active,
+          created_by: state.user ? state.user.id : null
+        });
         if (ins.error) throw ins.error;
-        toast("등록했습니다.");
+        state.codes.group = d.group;
+        state.codes.page = 1;
+        toast("코드를 등록했습니다 · " + d.group + " " + d.code);
       }
-      await loadMasters();
-      state.master.editing = null;
-      renderMaster();
-      render();
+      closeModal("codeEditModal");
+      state.codes.edit = null;
+      await afterCodeChange();
     } catch (err) {
-      toast(errorText(err));
+      if (err && err.code === "23505") {
+        setCodeError("ccCode", "같은 그룹에 이미 있는 코드입니다.");
+        toast("같은 그룹에 이미 있는 코드입니다.");
+      } else if (err && err.code === "23514") {
+        toast("값이 올바르지 않습니다(빈 코드는 저장할 수 없습니다).");
+      } else {
+        toast(errorText(err));
+      }
+    } finally {
+      btn.disabled = false; btn.textContent = "저장";
     }
   }
+
+  async function codeReferences(group, code) {
+    var refs = CODE_REFS[group] || [];
+    if (PREVIEW || !refs.length) return [];
+    var jobs = refs.map(function (ref) {
+      return state.sb.from(ref[0]).select("id", { count: "exact", head: true }).eq(ref[1], code)
+        .then(function (res) { return { label: ref[2], count: res.error ? 0 : (res.count || 0) }; })
+        .catch(function () { return { label: ref[2], count: 0 }; });
+    });
+    var out = await Promise.all(jobs);
+    return out.filter(function (x) { return x.count > 0; });
+  }
+
+  async function setCodeActive(row, active) {
+    try {
+      var up = await state.sb.from("common_codes").update({ is_active: active }).eq("id", row.id);
+      if (up.error) throw up.error;
+      toast(active ? "코드를 사용 재개했습니다." : "코드를 사용중지했습니다. 참조 중인 데이터는 그대로 남습니다.");
+      await afterCodeChange();
+    } catch (err) { toast(errorText(err)); }
+  }
+
+  async function deleteCode(row) {
+    if (!canEdit()) { toast("삭제 권한이 없습니다."); return; }
+    if (PREVIEW) { toast("미리보기 모드입니다. 실제 삭제는 로그인 후 가능합니다."); return; }
+    var refs = await codeReferences(row.group_code, row.code);
+    var total = refs.reduce(function (n, x) { return n + x.count; }, 0);
+    if (total > 0) {
+      var ok = await confirmDialog({
+        title: "삭제 대신 사용중지",
+        message: "‘" + row.code + " " + (row.name || "") + "’은(는) " + refs.map(function (x) { return x.label + " " + fmtInt(x.count) + "건"; }).join(" · ") + "에서 쓰고 있습니다. 삭제하면 그 값이 미등록 코드가 되므로, ‘사용 중지’로 바꿔 신규 선택에서만 빼는 것을 권합니다.",
+        confirm: "사용중지",
+        danger: false
+      });
+      if (ok) await setCodeActive(row, false);
+      return;
+    }
+    var del = await confirmDialog({
+      title: "코드 삭제",
+      message: "‘" + row.group_code + " > " + row.code + " " + (row.name || "") + "’ 코드를 삭제할까요? 참조하는 데이터가 없어 깨끗이 지워집니다.",
+      confirm: "삭제",
+      danger: true
+    });
+    if (!del) return;
+    try {
+      var res = await state.sb.from("common_codes").delete().eq("id", row.id);
+      if (res.error) throw res.error;
+      closeModal("codeEditModal");
+      state.codes.edit = null;
+      toast("코드를 삭제했습니다 · " + row.group_code + " " + row.code);
+      await afterCodeChange();
+    } catch (err) { toast(errorText(err)); }
+  }
+
+  function openGroupRename() {
+    if (!canEdit()) { toast("조회 전용 계정입니다."); return; }
+    if (PREVIEW) { toast("미리보기 모드입니다. 실제 저장은 로그인 후 가능합니다."); return; }
+    var c = state.codes, g = null;
+    for (var i = 0; i < c.groups.length; i++) if (c.groups[i].code === c.group) g = c.groups[i];
+    if (!g) return;
+    c.groupEdit = g;
+    $("gcCode").value = g.code;
+    $("gcName").value = g.name || "";
+    document.querySelector('#groupForm [data-cerr="gcName"]').textContent = "";
+    openModal("groupEditModal");
+    setTimeout(function () { $("gcName").focus(); }, 50);
+  }
+
+  async function submitGroupName(e) {
+    if (e) e.preventDefault();
+    var g = state.codes.groupEdit;
+    if (!g) return;
+    var name = $("gcName").value.trim();
+    if (!name) { document.querySelector('#groupForm [data-cerr="gcName"]').textContent = "그룹 이름을 입력하세요."; return; }
+    var btn = $("groupFormSave");
+    btn.disabled = true; btn.textContent = "저장 중…";
+    try {
+      var up = await state.sb.from("common_codes").update({ group_name: name })
+        .eq("company_id", state.profile.company_id).eq("group_code", g.code);
+      if (up.error) throw up.error;
+      closeModal("groupEditModal");
+      state.codes.groupEdit = null;
+      toast("그룹 이름을 바꿨습니다 · " + g.code + " > " + name);
+      await afterCodeChange();
+    } catch (err) { toast(errorText(err)); }
+    finally { btn.disabled = false; btn.textContent = "저장"; }
+  }
+
+  async function seedDefaultCodes() {
+    if (PREVIEW) { toast("미리보기 모드입니다. 실제 저장은 로그인 후 가능합니다."); return; }
+    if (!canEdit()) { toast("등록 권한이 없습니다."); return; }
+    var ok = await confirmDialog({
+      title: "기본 코드 채우기",
+      message: "원본 화면에서 확인된 기본 코드 17건(품목구분·원사종류·원사구분·단위·등급)을 넣습니다. 이미 있는 코드는 건너뜁니다.",
+      confirm: "넣기",
+      danger: false
+    });
+    if (!ok) return;
+    var btn = $("btnCodeSeed");
+    btn.disabled = true;
+    try {
+      var rows = DEFAULT_CODES.map(function (d) {
+        return {
+          company_id: state.profile.company_id,
+          group_code: d[0], group_name: d[0], code: d[1], name: d[2], sort_order: d[3],
+          is_active: true,
+          created_by: state.user ? state.user.id : null
+        };
+      });
+      var res = await state.sb.from("common_codes").upsert(rows, { onConflict: "company_id,group_code,code", ignoreDuplicates: true });
+      if (res.error) throw res.error;
+      await afterCodeChange();
+      toast("기본 코드를 채웠습니다 · " + rows.length + "건(중복 제외)");
+    } catch (err) {
+      toast(errorText(err));
+    } finally { btn.disabled = false; }
+  }
+
+  async function afterCodeChange() {
+    await loadCodes(true);
+    if (state.cust.loaded) { try { await loadCustClasses(); } catch (e) {} }
+    if (state.item.loaded) { try { await loadItemCats(); } catch (e) {} }
+    buildDatalists();
+  }
+
+  /* ============================================================
+   *  품목관리 (items)
+   * ============================================================ */
+  var ITEM_REFS = [
+    ["yarn_transactions", ["yarn_item_id"], "원사입고 전표"],
+    ["yarn_balances", ["yarn_item_id"], "원사 수불"],
+    ["yarn_consumptions", ["product_item_id", "yarn_item_id"], "원사 소요"],
+    ["yarn_losses", ["yarn_item_id"], "원사 로스"],
+    ["consumption_standards", ["product_item_id", "yarn_item_id"], "소요량 기준"],
+    ["beam_transactions", ["yarn_item_id", "product_item_id"], "빔 전표"],
+    ["beam_balances", ["yarn_item_id"], "빔 수불"],
+    ["sub_material_transactions", ["item_id"], "부자재 전표"],
+    ["sub_material_balances", ["item_id"], "부자재 수불"],
+    ["fabric_outbound", ["product_item_id"], "생지 출고"],
+    ["fabric_grades", ["product_item_id"], "생지 등급"],
+    ["fabric_balances", ["product_item_id"], "생지 수불"],
+    ["fabric_consumptions", ["product_item_id", "yarn_item_id"], "생지 소요"],
+    ["fabric_memos", ["product_item_id"], "생지 메모"],
+    ["fabric_losses", ["product_item_id"], "생지 로스"],
+    ["monthly_settlements", ["product_item_id"], "임직료 정산"]
+  ];
+  var ITEM_OPT_EXCLUDE = { MEMO: 1 };
+
+  function fmtMoney(n) {
+    if (n == null || n === "") return "";
+    var x = Number(n);
+    if (isNaN(x)) return String(n);
+    return x.toLocaleString("ko-KR", { maximumFractionDigits: 2 });
+  }
+  function numOrNull(v) {
+    var s = String(v == null ? "" : v).trim();
+    if (s === "") return null;
+    var n = Number(s.replace(/,/g, ""));
+    return isNaN(n) ? null : n;
+  }
+  function intOrNull(v) {
+    var s = String(v == null ? "" : v).trim();
+    if (s === "") return null;
+    var n = parseInt(s.replace(/[^\d-]/g, ""), 10);
+    return isNaN(n) ? null : n;
+  }
+
+  function supplierInfo(id) {
+    if (!id) return null;
+    if (state.supplierCache[id]) return state.supplierCache[id];
+    for (var i = 0; i < state.customers.length; i++) if (state.customers[i].id === id) return state.customers[i];
+    return null;
+  }
+  function itemSupplierName(id) {
+    var s = supplierInfo(id);
+    return s ? (s.name || "") : "";
+  }
+  function itemCatLabel(v) {
+    var raw = String(v == null ? "" : v).trim();
+    if (!raw) return "";
+    return codeLabel("품목구분", raw);
+  }
+  function itemSpec(r) {
+    var a = r.spec_width1, b = r.spec_width2;
+    if (a == null && b == null) return "";
+    return (a == null ? "—" : fmtInt(a)) + "×" + (b == null ? "—" : fmtInt(b));
+  }
+
+  function itemFind(id) {
+    var pools = [state.item.rows, state.item.preview || []];
+    for (var p = 0; p < pools.length; p++) {
+      for (var i = 0; i < pools[p].length; i++) if (pools[p][i].id === id) return pools[p][i];
+    }
+    return null;
+  }
+
+  /* ---------- 미리보기 샘플 ---------- */
+  function previewItems() {
+    var base = { created_at: "2026-12-02T09:12:00+09:00", updated_at: "2026-12-05T18:40:00+09:00", is_active: true, options: {} };
+    var sup = { "pc-1": "(주)동원텍스타일", "pc-2": "홍덕물산", "pc-3": "미연텍스" };
+    state.supplierCache = {};
+    Object.keys(sup).forEach(function (k) { state.supplierCache[k] = { id: k, name: sup[k] }; });
+    var rows = [
+      { id: "pi-1", code: "0000001", name: "N40/13+SP20", full_name: "나일론 40/13 + 스판 20", category: "원사", sub_category: "나일론", material_category: "1", unit: "Kg", unit_price: 1200, cost: 4850, denier: "40/13", supplier_id: "pc-1" },
+      { id: "pi-2", code: "0000002", name: "N/ATY160/96FD", full_name: "나일론 ATY 160/96 FD", category: "원사", sub_category: "나일론", material_category: "1", unit: "Kg", unit_price: 980, cost: 3920, denier: "160/96", supplier_id: "pc-1" },
+      { id: "pi-3", code: "0000003", name: "N/ATY 320/96 SD", full_name: "나일론 ATY 320/96 SD", category: "원사", sub_category: "나일론", unit: "Kg", unit_price: 1050, cost: 4100, denier: "320/96", supplier_id: "pc-1" },
+      { id: "pi-4", code: "0000004", name: "RE P50/36-진베이지", full_name: "폴리에스터 50/36 진베이지", category: "원사", sub_category: "폴리에스터", unit: "Kg", unit_price: 1350, cost: 5200, denier: "50/36", supplier_id: "pc-2" },
+      { id: "pi-5", code: "0000005", name: "6TN43612-F", full_name: "6TN43612-F (경사)", category: "원사", sub_category: "특수사", unit: "본", unit_price: 8600, cost: 6100, denier: "43612" },
+      { id: "pi-6", code: "0000006", name: "N70/68+PU40", full_name: "나일론 70/68 + PU 40", category: "원사", sub_category: "나일론", unit: "Kg", unit_price: 2100, cost: 7300, denier: "70/68", supplier_id: "pc-3" },
+      { id: "pi-7", code: "0000007", name: "R30", full_name: "레이온 30수", category: "원사", sub_category: "레이온", unit: "Kg", unit_price: 1500, cost: 5600, denier: "30" },
+      { id: "pi-8", code: "0000010", name: "15SJ-003B", full_name: "원단 15SJ-003B", category: "원단", sub_category: "폴리", unit: "M", price: 3800, spec_width1: 1500, spec_width2: 1520 },
+      { id: "pi-9", code: "0000011", name: "SJ-52057", full_name: "원단 SJ-52057", category: "원단", sub_category: "폴리", unit: "M", price: 4200, spec_width1: 1480, spec_width2: 1480 },
+      { id: "pi-10", code: "0000012", name: "부자재-보빈", full_name: "보빈(플라스틱)", category: "부자재", sub_category: "포장", unit: "롤", price: 12000, is_active: false }
+    ];
+    return rows.map(function (r) {
+      return Object.assign({}, base, r, {
+        created_at: r.created_at || base.created_at,
+        updated_at: r.updated_at || base.updated_at,
+        options: r.options || {}
+      });
+    });
+  }
+
+  function previewItemPage() {
+    var c = state.item;
+    var t = c.q.trim().toLowerCase();
+    var list = (c.preview || []).filter(function (r) {
+      if (c.cat && String(r.category || "") !== c.cat) return false;
+      if (c.active === "Y" && r.is_active === false) return false;
+      if (c.active === "N" && r.is_active !== false) return false;
+      if (!t) return true;
+      return [r.code, r.legacy_code, r.name, r.full_name, r.sub_category, r.material_category, r.item_type, r.denier]
+        .join(" ").toLowerCase().indexOf(t) > -1;
+    });
+    list.sort(function (a, b) {
+      var av = a[c.sort], bv = b[c.sort];
+      if (av == null) av = typeof bv === "number" ? 0 : "";
+      if (bv == null) bv = typeof av === "number" ? 0 : "";
+      if (typeof av === "boolean") { av = av ? 1 : 0; bv = bv ? 1 : 0; }
+      if (typeof av === "string") return c.dir === "desc" ? String(bv).localeCompare(String(av), "ko") : String(av).localeCompare(String(bv), "ko");
+      return c.dir === "desc" ? bv - av : av - bv;
+    });
+    c.total = list.length;
+    var from = (c.page - 1) * c.size;
+    return list.slice(from, from + c.size);
+  }
+
+  /* ---------- 조회 ---------- */
+  function itemFilters(q) {
+    var c = state.item;
+    var t = custSanitize(c.q);
+    if (t) {
+      var like = "%" + t + "%";
+      var fields = ["code", "legacy_code", "name", "full_name", "sub_category", "material_category", "item_type", "denier", "unit"];
+      q = q.or(fields.map(function (f) { return f + ".ilike." + like; }).join(","));
+    }
+    if (c.cat) q = q.eq("category", c.cat);
+    if (c.active === "Y") q = q.eq("is_active", true);
+    else if (c.active === "N") q = q.eq("is_active", false);
+    return q;
+  }
+  function itemOrder(q) {
+    var c = state.item;
+    q = q.order(c.sort, { ascending: c.dir !== "desc", nullsFirst: false });
+    if (c.sort !== "code") q = q.order("code", { ascending: true });
+    return q;
+  }
+
+  async function loadItemSuppliers(rows) {
+    var ids = {};
+    rows.forEach(function (r) { if (r.supplier_id && !supplierInfo(r.supplier_id)) ids[r.supplier_id] = 1; });
+    var list = Object.keys(ids);
+    if (!list.length || PREVIEW) return;
+    try {
+      var res = await state.sb.from("customers").select("id,code,name,short_name").in("id", list);
+      if (!res.error) (res.data || []).forEach(function (c) { state.supplierCache[c.id] = c; });
+    } catch (e) {}
+  }
+
+  function mergeItemCats(rows) {
+    var seen = {};
+    state.item.cats.forEach(function (v) { seen[v] = 1; });
+    rows.forEach(function (r) {
+      var v = String(r.category || "").trim();
+      if (v && !seen[v]) { seen[v] = 1; state.item.cats.push(v); }
+    });
+    state.item.cats.sort(function (a, b) { return a.localeCompare(b, "ko"); });
+  }
+
+  async function loadItems(quiet) {
+    var c = state.item;
+    if (!state.profile) return;
+    if (PREVIEW) {
+      c.rows = previewItemPage();
+      c.loaded = true;
+      renderItems();
+      return;
+    }
+    c.loading = true;
+    var note = $("itemSync");
+    if (note) note.textContent = "불러오는 중…";
+    try {
+      var from = (c.page - 1) * c.size;
+      var res = await itemOrder(itemFilters(state.sb.from("items").select("*", { count: "exact" })))
+        .range(from, from + c.size - 1);
+      if (res.error) throw res.error;
+      c.rows = res.data || [];
+      c.total = typeof res.count === "number" ? res.count : c.rows.length;
+      if (!c.rows.length && c.page > 1) {
+        c.page = Math.max(1, Math.ceil(c.total / c.size));
+        return loadItems(quiet);
+      }
+      c.loaded = true;
+      mergeItemCats(c.rows);
+      await loadItemSuppliers(c.rows);
+      renderItems();
+      if (note) note.textContent = "";
+      if (!quiet) toast("품목 " + fmtInt(c.total) + "건을 불러왔습니다.");
+    } catch (err) {
+      if (note) note.textContent = "";
+      var st = err && (err.status || err.statusCode);
+      if ((st === 416 || (err && err.code === "PGRST103")) && c.page > 1) {
+        c.page = 1;
+        return loadItems(quiet);
+      }
+      if (isMissingSchema(err)) { showSetup("noschema"); return; }
+      toast(errorText(err));
+    } finally {
+      c.loading = false;
+    }
+  }
+
+  async function loadItemStats() {
+    if (!state.profile) return;
+    if (PREVIEW) {
+      var all = state.item.preview || [];
+      var on = all.filter(function (r) { return r.is_active !== false; }).length;
+      $("kpiItemTotal").innerHTML = fmtInt(all.length) + "<small>건</small>";
+      $("kpiItemActive").innerHTML = fmtInt(on) + "<small>건</small>";
+      $("kpiItemOff").innerHTML = fmtInt(all.length - on) + "<small>건</small>";
+      return;
+    }
+    try {
+      var res = await Promise.all([
+        state.sb.from("items").select("id", { count: "exact", head: true }),
+        state.sb.from("items").select("id", { count: "exact", head: true }).eq("is_active", true)
+      ]);
+      if (res[0].error || res[1].error) return;
+      var total = res[0].count || 0, active = res[1].count || 0;
+      $("kpiItemTotal").innerHTML = fmtInt(total) + "<small>건</small>";
+      $("kpiItemActive").innerHTML = fmtInt(active) + "<small>건</small>";
+      $("kpiItemOff").innerHTML = fmtInt(total - active) + "<small>건</small>";
+    } catch (e) {}
+  }
+
+  async function loadItemCats() {
+    if (!state.profile) return;
+    if (PREVIEW) {
+      state.item.cats = ["원사", "원단", "부자재"];
+      buildItemCatOptions();
+      return;
+    }
+    try {
+      var res = await state.sb.from("items").select("category").not("category", "is", null).limit(1000);
+      var seen = {}, list = [];
+      (res.error ? [] : (res.data || [])).forEach(function (r) {
+        var v = String(r.category || "").trim();
+        if (v && !seen[v]) { seen[v] = true; list.push(v); }
+      });
+      codeOptions("품목구분").forEach(function (o) {
+        if (!seen[o.code]) { seen[o.code] = true; list.push(o.code); }
+      });
+      list.sort(function (a, b) { return a.localeCompare(b, "ko"); });
+      state.item.cats = list;
+      buildItemCatOptions();
+    } catch (e) {}
+  }
+
+  function buildItemCatOptions() {
+    var cur = state.item.cat;
+    var seen = {}, html = '<option value="">전체</option>';
+    codeOptions("품목구분").forEach(function (o) {
+      seen[o.code] = 1;
+      html += '<option value="' + esc(o.code) + '">' + esc(o.code === o.name ? o.code : o.code + " · " + o.name) + '</option>';
+    });
+    state.item.cats.forEach(function (v) {
+      if (seen[v]) return;
+      seen[v] = 1;
+      html += '<option value="' + esc(v) + '">' + esc(v) + '</option>';
+    });
+    $("iqCat").innerHTML = html;
+    $("iqCat").value = cur;
+  }
+
+  /* ---------- 목록 렌더 ---------- */
+  function renderItems() {
+    var c = state.item;
+    Array.prototype.forEach.call(document.querySelectorAll(".item-table th.sortable"), function (th) {
+      var on = th.getAttribute("data-sort") === c.sort;
+      th.classList.toggle("on", on);
+      var arw = th.querySelector(".arw");
+      if (arw) arw.textContent = on ? (c.dir === "desc" ? "↓" : "↑") : "↕";
+    });
+    $("itemCountBadge").textContent = fmtInt(c.total) + "건";
+    $("kpiItemResult").innerHTML = fmtInt(c.total) + "<small>건</small>";
+    $("btnItemNew").hidden = !canEdit();
+    renderItemTable();
+    renderItemCards();
+    renderItemPager();
+  }
+
+  function itemEmptyRow(colspan) {
+    var terms = state.item.q || state.item.cat || state.item.active;
+    return '<tr class="empty-row"><td colspan="' + colspan + '"><div class="empty-state">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>' +
+      '<strong>' + (terms ? "조건에 맞는 품목이 없습니다" : "등록된 품목이 없습니다") + '</strong>' +
+      '<span>' + (terms ? "검색어나 필터를 바꿔 보세요." : "[신규 품목]으로 첫 품목을 등록하세요.") + '</span></div></td></tr>';
+  }
+
+  function renderItemTable() {
+    var rows = state.item.rows;
+    if (!rows.length) { $("itemTbody").innerHTML = itemEmptyRow(10); return; }
+    $("itemTbody").innerHTML = rows.map(function (r) {
+      return '<tr data-iid="' + esc(r.id) + '" tabindex="0">' +
+        '<td class="code nowrap">' + esc(r.code) + '</td>' +
+        '<td class="name nowrap">' + esc(r.name) + (r.full_name && r.full_name !== r.name ? '<span class="sub">' + esc(r.full_name) + '</span>' : '') + '</td>' +
+        '<td class="nowrap">' + esc(itemCatLabel(r.category) || "—") + '</td>' +
+        '<td class="nowrap muted">' + esc(r.sub_category || "—") + '</td>' +
+        '<td class="nowrap">' + esc(itemSupplierName(r.supplier_id) || "—") + '</td>' +
+        '<td class="nowrap">' + esc(r.unit || "—") + '</td>' +
+        '<td class="num">' + (r.unit_price == null ? "—" : esc(fmtMoney(r.unit_price))) + '</td>' +
+        '<td class="num">' + (r.cost == null ? "—" : esc(fmtMoney(r.cost))) + '</td>' +
+        '<td class="nowrap">' + esc(itemSpec(r) || "—") + '</td>' +
+        '<td class="nowrap">' + (r.is_active === false
+          ? '<span class="badge badge-red">중지</span>'
+          : '<span class="badge badge-green">사용</span>') + '</td>' +
+      '</tr>';
+    }).join("");
+  }
+
+  function renderItemCards() {
+    var rows = state.item.rows;
+    if (!rows.length) {
+      var terms = state.item.q || state.item.cat || state.item.active;
+      $("itemMList").innerHTML = '<div class="empty-state" style="background:#fff;border:1px dashed #dfe6f1;border-radius:13px">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>' +
+        '<strong>' + (terms ? "조건에 맞는 품목이 없습니다" : "등록된 품목이 없습니다") + '</strong>' +
+        '<span>' + (terms ? "검색어나 필터를 바꿔 보세요." : "[신규 품목]으로 첫 품목을 등록하세요.") + '</span></div>';
+      return;
+    }
+    $("itemMList").innerHTML = rows.map(function (r) {
+      return '<article class="m-card" data-iid="' + esc(r.id) + '" role="button" tabindex="0" aria-label="' + esc(r.name) + '">' +
+        '<div class="m-top">' +
+          '<span class="m-date">' + esc(r.code) + '</span>' +
+          (r.is_active === false ? '<span class="badge badge-red">사용 중지</span>' : '<span class="badge badge-green">사용 중</span>') +
+        '</div>' +
+        '<div class="m-yarn">' + esc(r.name) + '</div>' +
+        '<div class="m-route">' +
+          (r.category ? '<span>' + esc(itemCatLabel(r.category)) + '</span>' : '') +
+          (r.sub_category ? '<span class="arrow">·</span><span>' + esc(r.sub_category) + '</span>' : '') +
+          (r.denier ? '<span class="arrow">·</span><span>' + esc(r.denier) + '</span>' : '') +
+        '</div>' +
+        '<div class="m-stats">' +
+          (itemSupplierName(r.supplier_id) ? '<span class="chip">공급 <b>' + esc(itemSupplierName(r.supplier_id)) + '</b></span>' : '') +
+          (r.unit ? '<span class="chip">단위 <b>' + esc(r.unit) + '</b></span>' : '') +
+          (r.cost != null ? '<span class="chip accent">원사단가 <b>' + esc(fmtMoney(r.cost)) + '</b></span>' : '') +
+        '</div>' +
+        '<div class="m-foot"><span>' + esc(r.full_name || itemSpec(r) || "정식품명 미등록") + '</span><span>' + esc(r.unit_code || "") + '</span></div>' +
+      '</article>';
+    }).join("");
+  }
+
+  function renderItemPager() {
+    var c = state.item;
+    var pages = Math.max(1, Math.ceil(c.total / c.size));
+    var start = c.total ? (c.page - 1) * c.size + 1 : 0;
+    var end = Math.min(c.total, c.page * c.size);
+    $("itemPager").innerHTML =
+      '<span class="pager-info">' + (c.total ? start + "–" + end + " / " : "") + fmtInt(c.total) + '건</span>' +
+      '<span class="spacer"></span>' +
+      '<label class="sync-note" for="itemPageSize">표시</label>' +
+      '<select class="input" id="itemPageSize">' + [20, 50, 100].map(function (n) {
+        return '<option value="' + n + '"' + (n === c.size ? " selected" : "") + '>' + n + '건</option>';
+      }).join("") + '</select>' +
+      '<button type="button" class="page-btn" id="itemPrev" aria-label="이전 페이지"' + (c.page <= 1 ? " disabled" : "") + '>‹</button>' +
+      '<span class="pager-info">' + c.page + ' / ' + pages + '</span>' +
+      '<button type="button" class="page-btn" id="itemNext" aria-label="다음 페이지"' + (c.page >= pages ? " disabled" : "") + '>›</button>';
+    $("itemPrev").addEventListener("click", function () { if (state.item.page > 1) { state.item.page--; loadItems(true); } });
+    $("itemNext").addEventListener("click", function () { if (state.item.page < pages) { state.item.page++; loadItems(true); } });
+    $("itemPageSize").addEventListener("change", function () {
+      state.item.size = toInt(this.value) || 20;
+      state.item.page = 1;
+      loadItems(true);
+    });
+  }
+
+  /* ---------- 상세 ---------- */
+  async function openItemDetail(id) {
+    var r = itemFind(id);
+    if (!r) return;
+    state.item.selected = r;
+    var optKeys = r.options && typeof r.options === "object" ? Object.keys(r.options).filter(function (k) { return !ITEM_OPT_EXCLUDE[k]; }) : [];
+    $("itemDetailTitle").textContent = r.name || "품목";
+    $("itemDetailCode").textContent = r.code || "—";
+    $("itemDetailState").textContent = r.is_active === false ? "사용 중지" : "사용 중";
+    $("itemDetailState").className = "badge " + (r.is_active === false ? "badge-red" : "badge-green");
+    $("itemDetailSub").textContent = [itemCatLabel(r.category), r.sub_category, r.denier, r.unit ? r.unit + " 단위" : ""].filter(Boolean).join(" · ") || "품목 상세";
+
+    $("itemDetailBody").innerHTML =
+      '<div class="kv-section"><h4>기본 정보</h4><div class="kv-grid">' +
+        kvCell("품목코드", r.code) +
+        kvCell("품목명", r.name, "wide") +
+        kvCell("정식품명", r.full_name, "wide") +
+        kvCell("구품번/바코드", r.legacy_code) +
+        kvCell("품목구분", itemCatLabel(r.category)) +
+        kvCell("중분류", r.sub_category) +
+        kvCell("원사중분류", r.material_category ? codeLabel("원사종류", r.material_category) : "") +
+        kvCell("품목유형", r.item_type) +
+        kvCell("공급처", itemSupplierName(r.supplier_id)) +
+        kvCell("사용여부", r.is_active === false ? "사용 중지" : "사용 중") +
+      '</div></div>' +
+      '<div class="kv-section"><h4>단위 · 단가</h4><div class="kv-grid">' +
+        kvCell("단위", r.unit) +
+        kvCell("단위코드", r.unit_code) +
+        kvCell("단가단위", r.cost_unit) +
+        kvCell("통당단가", r.unit_price != null ? fmtMoney(r.unit_price) + " 원" : "") +
+        kvCell("단가", r.price != null ? fmtMoney(r.price) + " 원" : "") +
+        kvCell("원사단가", r.cost != null ? fmtMoney(r.cost) + " 원" : "") +
+        kvCell("SIZING료", r.size_unit != null ? fmtMoney(r.size_unit) : "") +
+        kvCell("통/고리 단위", r.weight_unit != null ? String(r.weight_unit) : "") +
+      '</div></div>' +
+      '<div class="kv-section"><h4>원사 · 규격</h4><div class="kv-grid">' +
+        kvCell("데니어", r.denier) +
+        kvCell("밀도", r.density != null ? String(r.density) : "") +
+        kvCell("제직폭 1", r.spec_width1 != null ? fmtInt(r.spec_width1) : "") +
+        kvCell("제직폭 2", r.spec_width2 != null ? fmtInt(r.spec_width2) : "") +
+        kvCell("JUNG", r.jung != null ? String(r.jung) : "") +
+      '</div></div>' +
+      (r.options && r.options.MEMO ? '<div class="kv-section"><h4>비고</h4><div class="kv-grid">' + kvCell("비고", r.options.MEMO, "full") + '</div></div>' : "") +
+      (optKeys.length ? '<div class="kv-section"><h4>원본 옵션</h4><div class="kv-grid">' +
+        optKeys.map(function (k) { return kvCell(k, r.options[k]); }).join("") + '</div></div>' : "");
+
+    $("itemDetailMeta").textContent = "등록 " + fmtDateTime(r.created_at) + " · 최근 수정 " + fmtDateTime(r.updated_at);
+    $("itemDetailDelete").hidden = !canDelete();
+    $("itemDetailEdit").hidden = !canEdit();
+    $("itemDetailToggle").hidden = !canEdit();
+    $("itemDetailToggle").textContent = r.is_active === false ? "사용 재개" : "사용중지";
+    openModal("itemDetailModal");
+
+    if (!PREVIEW) {
+      var refs = await itemReferences(r.id);
+      var total = refs.reduce(function (n, x) { return n + x.count; }, 0);
+      var line = total
+        ? total + "건에서 참조 중 (" + refs.map(function (x) { return x.label + " " + x.count + "건"; }).join(" · ") + ")"
+        : "참조하는 전표·소요량이 없습니다";
+      var meta = $("itemDetailMeta");
+      if (meta && state.item.selected && state.item.selected.id === r.id) {
+        meta.textContent = "등록 " + fmtDateTime(r.created_at) + " · 최근 수정 " + fmtDateTime(r.updated_at) + " · " + line;
+      }
+    }
+  }
+
+  async function itemReferences(id) {
+    if (PREVIEW) return [];
+    var jobs = ITEM_REFS.map(function (ref) {
+      var filter = ref[1].map(function (col) { return col + ".eq." + id; }).join(",");
+      return state.sb.from(ref[0]).select("id", { count: "exact", head: true }).or(filter)
+        .then(function (res) { return { label: ref[2], count: res.error ? 0 : (res.count || 0) }; })
+        .catch(function () { return { label: ref[2], count: 0 }; });
+    });
+    var out = await Promise.all(jobs);
+    return out.filter(function (x) { return x.count > 0; });
+  }
+
+  /* ---------- 등록·수정 폼 ---------- */
+  function clearItemErrors() {
+    Array.prototype.forEach.call(document.querySelectorAll("#itemForm [data-ierr]"), function (el) { el.textContent = ""; });
+    Array.prototype.forEach.call(document.querySelectorAll("#itemForm .input.invalid"), function (el) { el.classList.remove("invalid"); });
+  }
+  function setItemError(id, msg) {
+    var err = document.querySelector('#itemForm [data-ierr="' + id + '"]');
+    if (err) err.textContent = msg;
+    var input = $(id);
+    if (input) { input.classList.add("invalid"); if (input.focus) input.focus(); }
+  }
+
+  function itemOptionRow(key, val) {
+    var row = document.createElement("div");
+    row.className = "opt-row";
+    row.innerHTML = '<input class="input" data-iopt="key" placeholder="키 (예: JEGU)" value="' + esc(key || "") + '">' +
+      '<input class="input" data-iopt="val" placeholder="값 (예: 1)" value="' + esc(val == null ? "" : val) + '">' +
+      '<button type="button" class="icon-btn" data-iopt="del" aria-label="옵션 삭제">' +
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>';
+    return row;
+  }
+
+  function renderItemOptions(options) {
+    var box = $("ieOptions");
+    box.innerHTML = "";
+    var keys = options && typeof options === "object" ? Object.keys(options).filter(function (k) { return !ITEM_OPT_EXCLUDE[k]; }) : [];
+    keys.forEach(function (k) { box.appendChild(itemOptionRow(k, options[k])); });
+    $("ieOptEmpty").hidden = keys.length > 0;
+  }
+
+  function readItemOptions() {
+    var out = {};
+    Array.prototype.forEach.call(document.querySelectorAll("#ieOptions .opt-row"), function (row) {
+      var k = row.querySelector('[data-iopt="key"]').value.trim();
+      var v = row.querySelector('[data-iopt="val"]').value.trim();
+      if (k && !ITEM_OPT_EXCLUDE[k]) out[k] = v;
+    });
+    return out;
+  }
+
+  function openItemEdit(rec) {
+    if (!canEdit()) { toast("등록 권한이 없습니다."); return; }
+    if (PREVIEW) { toast("미리보기 모드입니다. 실제 저장은 로그인 후 가능합니다."); return; }
+    state.item.editing = rec || null;
+    $("itemEditTitle").textContent = rec ? "품목 수정" : "신규 품목 등록";
+    $("itemEditSub").textContent = rec
+      ? "품목코드는 전표·소요량 화면에서 표시됩니다. 필요할 때만 바꾸세요."
+      : "품목코드를 비워 두면 다음 번호로 자동 채번합니다.";
+    $("itemFormNote").textContent = rec ? rec.code + " · " + rec.name : "";
+    $("ieCode").value = rec ? rec.code || "" : "";
+    $("ieName").value = rec ? rec.name || "" : "";
+    $("ieFull").value = rec ? rec.full_name || "" : "";
+    $("ieLegacy").value = rec ? rec.legacy_code || "" : "";
+    $("ieCat").innerHTML = catSelectHtml(rec ? rec.category : "", "— 미지정 —");
+    $("ieCat").value = rec ? rec.category || "" : "";
+    $("ieSub").value = rec ? rec.sub_category || "" : "";
+    $("ieMat").value = rec ? rec.material_category || "" : "";
+    $("ieType").value = rec ? rec.item_type || "" : "";
+    $("ieSupplier").innerHTML = supplierSelectHtml(rec ? rec.supplier_id : "");
+    $("ieSupplier").value = rec ? rec.supplier_id || "" : "";
+    $("ieActive").checked = rec ? rec.is_active !== false : true;
+    $("ieUnit").innerHTML = unitSelectHtml(rec ? rec.unit : "");
+    $("ieUnit").value = rec ? rec.unit || "" : "";
+    $("ieUnitCode").value = rec ? rec.unit_code || "" : "";
+    $("ieCostUnit").value = rec ? rec.cost_unit || "" : "";
+    $("ieUnitPrice").value = rec && rec.unit_price != null ? rec.unit_price : "";
+    $("iePrice").value = rec && rec.price != null ? rec.price : "";
+    $("ieCost").value = rec && rec.cost != null ? rec.cost : "";
+    $("ieSizeUnit").value = rec && rec.size_unit != null ? rec.size_unit : "";
+    $("ieWeightUnit").value = rec && rec.weight_unit != null ? rec.weight_unit : "";
+    $("ieDensity").value = rec && rec.density != null ? rec.density : "";
+    $("ieDenier").value = rec ? rec.denier || "" : "";
+    $("ieWidth1").value = rec && rec.spec_width1 != null ? rec.spec_width1 : "";
+    $("ieWidth2").value = rec && rec.spec_width2 != null ? rec.spec_width2 : "";
+    $("ieJung").value = rec && rec.jung != null ? rec.jung : "";
+    $("ieNote").value = rec && rec.options && rec.options.MEMO ? rec.options.MEMO : "";
+    renderItemOptions(rec ? rec.options : null);
+    buildItemDatalists();
+    clearItemErrors();
+    $("itemFormScroll").scrollTop = 0;
+    openModal("itemEditModal");
+    setTimeout(function () { $("ieName").focus(); }, 60);
+  }
+
+  function catSelectHtml(current, blankLabel) {
+    var seen = {}, html = blankLabel == null ? "" : '<option value="">' + esc(blankLabel) + '</option>';
+    codeOptions("품목구분").forEach(function (o) {
+      seen[o.code] = 1;
+      html += '<option value="' + esc(o.code) + '">' + esc(o.code === o.name ? o.code : o.code + " · " + o.name) + '</option>';
+    });
+    (state.item.cats || []).forEach(function (v) {
+      if (seen[v]) return;
+      seen[v] = 1;
+      html += '<option value="' + esc(v) + '">' + esc(v) + '</option>';
+    });
+    if (current && !seen[current]) html += '<option value="' + esc(current) + '">' + esc(current) + '</option>';
+    return html;
+  }
+
+  function unitSelectHtml(current) {
+    var seen = {}, html = '<option value="">— 미지정 —</option>';
+    codeOptions("단위").forEach(function (o) {
+      seen[o.code] = 1;
+      html += '<option value="' + esc(o.code) + '">' + esc(o.code === o.name ? o.code : o.code + " · " + o.name) + '</option>';
+    });
+    if (current && !seen[current]) html += '<option value="' + esc(current) + '">' + esc(current) + '</option>';
+    return html;
+  }
+
+  function supplierSelectHtml(current) {
+    var seen = {}, html = '<option value="">— 없음 —</option>';
+    var list = state.customers.slice().sort(function (a, b) { return String(a.name || "").localeCompare(String(b.name || ""), "ko"); });
+    list.forEach(function (c) {
+      seen[c.id] = 1;
+      html += '<option value="' + esc(c.id) + '">' + esc(c.name) + (c.code ? " (" + esc(c.code) + ")" : "") + '</option>';
+    });
+    if (current && !seen[current]) {
+      var s = supplierInfo(current);
+      html += '<option value="' + esc(current) + '">' + esc(s ? s.name : "삭제된 거래처") + '</option>';
+    }
+    return html;
+  }
+
+  function buildItemDatalists() {
+    function fill(id, arr) {
+      var seen = {}, html = "";
+      arr.forEach(function (v) {
+        v = String(v == null ? "" : v).trim();
+        if (!v || seen[v]) return;
+        seen[v] = 1;
+        html += '<option value="' + esc(v) + '"></option>';
+      });
+      $(id).innerHTML = html;
+    }
+    fill("itemMatList", codeOptions("원사종류").map(function (o) { return o.code; }));
+    fill("itemSubList", codeOptions("품목중분류").map(function (o) { return o.code; }));
+    fill("itemTypeList", codeOptions("품목유형").map(function (o) { return o.code; }));
+    fill("codeGroupList2", state.codes.groups.map(function (g) { return g.code; }));
+  }
+
+  function readItemForm() {
+    return {
+      code: $("ieCode").value.trim(),
+      name: $("ieName").value.trim(),
+      full: $("ieFull").value.trim(),
+      legacy: $("ieLegacy").value.trim(),
+      cat: $("ieCat").value,
+      sub: $("ieSub").value.trim(),
+      mat: $("ieMat").value.trim(),
+      type: $("ieType").value.trim(),
+      supplier: $("ieSupplier").value,
+      active: $("ieActive").checked,
+      unit: $("ieUnit").value,
+      unitCode: $("ieUnitCode").value.trim(),
+      costUnit: $("ieCostUnit").value.trim(),
+      unitPrice: $("ieUnitPrice").value.trim(),
+      price: $("iePrice").value.trim(),
+      cost: $("ieCost").value.trim(),
+      denier: $("ieDenier").value.trim(),
+      density: $("ieDensity").value.trim(),
+      sizeUnit: $("ieSizeUnit").value.trim(),
+      weightUnit: $("ieWeightUnit").value.trim(),
+      width1: $("ieWidth1").value.trim(),
+      width2: $("ieWidth2").value.trim(),
+      jung: $("ieJung").value.trim(),
+      note: $("ieNote").value.trim(),
+      options: readItemOptions()
+    };
+  }
+
+  function validateItem(d) {
+    clearItemErrors();
+    if (d.code && !/^[0-9A-Za-z_-]{1,20}$/.test(d.code)) return { id: "ieCode", msg: "품목코드는 영문·숫자 20자 이내입니다." };
+    if (!d.name) return { id: "ieName", msg: "품목명을 입력하세요." };
+    if (d.name.length > 120) return { id: "ieName", msg: "품목명은 120자 이내입니다." };
+    var nums = [["ieUnitPrice", d.unitPrice], ["iePrice", d.price], ["ieCost", d.cost], ["ieDensity", d.density], ["ieSizeUnit", d.sizeUnit]];
+    for (var i = 0; i < nums.length; i++) {
+      if (nums[i][1] !== "" && (isNaN(Number(nums[i][1])) || Number(nums[i][1]) < 0)) {
+        return { id: nums[i][0], msg: "0 이상 숫자로 입력하세요." };
+      }
+    }
+    var ints = [["ieWidth1", d.width1], ["ieWidth2", d.width2], ["ieJung", d.jung], ["ieWeightUnit", d.weightUnit]];
+    for (var j = 0; j < ints.length; j++) {
+      if (ints[j][1] !== "" && isNaN(Number(ints[j][1]))) {
+        return { id: ints[j][0], msg: "숫자로 입력하세요." };
+      }
+    }
+    return null;
+  }
+
+  async function submitItem(e) {
+    if (e) e.preventDefault();
+    if (PREVIEW) { toast("미리보기 모드입니다. 실제 저장은 로그인 후 가능합니다."); return; }
+    if (!canEdit()) { toast("등록 권한이 없습니다."); return; }
+    var d = readItemForm();
+    var bad = validateItem(d);
+    if (bad) { setItemError(bad.id, bad.msg); toast(bad.msg); return; }
+
+    var btn = $("itemFormSave");
+    btn.disabled = true; btn.textContent = "저장 중…";
+    try {
+      var code = d.code || await nextCode("items", 7);
+      var opts = d.options;
+      if (d.note) opts.MEMO = d.note; else delete opts.MEMO;
+      var payload = {
+        code: code,
+        name: d.name,
+        full_name: d.full || null,
+        legacy_code: d.legacy || null,
+        category: d.cat || null,
+        sub_category: d.sub || null,
+        material_category: d.mat || null,
+        item_type: d.type || null,
+        supplier_id: d.supplier || null,
+        unit: d.unit || null,
+        unit_code: d.unitCode || null,
+        cost_unit: d.costUnit || null,
+        unit_price: numOrNull(d.unitPrice),
+        price: numOrNull(d.price),
+        cost: numOrNull(d.cost),
+        denier: d.denier || null,
+        density: numOrNull(d.density),
+        size_unit: numOrNull(d.sizeUnit),
+        weight_unit: numOrNull(d.weightUnit),
+        spec_width1: intOrNull(d.width1),
+        spec_width2: intOrNull(d.width2),
+        jung: intOrNull(d.jung),
+        is_active: d.active,
+        options: opts
+      };
+      if (state.item.editing) {
+        var up = await state.sb.from("items").update(payload).eq("id", state.item.editing.id);
+        if (up.error) throw up.error;
+        toast("품목을 수정했습니다 · " + code + " " + d.name);
+      } else {
+        payload.company_id = state.profile.company_id;
+        payload.created_by = state.user ? state.user.id : null;
+        var ins = await state.sb.from("items").insert(payload);
+        if (ins.error) throw ins.error;
+        toast("품목을 등록했습니다 · " + code + " " + d.name);
+      }
+      closeModal("itemEditModal");
+      if ($("itemDetailModal").classList.contains("open")) closeModal("itemDetailModal");
+      state.item.editing = null;
+      state.item.selected = null;
+      await afterItemChange();
+    } catch (err) {
+      if (err && err.code === "23505") {
+        setItemError("ieCode", "이미 등록된 품목코드입니다. 다른 코드를 쓰세요.");
+        toast("이미 등록된 품목코드입니다.");
+      } else {
+        toast(errorText(err));
+      }
+    } finally {
+      btn.disabled = false; btn.textContent = "저장";
+    }
+  }
+
+  async function afterItemChange() {
+    await Promise.all([loadItems(true), loadItemStats(), loadItemCats()]);
+    try { await loadMasters(); } catch (e) {}
+  }
+
+  async function setItemActive(id, active) {
+    try {
+      var up = await state.sb.from("items").update({ is_active: active }).eq("id", id);
+      if (up.error) throw up.error;
+      toast(active ? "사용을 재개했습니다." : "사용중지로 바꿨습니다. 기존 전표·소요량은 그대로 남습니다.");
+      await afterItemChange();
+      if ($("itemDetailModal").classList.contains("open")) {
+        var r = itemFind(id);
+        if (r) openItemDetail(id); else closeModal("itemDetailModal");
+      }
+    } catch (err) { toast(errorText(err)); }
+  }
+
+  async function offerItemDeactivate(r, refs) {
+    var detail = refs && refs.length
+      ? refs.map(function (x) { return x.label + " " + fmtInt(x.count) + "건"; }).join(" · ")
+      : "다른 전표";
+    var ok = await confirmDialog({
+      title: "삭제 대신 사용중지",
+      message: "‘" + r.name + "’은(는) " + detail + "에서 참조 중이라 삭제할 수 없습니다. 대신 ‘사용 중지’로 바꾸면 기존 데이터는 그대로 두고 신규 선택에서만 빠집니다.",
+      confirm: "사용중지",
+      danger: false
+    });
+    if (ok) await setItemActive(r.id, false);
+  }
+
+  async function deleteItem(id) {
+    var r = itemFind(id);
+    if (!r) return;
+    if (!canDelete()) { toast("삭제 권한이 없습니다."); return; }
+    if (PREVIEW) { toast("미리보기 모드입니다. 실제 삭제는 로그인 후 가능합니다."); return; }
+    var refs = await itemReferences(id);
+    var total = refs.reduce(function (n, x) { return n + x.count; }, 0);
+    if (total > 0) { await offerItemDeactivate(r, refs); return; }
+    var ok = await confirmDialog({
+      title: "품목 삭제",
+      message: "‘" + r.name + "’(" + r.code + ") 품목을 DB에서 삭제할까요? 참조하는 전표·소요량이 없어 깨끗이 지워집니다.",
+      confirm: "삭제",
+      danger: true
+    });
+    if (!ok) return;
+    try {
+      var del = await state.sb.from("items").delete().eq("id", id);
+      if (del.error) throw del.error;
+      closeModal("itemDetailModal");
+      state.item.selected = null;
+      toast("품목을 삭제했습니다 · " + r.code + " " + r.name);
+      await afterItemChange();
+    } catch (err) {
+      if (err && err.code === "23503") await offerItemDeactivate(r, refs);
+      else toast(errorText(err));
+    }
+  }
+
+  /* ---------- CSV ---------- */
+  async function exportItemCsv() {
+    var rows = [];
+    if (PREVIEW) {
+      rows = (state.item.preview || []).slice();
+    } else {
+      try {
+        var res = await itemOrder(itemFilters(state.sb.from("items").select("*"))).limit(5000);
+        if (res.error) throw res.error;
+        rows = res.data || [];
+      } catch (err) { toast(errorText(err)); return; }
+    }
+    if (!rows.length) { toast("내보낼 품목이 없습니다."); return; }
+    var head = ["품목코드", "품목명", "정식품명", "구품번", "품목구분", "중분류", "원사중분류", "품목유형", "공급처",
+      "단위", "단위코드", "단가단위", "통당단가", "단가", "원사단가", "SIZING료", "통/고리",
+      "데니어", "밀도", "제직폭1", "제직폭2", "JUNG", "사용여부", "비고", "옵션", "등록일", "수정일"];
+    var lines = [head].concat(rows.map(function (r) {
+      var opts = {};
+      Object.keys(r.options || {}).forEach(function (k) { if (!ITEM_OPT_EXCLUDE[k]) opts[k] = r.options[k]; });
+      var optText = Object.keys(opts).map(function (k) { return k + ":" + opts[k]; }).join(" ");
+      return [r.code, r.name, r.full_name, r.legacy_code, r.category, r.sub_category, r.material_category, r.item_type,
+        itemSupplierName(r.supplier_id), r.unit, r.unit_code, r.cost_unit, r.unit_price, r.price, r.cost,
+        r.size_unit, r.weight_unit, r.denier, r.density, r.spec_width1, r.spec_width2, r.jung,
+        r.is_active === false ? "중지" : "사용", (r.options && r.options.MEMO) || "", optText,
+        fmtDateTime(r.created_at), fmtDateTime(r.updated_at)];
+    }));
+    var csv = "\uFEFF" + lines.map(function (line) { return line.map(csvCell).join(","); }).join("\r\n");
+    var blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "품목목록_" + todayStr().replace(/-/g, "") + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    toast(rows.length + "건을 CSV로 내려받았습니다.");
+  }
+
+  /* ---------- 미리보기 기초코드 ---------- */
+  function previewCodes() {
+    var rows = [], i = 0;
+    DEFAULT_CODES.forEach(function (d) {
+      i++;
+      rows.push({ id: "pc-" + i, group_code: d[0], group_name: d[0], code: d[1], name: d[2], sort_order: d[3], grade: null, is_active: true, extra: {} });
+    });
+    [["거래처구분", "1", "매입처"], ["거래처구분", "2", "매출처"]].forEach(function (d) {
+      i++;
+      rows.push({ id: "pc-" + i, group_code: d[0], group_name: d[0], code: d[1], name: d[2], sort_order: i, grade: null, is_active: true, extra: {} });
+    });
+    i++;
+    rows.push({ id: "pc-x", group_code: "단위", group_name: "단위", code: "BOX", name: "BOX", sort_order: 6, grade: null, is_active: false, extra: {} });
+    return rows;
+  }
+
 
   /* ============================================================
    *  업체관리 (customers)
@@ -2816,20 +4725,25 @@
         var v = String(r.partner_class || "").trim();
         if (v && !seen[v]) { seen[v] = true; list.push(v); }
       });
+      codeOptions("거래처구분").forEach(function (o) {
+        if (!seen[o.code]) { seen[o.code] = true; list.push(o.code); }
+      });
       list.sort(function (a, b) { return a.localeCompare(b, "ko"); });
       state.cust.classes = list;
       buildCustClassOptions(list);
     } catch (e) {}
   }
 
+  function custClassLabel(v) { return codeLabel("거래처구분", v); }
+
   function buildCustClassOptions(list) {
     var cur = state.cust.cls;
     $("cqClass").innerHTML = '<option value="">전체</option>' + list.map(function (v) {
-      return '<option value="' + esc(v) + '">' + esc(v) + '</option>';
+      return '<option value="' + esc(v) + '">' + esc(custClassLabel(v)) + '</option>';
     }).join("");
     $("cqClass").value = cur;
     $("custClassList").innerHTML = list.map(function (v) {
-      return '<option value="' + esc(v) + '"></option>';
+      return '<option value="' + esc(v) + '">' + esc(custClassLabel(v)) + '</option>';
     }).join("");
   }
 
@@ -2865,7 +4779,7 @@
       return '<tr data-cid="' + esc(r.id) + '" tabindex="0">' +
         '<td class="code nowrap">' + esc(r.code) + '</td>' +
         '<td class="name nowrap">' + esc(r.name) + (r.short_name ? '<span class="sub">' + esc(r.short_name) + '</span>' : '') + '</td>' +
-        '<td class="nowrap">' + esc(r.partner_class || "—") + '</td>' +
+        '<td class="nowrap">' + esc(custClassLabel(r.partner_class) || "—") + '</td>' +
         '<td class="nowrap">' + esc(fmtBiz(r.business_id) || "—") + '</td>' +
         '<td class="nowrap">' + esc(r.representative_name || "—") + '</td>' +
         '<td class="nowrap">' + esc(custPhone(r) || "—") + '</td>' +
@@ -2898,7 +4812,7 @@
         '<div class="m-route">' +
           (r.representative_name ? '<span>' + esc(r.representative_name) + '</span>' : '') +
           (r.business_id ? '<span class="arrow">·</span><span>' + esc(fmtBiz(r.business_id)) + '</span>' : '') +
-          (r.partner_class ? '<span class="arrow">·</span><span>구분 ' + esc(r.partner_class) + '</span>' : '') +
+          (r.partner_class ? '<span class="arrow">·</span><span>구분 ' + esc(custClassLabel(r.partner_class)) + '</span>' : '') +
         '</div>' +
         '<div class="m-stats">' +
           (custPhone(r) ? '<span class="chip">☎ <b>' + esc(custPhone(r)) + '</b></span>' : '') +
@@ -2949,7 +4863,7 @@
     $("custDetailCode").textContent = r.code || "—";
     $("custDetailState").textContent = r.is_active === false ? "사용 중지" : "사용 중";
     $("custDetailState").className = "badge " + (r.is_active === false ? "badge-red" : "badge-green");
-    $("custDetailSub").textContent = [r.short_name, r.partner_class ? "구분 " + r.partner_class : "", fmtBiz(r.business_id)].filter(Boolean).join(" · ") || "업체 상세";
+    $("custDetailSub").textContent = [r.short_name, r.partner_class ? "구분 " + custClassLabel(r.partner_class) : "", fmtBiz(r.business_id)].filter(Boolean).join(" · ") || "업체 상세";
 
     var optKeys = r.options && typeof r.options === "object" ? Object.keys(r.options) : [];
     var optText = optKeys.length ? optKeys.map(function (k) { return k + ":" + r.options[k]; }).join("  ·  ") : "";
@@ -2959,7 +4873,7 @@
         kvCell("업체코드", r.code) +
         kvCell("업체명", r.name, "wide") +
         kvCell("약칭", r.short_name) +
-        kvCell("거래처 구분", r.partner_class) +
+        kvCell("거래처 구분", custClassLabel(r.partner_class)) +
         kvCell("사업자번호", fmtBiz(r.business_id)) +
         kvCell("대표자", r.representative_name) +
         kvCell("업태", r.business_category) +
@@ -3376,6 +5290,8 @@
     var text = d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + days[d.getDay()] + ")";
     $("todayLabel").textContent = text;
     $("custToday").textContent = text;
+    $("itemToday").textContent = text;
+    $("codeToday").textContent = text;
   }
 
   /* ============================================================
@@ -3404,7 +5320,8 @@
       var act = b.getAttribute("data-menu");
       $("accountMenu").classList.remove("open");
       if (act === "logout") doLogout();
-      else if (act === "master") openMaster();
+      else if (act === "items") setView("items");
+      else if (act === "codes") setView("codes");
       else if (act === "customers") setView("customers");
       else if (act === "refresh") refreshAll(false);
       else if (act === "seed") seedSamples();
@@ -3476,47 +5393,6 @@
       else $("formCard").scrollIntoView({ behavior: "smooth", block: "start" });
     });
     $("btnFormClose").addEventListener("click", closeForm);
-
-    // 기초코드
-    $("masterModal").addEventListener("click", function (e) {
-      var tab = e.target.closest("[data-tab]");
-      if (tab) {
-        state.master.tab = tab.getAttribute("data-tab");
-        state.master.editing = null;
-        renderMaster();
-        return;
-      }
-      var row = e.target.closest(".master-row[data-id]");
-      if (row) {
-        var kind = row.getAttribute("data-kind");
-        var src = kind === "items" ? state.items : state.customers;
-        var rec = null;
-        for (var i = 0; i < src.length; i++) if (src[i].id === row.getAttribute("data-id")) { rec = src[i]; break; }
-        if (rec) {
-          state.master.editing = { mode: "edit", id: rec.id, name: rec.name, code: rec.code, short_name: rec.short_name, category: rec.category, is_active: rec.is_active };
-          renderMaster();
-          var nm = $("mName"); if (nm) { nm.focus(); nm.select(); }
-        }
-        return;
-      }
-      var act = e.target.closest("[data-act]");
-      if (act && act.getAttribute("data-act") === "cancel-master") {
-        state.master.editing = null;
-        renderMaster();
-      }
-    });
-    $("masterModal").addEventListener("submit", function (e) {
-      if (e.target && e.target.id === "masterForm") { e.preventDefault(); saveMaster(e.target); }
-    });
-    $("masterAdd").addEventListener("click", function () {
-      state.master.editing = { mode: "new", name: "", code: "", short_name: "", category: "원사", is_active: true };
-      renderMaster();
-      var nm = $("mName"); if (nm) nm.focus();
-    });
-    $("masterSearch").addEventListener("input", function () {
-      state.master.q = this.value;
-      renderMaster();
-    });
 
     // 업체관리
     $("custFilterForm").addEventListener("submit", function (e) {
@@ -3610,14 +5486,158 @@
       if (!r) return;
       deleteCustomer(r.id);
     });
-    $("masterModal").addEventListener("click", function (e) {
-      var c = e.target.closest("[data-close]");
-      if (c) closeModal(c.getAttribute("data-close"));
+
+    // 품목관리
+    $("itemFilterForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var c = state.item;
+      c.q = $("iq").value;
+      c.cat = $("iqCat").value;
+      c.active = $("iqActive").value;
+      var s = $("iqSort").value.split(":");
+      c.sort = s[0] || "name";
+      c.dir = s[1] || "asc";
+      c.page = 1;
+      loadItems(false);
+    });
+    $("btnItemReset").addEventListener("click", function () {
+      $("iq").value = "";
+      $("iqCat").value = "";
+      $("iqActive").value = "";
+      $("iqSort").value = "name:asc";
+      state.item.q = ""; state.item.cat = ""; state.item.active = "";
+      state.item.sort = "name"; state.item.dir = "asc"; state.item.page = 1;
+      loadItems(true);
+      if (PREVIEW) renderItems();
+    });
+    $("btnItemRefresh").addEventListener("click", function () {
+      loadItems(false);
+      loadItemStats();
+      loadItemCats();
+    });
+    $("btnItemCsv").addEventListener("click", exportItemCsv);
+    $("btnItemNew").addEventListener("click", function () { openItemEdit(null); });
+
+    Array.prototype.forEach.call(document.querySelectorAll(".item-table th.sortable"), function (th) {
+      th.addEventListener("click", function () {
+        var col = th.getAttribute("data-sort");
+        var c = state.item;
+        if (c.sort === col) c.dir = c.dir === "asc" ? "desc" : "asc";
+        else { c.sort = col; c.dir = "asc"; }
+        c.page = 1;
+        var sel = $("iqSort");
+        var want = col + ":" + c.dir;
+        Array.prototype.forEach.call(sel.options, function (o) { if (o.value === want) sel.value = want; });
+        loadItems(true);
+      });
     });
 
+    function openItemFromTarget(target) {
+      var el = target.closest ? target.closest("[data-iid]") : null;
+      if (el) openItemDetail(el.getAttribute("data-iid"));
+    }
+    $("itemTbody").addEventListener("click", function (e) { openItemFromTarget(e.target); });
+    $("itemTbody").addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openItemFromTarget(e.target); }
+    });
+    $("itemMList").addEventListener("click", function (e) { openItemFromTarget(e.target); });
+    $("itemMList").addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openItemFromTarget(e.target); }
+    });
+
+    $("itemForm").addEventListener("submit", submitItem);
+    $("ieAddOption").addEventListener("click", function () {
+      $("ieOptions").appendChild(itemOptionRow("", ""));
+      $("ieOptEmpty").hidden = true;
+      var rows = $("ieOptions").querySelectorAll(".opt-row");
+      if (rows.length) rows[rows.length - 1].querySelector('[data-iopt="key"]').focus();
+    });
+    $("ieOptions").addEventListener("click", function (e) {
+      var del = e.target.closest('[data-iopt="del"]');
+      if (!del) return;
+      var row = del.closest(".opt-row");
+      if (row) row.remove();
+      $("ieOptEmpty").hidden = $("ieOptions").querySelector(".opt-row") != null;
+    });
+    $("itemDetailEdit").addEventListener("click", function () {
+      var r = state.item.selected;
+      if (!r) return;
+      closeModal("itemDetailModal");
+      openItemEdit(r);
+    });
+    $("itemDetailToggle").addEventListener("click", function () {
+      var r = state.item.selected;
+      if (!r) return;
+      setItemActive(r.id, r.is_active === false);
+    });
+    $("itemDetailDelete").addEventListener("click", function () {
+      var r = state.item.selected;
+      if (!r) return;
+      deleteItem(r.id);
+    });
+
+    // 기초코드
+    $("codeGroupList").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-gcode]");
+      if (!b) return;
+      state.codes.group = b.getAttribute("data-gcode");
+      state.codes.page = 1;
+      renderCodes();
+    });
+    $("cgSearch").addEventListener("input", function () {
+      state.codes.gq = this.value;
+      renderCodes();
+    });
+    $("codeQ").addEventListener("input", function () {
+      state.codes.q = this.value;
+      state.codes.page = 1;
+      renderCodes();
+    });
+    $("codeActive").addEventListener("change", function () {
+      state.codes.active = this.value;
+      state.codes.page = 1;
+      renderCodes();
+    });
+    $("codeSort").addEventListener("change", function () {
+      var s = this.value.split(":");
+      state.codes.sort = s[0] || "sort";
+      state.codes.dir = s[1] || "asc";
+      state.codes.page = 1;
+      renderCodes();
+    });
+    $("btnCodeRefresh").addEventListener("click", function () { loadCodes(false); });
+    $("btnCodeSeed").addEventListener("click", seedDefaultCodes);
+    $("btnCodeNew").addEventListener("click", function () { openCodeEdit(null); });
+    $("btnGroupNew").addEventListener("click", openGroupNew);
+    $("btnGroupRename").addEventListener("click", openGroupRename);
+
+    function openCodeFromTarget(target) {
+      var el = target.closest ? target.closest("[data-ccid]") : null;
+      if (!el) return;
+      var row = codeFind(el.getAttribute("data-ccid"));
+      if (row) openCodeEdit(row);
+    }
+    $("codeTbody").addEventListener("click", function (e) { openCodeFromTarget(e.target); });
+    $("codeTbody").addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var tr = e.target.closest("tr[data-ccid]");
+      if (!tr) return;
+      e.preventDefault();
+      var row = codeFind(tr.getAttribute("data-ccid"));
+      if (row) openCodeEdit(row);
+    });
+    $("codeMList").addEventListener("click", function (e) { openCodeFromTarget(e.target); });
+    $("codeMList").addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCodeFromTarget(e.target); }
+    });
+    $("codeForm").addEventListener("submit", submitCode);
+    $("groupForm").addEventListener("submit", submitGroupName);
+    $("codeFormDelete").addEventListener("click", function () {
+      var ed = state.codes.edit;
+      if (ed && ed.row) deleteCode(ed.row);
+    });
     // 공통 닫기
     Array.prototype.forEach.call(document.querySelectorAll("[data-close]"), function (btn) {
-      if (btn.closest("#masterModal")) return;
       btn.addEventListener("click", function () { closeModal(btn.getAttribute("data-close")); });
     });
     Array.prototype.forEach.call(document.querySelectorAll(".modal"), function (m) {
@@ -3651,12 +5671,20 @@
     state.items = [];
     state.cust.preview = previewCustomers();
     state.cust.classes = ["1", "2", "3", "4"];
+    state.item.preview = previewItems();
+    state.item.cats = ["원사", "원단", "부자재"];
+    state.codes.all = previewCodes();
+    state.codes.loaded = true;
+    buildCodeGroups();
+    state.codes.group = state.codes.groups.length ? state.codes.groups[0].code : "";
     buildCustClassOptions(state.cust.classes);
     showApp();
     applyIdentity();
     render();
     loadCustStats();
     loadCustomers(true);
+    buildItemCatOptions();
+    renderCodes();
     resetForm();
   }
 
