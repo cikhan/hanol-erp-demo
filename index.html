@@ -1310,8 +1310,13 @@
             <option value="code:asc">품목코드 ↑</option>
             <option value="code:desc">품목코드 ↓</option>
             <option value="category:asc">품목구분 ↑</option>
+            <option value="category:desc">품목구분 ↓</option>
             <option value="unit_price:desc">통당단가 ↓</option>
+            <option value="unit_price:asc">통당단가 ↑</option>
             <option value="cost:desc">원사단가 ↓</option>
+            <option value="cost:asc">원사단가 ↑</option>
+            <option value="is_active:desc">사용중지 우선</option>
+            <option value="is_active:asc">사용 중 우선</option>
             <option value="updated_at:desc">최근 수정</option>
           </select>
         </div>
@@ -2102,7 +2107,6 @@
     preview: { label: "화면 미리보기", badge: "관", edit: true, del: true }
   };
   var ROLE_SQL_HINT = "owner/admin: 전체 · manager/staff: 등록·수정 · viewer: 조회";
-
   var state = {
     sb: null,
     user: null,
@@ -2117,7 +2121,6 @@
     selectedId: null,
     loading: false,
     truncated: false,
-    master: { tab: "items", q: "", editing: null },
     cust: {
       rows: [], total: 0, page: 1, size: 20, q: "", cls: "", active: "",
       sort: "name", dir: "asc", classes: [], loaded: false, loading: false,
