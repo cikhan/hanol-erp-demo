@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>한올텍스 임직관리 시스템 · 원사입고 · 빔입고 · 생산등록 · 생지출고·수불 · 업체관리 · 품목관리 · 기초코드</title>
-<meta name="description" content="한올텍스 임직관리 시스템 — 원사입고 등록·조회, 업체(거래처)·품목 마스터와 기초코드 관리 웹·모바일">
+<title>한올텍스 임직관리 시스템 · 원사입고 · 빔입고 · 생산등록 · 생지출고·수불 · 임직료·정산서 · 업체관리 · 품목관리 · 기초코드</title>
+<meta name="description" content="한올텍스 임직관리 시스템 — 원사입고·빔입고·생산·생지출고·수불, 임직료 집계와 정산서 인쇄, 업체(거래처)·품목 마스터·기초코드 관리 웹·모바일">
 <style>
   :root{
     --brand:#1d4ed8;
@@ -879,6 +879,136 @@
     .master-list{padding:10px 14px 4px}
     .btn-block{height:46px}
   }
+
+  /* ============ 임직료 집계 · 정산서 ============ */
+  .kpi-grid.kpi-5{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .settle-filter{
+    display:grid;grid-template-columns:minmax(0,1.5fr) minmax(220px,auto) repeat(4,minmax(104px,auto)) auto;
+    gap:10px;align-items:end;padding:14px 20px;background:#fbfcfe;border-bottom:1px solid var(--line);
+  }
+  .settle-filter[hidden]{display:none}
+  .settle-filter .filter-actions{display:flex;gap:8px}
+  .st-table{min-width:1420px;font-size:12px}
+  .st-table thead th,.st-table tbody td{padding-left:8px;padding-right:8px}
+  .st-table th.sortable{cursor:pointer;user-select:none}
+  .st-table th.sortable:hover{color:#1d4ed8}
+  .st-table th.sortable .arw{opacity:.35;font-size:10px;margin-left:3px}
+  .st-table th.sortable.on{color:#1d4ed8}
+  .st-table th.sortable.on .arw{opacity:1}
+  .st-table td.seq{font-weight:800;color:#1d4ed8;font-variant-numeric:tabular-nums;letter-spacing:.1px}
+  .st-table td.name{font-weight:700;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+  .st-table td.item{color:#3f4c63;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+  .st-table td.money{font-variant-numeric:tabular-nums}
+  .st-table td.money.strong{font-weight:700}
+
+  /* 출고 연계 참고 */
+  .st-link{
+    margin:4px 20px 12px;border:1px solid #dbe6ff;background:#f6f9ff;border-radius:11px;padding:11px 13px;
+  }
+  .st-link-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .st-link-head strong{font-size:12px;font-weight:800;color:#1d4ed8;letter-spacing:-.1px}
+  .st-link-head .sync-note{margin-left:auto;text-align:right}
+  .st-link-body{margin-top:9px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .st-link-body .li{border:1px solid #e2eaff;border-radius:9px;background:#fff;padding:8px 10px;min-width:0}
+  .st-link-body .li dt{font-size:10.5px;font-weight:700;color:#7b8aa0}
+  .st-link-body .li dd{margin:3px 0 0;font-size:13px;font-weight:700;color:#1f2a3d;font-variant-numeric:tabular-nums}
+  .st-link-body .li dd small{font-weight:600;font-size:10.5px;color:#64748b;margin-left:3px}
+  .st-link-body .li dd.zero{color:#b6c1d1}
+  .st-link-actions{margin-top:9px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .st-link-note{font-size:11px;color:#64748b;line-height:1.5}
+  .st-link-empty{margin-top:8px;font-size:11.5px;color:#64748b;line-height:1.55}
+
+  /* 정산서 */
+  .sheet-bar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;padding:14px 20px;background:#fbfcfe;border-bottom:1px solid var(--line)}
+  .sheet-bar .field{min-width:150px}
+  .sheet-bar .field.cust{min-width:250px}
+  .sheet-bar .filter-actions{display:flex;gap:8px;margin-left:auto}
+  .sheet-meta{display:flex;gap:9px;flex-wrap:wrap;padding:13px 20px 0}
+  .sheet-meta .chip{font-size:11.5px}
+  .sheet-empty{padding:44px 20px}
+  #stPrintWrap{
+    background:#eef2f8;padding:18px;display:flex;flex-direction:column;gap:16px;align-items:center;
+    overflow-x:auto;border-top:1px solid var(--line);
+  }
+  #stPrintWrap[hidden]{display:none}
+  .doc{
+    width:min(820px,100%);min-width:700px;background:#fff;border:1px solid #e2e8f2;
+    border-radius:4px;box-shadow:0 12px 34px -26px rgba(15,35,70,.6);padding:34px 38px;
+    color:#101828;font-size:12.5px;line-height:1.55
+  }
+  .doc-cover{display:flex;flex-direction:column;gap:22px;padding-top:52px;padding-bottom:44px}
+  .doc-title{text-align:center;font-size:38px;font-weight:800;letter-spacing:14px;padding-bottom:10px;border-bottom:3px solid #101828;margin:0 60px}
+  .doc-to{font-size:17px;font-weight:700;margin-top:14px}
+  .doc-amount{font-size:14px;border-bottom:1px solid #101828;padding-bottom:6px}
+  .doc-money{width:260px;border-collapse:collapse;margin-top:2px}
+  .doc-money th,.doc-money td{padding:4px 0;font-size:13px;text-align:left}
+  .doc-money th{width:96px;font-weight:600;color:#475467}
+  .doc-money td{font-weight:700;border-bottom:1px solid #101828}
+  .doc-say{text-align:center;font-size:13.5px;margin-top:16px}
+  .doc-date{text-align:center;font-size:13.5px;margin-top:8px;letter-spacing:1px}
+  .doc-issuer{width:100%;border-collapse:collapse;margin-top:8px}
+  .doc-issuer th,.doc-issuer td{padding:4px 0;font-size:12.5px;text-align:left;vertical-align:top}
+  .doc-issuer th{width:96px;font-weight:600;color:#475467}
+  .doc-issuer td{font-weight:600}
+  .doc-bank{font-size:12px;color:#344054;border-top:1px solid #d0d5dd;padding-top:8px;margin-top:6px}
+  .doc-head{text-align:center;border-bottom:2px solid #101828;padding-bottom:8px;margin-bottom:12px}
+  .doc-head h3{font-size:21px;font-weight:800;letter-spacing:4px}
+  .doc-head p{margin-top:5px;font-size:12px;color:#344054}
+  .doc-sub{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:11.5px;color:#344054;margin-bottom:10px}
+  .doc-sub b{font-weight:700;color:#101828}
+  .doc-sec{font-size:12.5px;font-weight:800;margin:14px 0 6px;padding-left:7px;border-left:3px solid #1d4ed8}
+  .doc-sec.dim{border-left-color:#98a2b3;color:#475467}
+  .doc-table{width:100%;border-collapse:collapse;font-size:11.5px}
+  .doc-table th,.doc-table td{border:1px solid #98a2b3;padding:4px 6px;vertical-align:middle}
+  .doc-table th{background:#f2f4f7;font-weight:700;text-align:center;font-size:11px;color:#344054}
+  .doc-table td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .doc-table td.c{text-align:center}
+  .doc-table tfoot td{background:#f8fafc;font-weight:800}
+  .doc-table tr.none td{color:#98a2b3;text-align:center;padding:10px 0}
+  .doc-note{font-size:10.5px;color:#667085;margin-top:5px;line-height:1.5}
+  .doc-foot{display:flex;justify-content:space-between;font-size:10.5px;color:#667085;margin-top:16px;border-top:1px solid #d0d5dd;padding-top:6px}
+
+  @media (max-width:1200px){
+    .kpi-grid.kpi-5{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .settle-filter{grid-template-columns:minmax(0,1.2fr) minmax(200px,auto) repeat(3,minmax(100px,auto));row-gap:9px}
+    .settle-filter .filter-actions{grid-column:1/-1;justify-content:flex-end}
+    .st-link-body{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:900px){
+    .kpi-grid.kpi-5{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .settle-filter{grid-template-columns:1fr 1fr;padding:12px 14px;gap:9px}
+    .settle-filter .field.search,.settle-filter .field.period{grid-column:1/-1}
+    .settle-filter .filter-actions{grid-column:1/-1}
+    .settle-filter .filter-actions .btn{flex:1}
+    .st-link{margin:4px 14px 12px}
+    .st-link-body{grid-template-columns:1fr}
+    .sheet-bar{padding:12px 14px}
+    .sheet-bar .field,.sheet-bar .field.cust{width:100%;min-width:0}
+    .sheet-bar .filter-actions{width:100%;margin-left:0}
+    .sheet-bar .filter-actions .btn{flex:1}
+    #stPrintWrap{padding:10px}
+    .doc{min-width:660px;padding:22px 24px}
+    .doc-title{font-size:30px;letter-spacing:9px;margin:0 20px}
+  }
+
+  @media print{
+    @page{size:A4 portrait;margin:13mm}
+    html,body{background:#fff !important}
+    .app-header,.app-nav,.account-menu,.fab,.toast,.modal,.no-print{display:none !important}
+    .app-main{max-width:none !important;padding:0 !important;margin:0 !important}
+    #viewSettle > *:not(#stPrintWrap){display:none !important}
+    #stPrintWrap{display:block !important;border:0 !important;background:#fff !important;padding:0 !important;overflow:visible !important}
+    .doc{
+      width:100% !important;min-width:0 !important;border:0 !important;box-shadow:none !important;
+      border-radius:0 !important;padding:0 !important;margin:0 !important;
+      page-break-after:always;break-after:page;
+    }
+    .doc:last-child{page-break-after:auto;break-after:auto}
+    .doc-table thead{display:table-header-group}
+    .doc-table tr{page-break-inside:avoid;break-inside:avoid}
+    .doc-sec{page-break-after:avoid;break-after:avoid}
+    .doc-cover{padding-top:40px}
+  }
 </style>
 </head>
 <body>
@@ -961,7 +1091,7 @@
       <button type="button" class="nav-item" data-view="codes">기초코드</button>
       <button type="button" class="nav-item" data-view="production">생산등록</button>
       <button type="button" class="nav-item" data-view="fabric">생지출고</button>
-      <span class="nav-soon">임직료</span>
+      <button type="button" class="nav-item" data-view="settle">임직료</button>
     </nav>
     <div class="account-menu" id="accountMenu">
       <div class="account-head">
@@ -972,6 +1102,7 @@
       <button type="button" data-menu="beam">빔입고</button>
       <button type="button" data-menu="production">생산등록</button>
       <button type="button" data-menu="fabric">생지출고·수불</button>
+      <button type="button" data-menu="settle">임직료·정산서</button>
       <button type="button" data-menu="items">품목관리</button>
       <button type="button" data-menu="codes">기초코드 관리</button>
       <button type="button" data-menu="refresh">DB에서 새로고침</button>
@@ -1859,6 +1990,200 @@
     </section>
   </main>
 
+  <!-- ================= 임직료 · 정산서 ================= -->
+  <main class="app-main" id="viewSettle" hidden>
+    <div class="page-intro no-print">
+      <div>
+        <h2>임직료 집계 · 정산서</h2>
+        <p>월 임가공료를 품목별로 집계하고, 거래처별 정산서를 인쇄하거나 PDF로 저장합니다.</p>
+      </div>
+      <span class="today-chip" id="settleToday">오늘</span>
+    </div>
+
+    <section class="kpi-grid kpi-5 no-print" aria-label="임직료 집계 요약">
+      <div class="kpi">
+        <div class="kpi-icon blue" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">총 건수</div>
+          <div class="kpi-value" id="stKpiCount">0<small>건</small></div>
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon violet" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v10H4z"/><path d="M4 11h16M9 7v10M15 7v10"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">총 수량</div>
+          <div class="kpi-value" id="stKpiQty">0<small>YDS</small></div>
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon teal" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 7h7.5a2.5 2.5 0 0 1 0 5H9.5a2.5 2.5 0 0 0 0 5H17"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">공급가액</div>
+          <div class="kpi-value" id="stKpiAmount">0<small>원</small></div>
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon amber" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18M3 14h18M6 6h12a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3Z"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">부가세</div>
+          <div class="kpi-value" id="stKpiTax">0<small>원</small></div>
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon blue" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">총금액</div>
+          <div class="kpi-value" id="stKpiTotal">0<small>원</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card no-print">
+      <div class="card-head">
+        <div class="tabs" id="stTabs" role="tablist" aria-label="임직료 구분" style="padding:0">
+          <button type="button" class="tab active" id="stTabReg" role="tab" aria-selected="true" data-sttab="reg">임직료 집계</button>
+          <button type="button" class="tab" id="stTabSheet" role="tab" aria-selected="false" data-sttab="sheet">정산서 · 인쇄</button>
+        </div>
+        <span class="badge badge-gray" id="stCountBadge">0건</span>
+        <div class="spacer"></div>
+        <span class="sync-note" id="stSync"></span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnStRefresh" title="DB에서 다시 조회">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          새로고침
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnStCsv">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          CSV
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnStNew">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          신규 집계
+        </button>
+      </div>
+
+      <form class="settle-filter" id="stFilterForm" autocomplete="off">
+        <div class="field search">
+          <label for="stq">통합검색</label>
+          <input class="input" id="stq" type="search" placeholder="일련번호 · 계산서번호 · 거래처명 · 품명 · 비고">
+        </div>
+        <div class="field period">
+          <label for="stFrom">정산일</label>
+          <div class="range">
+            <input class="input" id="stFrom" type="date" aria-label="정산일 시작">
+            <span class="tilde">~</span>
+            <input class="input" id="stTo" type="date" aria-label="정산일 종료">
+          </div>
+        </div>
+        <div class="field">
+          <label for="stCust">거래처</label>
+          <select class="input" id="stCust"><option value="">전체</option></select>
+        </div>
+        <div class="field">
+          <label for="stItem">생지품목</label>
+          <select class="input" id="stItem"><option value="">전체</option></select>
+        </div>
+        <div class="field">
+          <label for="stGubun">구분</label>
+          <select class="input" id="stGubun"><option value="">전체</option></select>
+        </div>
+        <div class="field">
+          <label for="stSort">정렬</label>
+          <select class="input" id="stSort">
+            <option value="slip_date:desc">정산일 ↓</option>
+            <option value="slip_date:asc">정산일 ↑</option>
+            <option value="seq_no:asc">일련번호 ↑</option>
+            <option value="total_amount:desc">총금액 ↓</option>
+            <option value="amount:desc">공급가액 ↓</option>
+            <option value="qty:desc">수량 ↓</option>
+            <option value="invoice_date:desc">발행일 ↓</option>
+            <option value="updated_at:desc">최근 수정</option>
+          </select>
+        </div>
+        <div class="filter-actions">
+          <button type="submit" class="btn btn-primary" id="btnStSearch">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+            조회
+          </button>
+          <button type="button" class="btn btn-secondary" id="btnStReset">초기화</button>
+        </div>
+      </form>
+
+      <div class="table-wrap" id="stTableWrap">
+        <table class="data-table st-table" id="stTable">
+          <thead>
+            <tr>
+              <th scope="col" class="sortable" data-sort="slip_date">정산일<span class="arw">↕</span></th>
+              <th scope="col" class="sortable" data-sort="seq_no">일련번호<span class="arw">↕</span></th>
+              <th scope="col">거래처</th>
+              <th scope="col">생지품목</th>
+              <th scope="col" class="sortable num" data-sort="qty">수량<span class="arw">↕</span></th>
+              <th scope="col" class="sortable num" data-sort="cost_amount">밀도<span class="arw">↕</span></th>
+              <th scope="col" class="sortable num" data-sort="unit_price">단가<span class="arw">↕</span></th>
+              <th scope="col" class="sortable num" data-sort="amount">공급가액<span class="arw">↕</span></th>
+              <th scope="col" class="sortable num" data-sort="tax_amount">부가세<span class="arw">↕</span></th>
+              <th scope="col" class="sortable num" data-sort="total_amount">총금액<span class="arw">↕</span></th>
+              <th scope="col" class="sortable" data-sort="start_date">정산기간<span class="arw">↕</span></th>
+              <th scope="col">계산서</th>
+              <th scope="col" class="sortable" data-sort="invoice_date">발행일<span class="arw">↕</span></th>
+              <th scope="col">구분</th>
+              <th scope="col">비고</th>
+            </tr>
+          </thead>
+          <tbody id="stTbody"></tbody>
+        </table>
+      </div>
+      <div class="m-list" id="stMList"></div>
+      <div class="pager" id="stPager"></div>
+
+      <div id="stSheetPanel" hidden>
+        <form class="sheet-bar" id="stSheetForm" autocomplete="off">
+          <div class="field cust">
+            <label for="shCust">거래처 <span class="req">*</span></label>
+            <select class="input" id="shCust"><option value="">— 거래처 선택 —</option></select>
+          </div>
+          <div class="field">
+            <label for="shFrom">정산기간</label>
+            <div class="range">
+              <input class="input" id="shFrom" type="date" aria-label="정산기간 시작">
+              <span class="tilde">~</span>
+              <input class="input" id="shTo" type="date" aria-label="정산기간 종료">
+            </div>
+          </div>
+          <div class="filter-actions">
+            <button type="submit" class="btn btn-primary" id="btnShBuild">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+              정산서 만들기
+            </button>
+            <button type="button" class="btn btn-secondary" id="btnShPrint">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/><path d="M6 14h12v7H6z"/></svg>
+              인쇄 · PDF
+            </button>
+          </div>
+        </form>
+        <div class="sheet-meta" id="stSheetInfo"></div>
+        <div class="empty-state sheet-empty" id="stSheetEmpty">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+          <strong>정산서를 만들 거래처와 기간을 선택하세요</strong>
+          <span>임직료 집계 내역과 생지 출고·소요량을 모아 청구서와 정산서(표지·내역)를 만듭니다.</span>
+        </div>
+      </div>
+    </section>
+
+    <div id="stPrintWrap" hidden>
+      <div id="stPrint"></div>
+    </div>
+  </main>
+
   <!-- ================= 업체관리 ================= -->
   <main class="app-main" id="viewCustomers" hidden>
     <div class="page-intro">
@@ -2707,6 +3032,212 @@
   </div>
 </div>
 
+<!-- 임직료 집계 상세 -->
+<div class="modal" id="stDetailModal" aria-hidden="true">
+  <div class="modal-card modal-xl modal-x" role="dialog" aria-modal="true" aria-labelledby="stDetailTitle">
+    <div class="modal-head-line">
+      <div class="mh-main">
+        <h3 id="stDetailTitle">임직료 집계 상세</h3>
+        <p id="stDetailSub"></p>
+      </div>
+      <button type="button" class="icon-btn" data-close="stDetailModal" aria-label="닫기">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="detail-scroll" id="stDetailBody"></div>
+    <div class="modal-foot cust-foot">
+      <button type="button" class="btn btn-secondary" id="stDetailSheet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+        이 거래처 정산서
+      </button>
+      <div class="spacer"></div>
+      <button type="button" class="btn btn-danger" id="stDetailDelete">삭제</button>
+      <button type="button" class="btn btn-primary" id="stDetailEdit">수정</button>
+    </div>
+  </div>
+</div>
+
+<!-- 임직료 집계 등록·수정 -->
+<div class="modal" id="stEditModal" aria-hidden="true">
+  <div class="modal-card modal-xl modal-x" role="dialog" aria-modal="true" aria-labelledby="stEditTitle">
+    <div class="modal-head-line">
+      <div class="mh-main">
+        <h3 id="stEditTitle">신규 임직료 집계</h3>
+        <p id="stEditSub">정산일 + 일련번호가 같은 회사 안에서 중복될 수 없습니다.</p>
+      </div>
+      <button type="button" class="icon-btn" data-close="stEditModal" aria-label="닫기">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="stForm" novalidate autocomplete="off" class="modal-x" style="min-height:0">
+      <div class="detail-scroll" id="stFormScroll">
+        <div class="form-section">
+          <h4>전표 정보</h4>
+          <div class="form-grid cols-3">
+            <div class="field">
+              <label for="sdDate">정산일 <span class="req">*</span></label>
+              <input class="input" id="sdDate" type="date" required>
+              <p class="field-hint" data-sterr="sdDate">원본 DAT — 정산(청구)일</p>
+            </div>
+            <div class="field">
+              <label for="sdSeq">일련번호</label>
+              <input class="input" id="sdSeq" maxlength="20" placeholder="비우면 YYMM-0001 자동">
+              <p class="field-hint" data-sterr="sdSeq">원본 SEQN_NUMB — 정산일과 함께 중복 확인</p>
+            </div>
+            <div class="field">
+              <label for="sdCust">거래처 <span class="req">*</span></label>
+              <select class="input" id="sdCust"><option value="">— 거래처 선택 —</option></select>
+              <p class="field-hint" data-sterr="sdCust">원본 CUST_CODE — 정산서·출고 연계 기준</p>
+            </div>
+            <div class="field">
+              <label for="sdGubun">구분</label>
+              <input class="input" id="sdGubun" maxlength="20" list="settleGubunList" placeholder="예) 1. 청구">
+              <p class="field-hint">원본 JKEY — 예) 1. 청구</p>
+            </div>
+            <div class="field span-2">
+              <label for="sdTmp">임시값 (tmp_Memo)</label>
+              <input class="input" id="sdTmp" maxlength="1" placeholder="원본 1자 임시값">
+              <p class="field-hint">원본 tmp_Memo — 화면에서는 쓰지 않는 값입니다</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="st-link" id="sdLinkBox">
+          <div class="st-link-head">
+            <strong>출고 연계 참고</strong>
+            <span class="sync-note" id="sdLinkNote">거래처와 정산기간을 정하면 해당 기간 생지 출고를 조회합니다.</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnSdLink">출고 다시 조회</button>
+          </div>
+          <div class="st-link-body" id="sdLinkBody"></div>
+          <div class="st-link-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnSdFillQty" disabled>출고 수량 채우기</button>
+            <span class="st-link-note">참고값은 저장되지 않습니다. 확인 후 직접 입력하세요.</span>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h4>품목 · 수량</h4>
+          <div class="form-grid cols-3">
+            <div class="field span-2">
+              <label for="sdItem">생지품목</label>
+              <select class="input" id="sdItem"><option value="">— 품목 선택 —</option></select>
+              <p class="field-hint" data-sterr="sdItem">원본 IPUM_CODE</p>
+            </div>
+            <div class="field">
+              <label for="sdQty">수량 (YDS)</label>
+              <div class="input-unit">
+                <input class="input" id="sdQty" type="number" min="0" step="1" inputmode="numeric" placeholder="0">
+                <span>YDS</span>
+              </div>
+              <p class="field-hint" data-sterr="sdQty">원본 QTY (VDS)</p>
+            </div>
+            <div class="field">
+              <label for="sdUnitPrice">단가</label>
+              <div class="input-unit">
+                <input class="input" id="sdUnitPrice" type="number" step="0.01" inputmode="decimal" placeholder="0.00">
+                <span>원</span>
+              </div>
+              <p class="field-hint" data-sterr="sdUnitPrice">원본 UNT</p>
+            </div>
+            <div class="field">
+              <label for="sdDensity">밀도 (MIL)</label>
+              <input class="input" id="sdDensity" type="number" step="0.01" inputmode="decimal" placeholder="0.00">
+              <p class="field-hint">원본 MIL — 정산서 밀도 열</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h4>금액</h4>
+          <div class="form-grid cols-3">
+            <div class="field">
+              <label for="sdAmount">공급가액</label>
+              <div class="input-unit">
+                <input class="input" id="sdAmount" type="number" step="0.01" inputmode="decimal" placeholder="0">
+                <span>원</span>
+              </div>
+              <p class="field-hint" data-sterr="sdAmount">원본 AMT</p>
+            </div>
+            <div class="field">
+              <label for="sdTax">부가세</label>
+              <div class="input-unit">
+                <input class="input" id="sdTax" type="number" step="0.01" inputmode="decimal" placeholder="0">
+                <span>원</span>
+              </div>
+              <p class="field-hint" data-sterr="sdTax">원본 TAXAMT — 자동 계산하지 않습니다</p>
+            </div>
+            <div class="field">
+              <label for="sdTotal">총금액</label>
+              <div class="input-unit">
+                <input class="input" id="sdTotal" type="number" step="0.01" inputmode="decimal" placeholder="0">
+                <span>원</span>
+              </div>
+              <p class="field-hint" data-sterr="sdTotal">원본 TUNT — 비우면 정산서에서 공급가액+부가세</p>
+            </div>
+          </div>
+          <div class="opt-head" style="margin:2px 0 10px">
+            <span class="st-link-note" id="sdCalcNote">단가와 수량으로 계산한 값은 저장 전에 확인하세요.</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnSdCalcAmount">금액 계산 (단가×수량, 부가세 10%)</button>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h4>정산기간 · 계산서</h4>
+          <div class="form-grid cols-3">
+            <div class="field">
+              <label for="sdStart">정산기간 시작</label>
+              <input class="input" id="sdStart" type="date">
+              <p class="field-hint">원본 SDAT</p>
+            </div>
+            <div class="field">
+              <label for="sdEnd">정산기간 종료</label>
+              <input class="input" id="sdEnd" type="date">
+              <p class="field-hint">원본 EDAT</p>
+            </div>
+            <div class="field">
+              <label for="sdInvDate">계산서 발행일</label>
+              <input class="input" id="sdInvDate" type="date">
+              <p class="field-hint">원본 MNO_DAT</p>
+            </div>
+            <div class="field">
+              <label for="sdInv1">계산서번호 1</label>
+              <input class="input" id="sdInv1" maxlength="40" placeholder="원본 MNO1">
+              <p class="field-hint"></p>
+            </div>
+            <div class="field">
+              <label for="sdInv2">계산서번호 2</label>
+              <input class="input" id="sdInv2" maxlength="40" placeholder="원본 MNO2">
+              <p class="field-hint"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h4>비고 · 메모</h4>
+          <div class="form-grid cols-2">
+            <div class="field">
+              <label for="sdNote">비고</label>
+              <input class="input" id="sdNote" maxlength="120" placeholder="원본 ETC">
+              <p class="field-hint"></p>
+            </div>
+            <div class="field">
+              <label for="sdMemo">메모</label>
+              <input class="input" id="sdMemo" maxlength="200" placeholder="원본 MEMO">
+              <p class="field-hint"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot cust-foot">
+        <span class="sync-note" id="stFormNote"></span>
+        <div class="spacer"></div>
+        <button type="button" class="btn btn-secondary" data-close="stEditModal">취소</button>
+        <button type="submit" class="btn btn-primary" id="stFormSave">저장</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div class="modal" id="confirmModal" aria-hidden="true">
   <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
     <div class="modal-head">
@@ -3536,6 +4067,7 @@
 <datalist id="prodItemList"></datalist>
 <datalist id="prodGubunList"></datalist>
 <datalist id="fabLotList"></datalist>
+<datalist id="settleGubunList"></datalist>
 <datalist id="custClassList"></datalist>
 <datalist id="custOptKeys"></datalist>
 <datalist id="itemSubList"></datalist>
@@ -3643,7 +4175,22 @@
       previewOut: [],
       previewBal: []
     },
-    supplierCache: {}
+    supplierCache: {},
+    settle: {
+      tab: "reg",
+      ready: false,
+      reg: {
+        rows: [], total: 0, page: 1, size: 20, sort: "slip_date", dir: "desc",
+        loaded: false, loading: false, selected: null, editing: null, sums: null
+      },
+      q: "", from: "", to: "", customer: "", item: "", gubun: "", gubuns: [],
+      link: null, linkToken: 0,
+      sheet: {
+        customer: "", from: "", to: "", rows: [], outRows: [], consRows: [],
+        built: false, company: null
+      },
+      previewRows: []
+    }
   };
 
   /* ============================================================
@@ -3724,6 +4271,7 @@
     beam: "경사빔 입고 · 빔입고 관리",
     production: "직조 생산일보 · 생산등록",
     fabric: "생지 출고 · 수불/재고",
+    settle: "임직료 집계 · 정산서",
     customers: "거래처 마스터 · 업체관리",
     items: "품목 마스터 · 품목관리",
     codes: "공통코드 · 기초코드"
@@ -3731,11 +4279,12 @@
   function viewSubtitle() { return VIEW_SUBTITLE[state.view] || VIEW_SUBTITLE.yarn; }
 
   function setView(v) {
-    state.view = (v === "beam" || v === "production" || v === "fabric" || v === "customers" || v === "items" || v === "codes") ? v : "yarn";
+    state.view = (v === "beam" || v === "production" || v === "fabric" || v === "settle" || v === "customers" || v === "items" || v === "codes") ? v : "yarn";
     $("viewYarn").hidden = state.view !== "yarn";
     $("viewBeam").hidden = state.view !== "beam";
     $("viewProduction").hidden = state.view !== "production";
     $("viewFabric").hidden = state.view !== "fabric";
+    $("viewSettle").hidden = state.view !== "settle";
     $("viewCustomers").hidden = state.view !== "customers";
     $("viewItems").hidden = state.view !== "items";
     $("viewCodes").hidden = state.view !== "codes";
@@ -3757,6 +4306,10 @@
     if (state.view === "fabric") {
       initFabScreen();
       if (!state.fabric.out.loaded) loadFabOut(true);
+    }
+    if (state.view === "settle") {
+      initSettleScreen();
+      if (!state.settle.reg.loaded) loadSettleReg(true);
     }
     if (state.view === "customers" && !state.cust.loaded) {
       loadCustomers(true);
@@ -3911,6 +4464,16 @@
     state.fabric.editSlip = null; state.fabric.lines = []; state.fabric.removed = [];
     state.codes.all = []; state.codes.groups = []; state.codes.loaded = false;
     state.codes.group = ""; state.codes.edit = null; state.codes.groupEdit = null;
+    state.settle.tab = "reg"; state.settle.ready = false;
+    state.settle.reg.rows = []; state.settle.reg.total = 0; state.settle.reg.page = 1;
+    state.settle.reg.loaded = false; state.settle.reg.selected = null; state.settle.reg.editing = null;
+    state.settle.reg.sums = null;
+    state.settle.q = ""; state.settle.from = ""; state.settle.to = "";
+    state.settle.customer = ""; state.settle.item = ""; state.settle.gubun = "";
+    state.settle.link = null; state.settle.gubuns = [];
+    state.settle.sheet.customer = ""; state.settle.sheet.from = ""; state.settle.sheet.to = "";
+    state.settle.sheet.rows = []; state.settle.sheet.outRows = []; state.settle.sheet.consRows = [];
+    state.settle.sheet.built = false; state.settle.sheet.company = null;
     state.supplierCache = {};
     state.view = "yarn";
     $("accountMenu").classList.remove("open");
@@ -10640,6 +11203,1185 @@
   }
 
   /* ============================================================
+   *  임직료 집계 · 정산서 (monthly_settlements)
+   * ============================================================ */
+  var ST_SORTS = {
+    slip_date: 1, seq_no: 1, qty: 1, cost_amount: 1, unit_price: 1,
+    amount: 1, tax_amount: 1, total_amount: 1, start_date: 1, invoice_date: 1, updated_at: 1
+  };
+  var ST_CAP = 20000;
+  var ST_LINK_CAP = 5000;
+
+  function stRowTotal(r) {
+    if (r.total_amount != null) return Number(r.total_amount);
+    if (r.amount == null && r.tax_amount == null) return null;
+    return (Number(r.amount) || 0) + (Number(r.tax_amount) || 0);
+  }
+  function stMoney(v) {
+    if (v == null || v === "") return "—";
+    return fmtMoney(v);
+  }
+  function stNum2(v) {
+    if (v == null || v === "") return "—";
+    var n = Number(v);
+    if (isNaN(n)) return String(v);
+    return n.toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function stCustName(id) { return beamCustName(id); }
+  function stItemName(id) { return beamItemName(id); }
+  function stPeriod(r) {
+    var a = String(r.start_date || "").slice(0, 10), b = String(r.end_date || "").slice(0, 10);
+    if (!a && !b) return "";
+    return (a || "—") + " ~ " + (b || "—");
+  }
+  function stGubunLabel(v) {
+    var raw = String(v == null ? "" : v).trim();
+    if (!raw) return "";
+    return codeLabel("청구구분", raw);
+  }
+  function stDateKo(d) {
+    var s = String(d || "");
+    var p = s.slice(0, 10).split("-");
+    if (p.length < 3 || !p[0]) return "—";
+    return p[0] + "년 " + p[1] + "월 " + p[2] + "일";
+  }
+  function stMonthStart(d) {
+    var x = d ? new Date(d) : new Date();
+    return x.getFullYear() + "-" + pad(x.getMonth() + 1, 2) + "-01";
+  }
+  function stMonthEnd(d) {
+    var x = d ? new Date(d) : new Date();
+    var last = new Date(x.getFullYear(), x.getMonth() + 1, 0);
+    return last.getFullYear() + "-" + pad(last.getMonth() + 1, 2) + "-" + pad(last.getDate(), 2);
+  }
+  function stHasTerms() {
+    var c = state.settle;
+    return !!(c.q || c.from || c.to || c.customer || c.item || c.gubun);
+  }
+
+  /* ---------- 선택지 ---------- */
+  function stFillCust(el, cur, blank) {
+    if (!el) return;
+    var pool = state.customers.length ? state.customers : (state.cust.preview || []);
+    var html = '<option value="">' + esc(blank || "전체") + '</option>';
+    var found = !cur;
+    pool.slice().sort(function (a, b) {
+      return String(a.name || "").localeCompare(String(b.name || ""), "ko");
+    }).forEach(function (c) {
+      if (c.id === cur) found = true;
+      html += '<option value="' + esc(c.id) + '">' + esc(c.name) + (c.code ? " (" + esc(c.code) + ")" : "") + '</option>';
+    });
+    if (!found) html += '<option value="' + esc(cur) + '">(거래처 정보 없음)</option>';
+    el.innerHTML = html;
+    el.value = cur || "";
+  }
+  function stFillItem(el, cur, blank) {
+    if (!el) return;
+    var html = '<option value="">' + esc(blank || "전체") + '</option>';
+    var found = !cur;
+    state.items.slice().sort(function (a, b) {
+      return String(a.name || "").localeCompare(String(b.name || ""), "ko");
+    }).forEach(function (it) {
+      if (it.id === cur) found = true;
+      html += '<option value="' + esc(it.id) + '">' + esc(it.name) + (it.category ? " · " + esc(it.category) : "") + '</option>';
+    });
+    if (!found) html += '<option value="' + esc(cur) + '">(품목 정보 없음)</option>';
+    el.innerHTML = html;
+    el.value = cur || "";
+  }
+  function stFillGubunSelect() {
+    var el = $("stGubun");
+    if (!el) return;
+    var cur = state.settle.gubun || el.value || "";
+    var seen = {}, html = '<option value="">전체</option>';
+    (state.settle.gubuns || []).forEach(function (v) {
+      if (seen[v]) return;
+      seen[v] = 1;
+      html += '<option value="' + esc(v) + '">' + esc(v) + '</option>';
+    });
+    if (cur && !seen[cur]) html += '<option value="' + esc(cur) + '">' + esc(cur) + '</option>';
+    el.innerHTML = html;
+    el.value = cur;
+  }
+  function stFillGubunList() {
+    var el = $("settleGubunList");
+    if (!el) return;
+    el.innerHTML = (state.settle.gubuns || []).map(function (v) {
+      return '<option value="' + esc(v) + '"></option>';
+    }).join("");
+  }
+  function stSetSelect(el, value, fallback) {
+    if (!el) return;
+    var ok = false;
+    Array.prototype.forEach.call(el.options, function (o) { if (o.value === value) ok = true; });
+    el.value = ok ? value : fallback;
+  }
+
+  /* ---------- 미리보기 샘플 ---------- */
+  function previewSettlements() {
+    var base = {
+      created_at: "2025-08-01T10:12:00+09:00", updated_at: "2025-08-02T09:00:00+09:00",
+      start_date: "2025-07-01", end_date: "2025-07-31", invoice_no1: "20250731-0001",
+      invoice_no2: "", invoice_date: "2025-07-31", billing_key: "1. 청구",
+      tmp_memo: "", memo: "", note: ""
+    };
+    return [
+      { id: "pst-1", slip_date: "2025-07-31", seq_no: "2507-05901", customer_id: "pv-1", product_item_id: "pi-8", unit_price: 0, qty: 0, amount: 72000, tax_amount: 7200, total_amount: 79200, cost_amount: 0, note: "운임비" },
+      { id: "pst-2", slip_date: "2025-07-31", seq_no: "2507-05902", customer_id: "pv-1", product_item_id: "pi-8", unit_price: 0, qty: 0, amount: 69000, tax_amount: 6900, total_amount: 75900, cost_amount: 90, note: "연경료" },
+      { id: "pst-3", slip_date: "2025-07-31", seq_no: "2507-05903", customer_id: "pv-1", product_item_id: "pi-8", unit_price: 540, qty: 2804, amount: 1514160, tax_amount: 151416, total_amount: 1665576, cost_amount: 90 },
+      { id: "pst-4", slip_date: "2025-07-31", seq_no: "2507-05904", customer_id: "pv-1", product_item_id: "pi-9", unit_price: 576, qty: 2767, amount: 1593732, tax_amount: 159379, total_amount: 1753171, cost_amount: 96 },
+      { id: "pst-5", slip_date: "2025-07-31", seq_no: "2507-05905", customer_id: "pv-2", product_item_id: "pi-9", unit_price: 520, qty: 1640, amount: 852800, tax_amount: 85280, total_amount: 938080, cost_amount: 88, note: "8월분 선청구" }
+    ].map(function (r) { return Object.assign({}, base, r); });
+  }
+  function previewSettleList() {
+    var c = state.settle;
+    var t = String(c.q || "").trim().toLowerCase();
+    var list = (c.previewRows || []).filter(function (r) {
+      if (c.customer && r.customer_id !== c.customer) return false;
+      if (c.item && r.product_item_id !== c.item) return false;
+      if (c.gubun && String(r.billing_key || "") !== c.gubun) return false;
+      if (c.from && r.slip_date < c.from) return false;
+      if (c.to && r.slip_date > c.to) return false;
+      if (!t) return true;
+      var hay = [r.seq_no, r.invoice_no1, r.invoice_no2, r.note, r.memo,
+        stCustName(r.customer_id), stItemName(r.product_item_id)].join(" ").toLowerCase();
+      return hay.indexOf(t) > -1;
+    });
+    var sort = c.reg.sort, dir = c.reg.dir;
+    list.sort(function (a, b) {
+      var av = a[sort], bv = b[sort];
+      if (av == null) av = "";
+      if (bv == null) bv = "";
+      if (av < bv) return dir === "desc" ? 1 : -1;
+      if (av > bv) return dir === "desc" ? -1 : 1;
+      return String(a.seq_no || "").localeCompare(String(b.seq_no || ""), "ko");
+    });
+    return list;
+  }
+
+  /* ---------- 초기화 ---------- */
+  function initSettleScreen() {
+    var c = state.settle;
+    if (!c.ready) {
+      c.ready = true;
+      if (!c.from && !c.to) { c.from = stMonthStart(); c.to = todayStr(); }
+      $("stFrom").value = c.from || "";
+      $("stTo").value = c.to || "";
+      $("shFrom").value = c.sheet.from || c.from || stMonthStart();
+      $("shTo").value = c.sheet.to || c.to || stMonthEnd();
+      if (!c.sheet.customer) c.sheet.customer = c.customer || "";
+      loadSettleGubuns();
+      loadSettleCompany();
+    }
+    stFillCust($("stCust"), c.customer, "전체");
+    stFillItem($("stItem"), c.item, "전체");
+    stFillGubunSelect();
+    stFillGubunList();
+    stFillCust($("shCust"), c.sheet.customer, "— 거래처 선택 —");
+    stSetSelect($("stSort"), c.reg.sort + ":" + c.reg.dir, "slip_date:desc");
+    renderSettle();
+    renderSettleSheet();
+  }
+
+  async function loadSettleGubuns() {
+    if (PREVIEW) {
+      state.settle.gubuns = ["1. 청구"];
+      stFillGubunSelect();
+      stFillGubunList();
+      return;
+    }
+    try {
+      var res = await state.sb.from("monthly_settlements")
+        .select("billing_key").not("billing_key", "is", null).limit(1000);
+      var seen = {}, list = [];
+      (res.error ? [] : (res.data || [])).forEach(function (r) {
+        var v = String(r.billing_key || "").trim();
+        if (v && !seen[v]) { seen[v] = true; list.push(v); }
+      });
+      list.sort(function (a, b) { return a.localeCompare(b, "ko"); });
+      state.settle.gubuns = list;
+      stFillGubunSelect();
+      stFillGubunList();
+    } catch (e) {}
+  }
+
+  async function loadSettleCompany() {
+    var s = state.settle.sheet;
+    if (PREVIEW || !state.sb || !state.profile) return;
+    if (s.company) return;
+    try {
+      var res = await state.sb.from("companies")
+        .select("name,representative_name,address,business_id,phone,fax,bank_name,bank_account_number,bank_account_holder")
+        .limit(1);
+      if (!res.error && res.data && res.data[0]) s.company = res.data[0];
+    } catch (e) {}
+  }
+
+  /* ---------- 조회 ---------- */
+  function settleFilters(q) {
+    var c = state.settle;
+    if (c.from) q = q.gte("slip_date", c.from);
+    if (c.to) q = q.lte("slip_date", c.to);
+    if (c.customer) q = q.eq("customer_id", c.customer);
+    if (c.item) q = q.eq("product_item_id", c.item);
+    if (c.gubun) q = q.eq("billing_key", c.gubun);
+    var t = custSanitize(c.q);
+    if (t) {
+      var like = "%" + t + "%";
+      var conds = ["seq_no", "invoice_no1", "invoice_no2", "memo", "note"].map(function (f) {
+        return f + ".ilike." + like;
+      });
+      var lt = t.toLowerCase();
+      var cids = state.customers.filter(function (m) {
+        return String(m.name || "").toLowerCase().indexOf(lt) > -1 ||
+          String(m.short_name || "").toLowerCase().indexOf(lt) > -1 ||
+          String(m.code || "").toLowerCase().indexOf(lt) > -1;
+      }).slice(0, 40).map(function (m) { return m.id; });
+      if (cids.length) conds.push("customer_id.in.(" + cids.join(",") + ")");
+      var iids = state.items.filter(function (m) {
+        return String(m.name || "").toLowerCase().indexOf(lt) > -1 ||
+          String(m.code || "").toLowerCase().indexOf(lt) > -1;
+      }).slice(0, 40).map(function (m) { return m.id; });
+      if (iids.length) conds.push("product_item_id.in.(" + iids.join(",") + ")");
+      q = q.or(conds.join(","));
+    }
+    return q;
+  }
+  function settleOrder(q) {
+    var c = state.settle.reg;
+    q = q.order(c.sort, { ascending: c.dir !== "desc", nullsFirst: false });
+    if (c.sort !== "seq_no") q = q.order("seq_no", { ascending: true, nullsFirst: false });
+    return q;
+  }
+
+  async function loadSettleReg(quiet) {
+    var c = state.settle.reg;
+    if (!state.profile) return;
+    var note = $("stSync");
+    if (PREVIEW) {
+      var list = previewSettleList();
+      c.total = list.length;
+      var from = (c.page - 1) * c.size;
+      c.rows = list.slice(from, from + c.size);
+      c.loaded = true;
+      renderSettle();
+      loadSettleTotals();
+      return;
+    }
+    c.loading = true;
+    if (note) note.textContent = "불러오는 중…";
+    try {
+      var start = (c.page - 1) * c.size;
+      var res = await settleOrder(settleFilters(state.sb.from("monthly_settlements").select("*", { count: "exact" })))
+        .range(start, start + c.size - 1);
+      if (res.error) throw res.error;
+      c.rows = res.data || [];
+      c.total = typeof res.count === "number" ? res.count : c.rows.length;
+      if (!c.rows.length && c.page > 1) {
+        c.page = Math.max(1, Math.ceil(c.total / c.size));
+        return loadSettleReg(quiet);
+      }
+      c.loaded = true;
+      renderSettle();
+      if (note) note.textContent = "";
+      if (!quiet) toast("임직료 집계 " + fmtInt(c.total) + "건을 불러왔습니다.");
+      loadSettleTotals();
+    } catch (err) {
+      if (note) note.textContent = "";
+      var st = err && (err.status || err.statusCode);
+      if ((st === 416 || (err && err.code === "PGRST103")) && c.page > 1) {
+        c.page = 1;
+        return loadSettleReg(quiet);
+      }
+      if (isMissingSchema(err)) { showSetup("noschema"); return; }
+      toast(errorText(err));
+    } finally {
+      c.loading = false;
+    }
+  }
+
+  async function loadSettleTotals() {
+    var c = state.settle;
+    var out = { count: 0, qty: 0, amount: 0, tax: 0, total: 0, capped: false };
+    if (PREVIEW) {
+      previewSettleList().forEach(function (r) {
+        out.count++;
+        out.qty += Number(r.qty) || 0;
+        out.amount += Number(r.amount) || 0;
+        out.tax += Number(r.tax_amount) || 0;
+        out.total += Number(stRowTotal(r)) || 0;
+      });
+      c.reg.sums = out;
+      renderSettleKpis();
+      return;
+    }
+    try {
+      var start = 0, step = 1000;
+      while (start < ST_CAP) {
+        var res = await settleOrder(settleFilters(state.sb.from("monthly_settlements")
+          .select("qty,amount,tax_amount,total_amount"))).range(start, start + step - 1);
+        if (res.error) throw res.error;
+        var rows = res.data || [];
+        rows.forEach(function (r) {
+          out.count++;
+          out.qty += Number(r.qty) || 0;
+          out.amount += Number(r.amount) || 0;
+          out.tax += Number(r.tax_amount) || 0;
+          out.total += Number(stRowTotal(r)) || 0;
+        });
+        if (rows.length < step) break;
+        start += step;
+        if (start >= ST_CAP) out.capped = true;
+      }
+    } catch (e) { return; }
+    c.reg.sums = out;
+    renderSettleKpis();
+  }
+
+  /* ---------- 렌더 ---------- */
+  function renderSettle() {
+    var c = state.settle;
+    var isReg = c.tab === "reg";
+    $("stTabReg").classList.toggle("active", isReg);
+    $("stTabSheet").classList.toggle("active", !isReg);
+    $("stTabReg").setAttribute("aria-selected", isReg ? "true" : "false");
+    $("stTabSheet").setAttribute("aria-selected", isReg ? "false" : "true");
+    $("stFilterForm").hidden = !isReg;
+    $("stTableWrap").hidden = !isReg;
+    $("stPager").hidden = !isReg;
+    $("stCountBadge").hidden = !isReg;
+    $("btnStNew").hidden = !isReg || !canEdit();
+    $("stSheetPanel").hidden = isReg;
+    if (!isReg && c.sheet.built) $("stPrintWrap").hidden = false;
+    else if (!isReg) $("stPrintWrap").hidden = true;
+    $("stCountBadge").textContent = fmtInt(c.reg.total) + "건";
+    $("stq").placeholder = "일련번호 · 계산서번호 · 거래처명 · 품명 · 비고";
+    if (isReg && isMobile()) $("stMList").style.display = "";
+    else $("stMList").style.display = "none";
+    Array.prototype.forEach.call(document.querySelectorAll("#stTable th.sortable"), function (th) {
+      var on = th.getAttribute("data-sort") === c.reg.sort;
+      th.classList.toggle("on", on);
+      var arw = th.querySelector(".arw");
+      if (arw) arw.textContent = on ? (c.reg.dir === "desc" ? "↓" : "↑") : "↕";
+    });
+    renderSettleTable();
+    renderSettleCards();
+    renderSettlePager();
+    renderSettleKpis();
+  }
+
+  function renderSettleTable() {
+    var rows = state.settle.reg.rows;
+    if (!rows.length) {
+      $("stTbody").innerHTML = '<tr class="empty-row"><td colspan="15"><div class="empty-state">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>' +
+        '<strong>' + (stHasTerms() ? "조건에 맞는 임직료 집계가 없습니다" : "등록된 임직료 집계가 없습니다") + '</strong>' +
+        '<span>' + (stHasTerms() ? "검색어나 기간·거래처·품목을 바꿔 보세요." : "[신규 집계]로 첫 정산 전표를 등록하세요.") + '</span></div></td></tr>';
+      return;
+    }
+    $("stTbody").innerHTML = rows.map(function (r) {
+      var inv = r.invoice_no1 || "";
+      if (r.invoice_no2) inv += (inv ? " / " : "") + r.invoice_no2;
+      return '<tr data-sid="' + esc(r.id) + '" tabindex="0">' +
+        '<td class="code nowrap">' + esc(r.slip_date || "—") + '</td>' +
+        '<td class="seq nowrap">' + esc(r.seq_no || "—") + '</td>' +
+        '<td class="name nowrap">' + esc(stCustName(r.customer_id) || "—") + '</td>' +
+        '<td class="item nowrap">' + esc(stItemName(r.product_item_id) || "—") + '</td>' +
+        '<td class="num">' + (r.qty == null ? "—" : fmtInt(r.qty)) + '</td>' +
+        '<td class="num">' + stNum2(r.cost_amount) + '</td>' +
+        '<td class="money num">' + stMoney(r.unit_price) + '</td>' +
+        '<td class="money num strong">' + stMoney(r.amount) + '</td>' +
+        '<td class="money num">' + stMoney(r.tax_amount) + '</td>' +
+        '<td class="money num strong">' + stMoney(stRowTotal(r)) + '</td>' +
+        '<td class="code nowrap">' + esc(stPeriod(r) || "—") + '</td>' +
+        '<td class="code nowrap" title="' + esc(inv) + '">' + esc(inv || "—") + '</td>' +
+        '<td class="code nowrap">' + esc(r.invoice_date || "—") + '</td>' +
+        '<td class="nowrap">' + (r.billing_key ? '<span class="badge badge-gray">' + esc(stGubunLabel(r.billing_key)) + '</span>' : "—") + '</td>' +
+        '<td class="sub nowrap" title="' + esc(r.note || r.memo || "") + '">' + esc(r.note || r.memo || "—") + '</td>' +
+      '</tr>';
+    }).join("");
+  }
+
+  function renderSettleCards() {
+    var c = state.settle;
+    if (!isMobile() || c.tab !== "reg") { $("stMList").innerHTML = ""; return; }
+    var rows = c.reg.rows;
+    if (!rows.length) {
+      $("stMList").innerHTML = '<div class="empty-state" style="background:#fff;border:1px dashed #dfe6f1;border-radius:13px">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>' +
+        '<strong>' + (stHasTerms() ? "조건에 맞는 집계가 없습니다" : "등록된 집계가 없습니다") + '</strong>' +
+        '<span>[신규 집계]로 첫 정산 전표를 등록하세요.</span></div>';
+      return;
+    }
+    $("stMList").innerHTML = rows.map(function (r) {
+      return '<article class="m-card" data-sid="' + esc(r.id) + '" role="button" tabindex="0" aria-label="' + esc("임직료 " + (r.seq_no || "")) + '">' +
+        '<div class="m-top"><span class="m-date">' + esc(r.slip_date || "—") + '</span>' +
+          '<span class="badge badge-blue">' + esc(r.seq_no || "일련번호—") + '</span></div>' +
+        '<div class="m-yarn">' + esc(stCustName(r.customer_id) || "거래처 없음") + '</div>' +
+        '<div class="m-route"><span>' + esc(stItemName(r.product_item_id) || "품목 없음") + '</span>' +
+          (r.billing_key ? '<span class="arrow">·</span><span>' + esc(stGubunLabel(r.billing_key)) + '</span>' : '') + '</div>' +
+        '<div class="m-stats">' +
+          '<span class="chip">수량 <b>' + (r.qty == null ? "—" : fmtInt(r.qty)) + '</b></span>' +
+          '<span class="chip">공급가액 <b>' + stMoney(r.amount) + '</b></span>' +
+          '<span class="chip accent">총금액 <b>' + stMoney(stRowTotal(r)) + '</b></span>' +
+        '</div>' +
+        '<div class="m-foot"><span>' + esc(stPeriod(r) || r.invoice_no1 || "") + '</span><span>' + esc(r.invoice_date || "") + '</span></div>' +
+      '</article>';
+    }).join("");
+  }
+
+  function renderSettlePager() {
+    var list = state.settle.reg;
+    var pages = Math.max(1, Math.ceil(list.total / list.size));
+    if (list.page > pages) list.page = pages;
+    var start = list.total ? (list.page - 1) * list.size + 1 : 0;
+    var end = Math.min(list.total, list.page * list.size);
+    $("stPager").innerHTML =
+      '<span class="pager-info">' + (list.total ? start + "–" + end + " / " : "") + fmtInt(list.total) + '건</span>' +
+      '<span class="spacer"></span>' +
+      '<label class="sync-note" for="stPageSize">표시</label>' +
+      '<select class="input" id="stPageSize">' + [20, 50, 100].map(function (n) {
+        return '<option value="' + n + '"' + (n === list.size ? " selected" : "") + '>' + n + '건</option>';
+      }).join("") + '</select>' +
+      '<button type="button" class="page-btn" id="stPrev" aria-label="이전 페이지"' + (list.page <= 1 ? " disabled" : "") + '>‹</button>' +
+      '<span class="pager-info">' + list.page + ' / ' + pages + '</span>' +
+      '<button type="button" class="page-btn" id="stNext" aria-label="다음 페이지"' + (list.page >= pages ? " disabled" : "") + '>›</button>';
+    $("stPrev").addEventListener("click", function () {
+      if (list.page > 1) { list.page--; loadSettleReg(true); }
+    });
+    $("stNext").addEventListener("click", function () {
+      if (list.page < pages) { list.page++; loadSettleReg(true); }
+    });
+    $("stPageSize").addEventListener("change", function () {
+      list.size = toInt(this.value) || 20;
+      list.page = 1;
+      loadSettleReg(true);
+    });
+  }
+
+  function renderSettleKpis() {
+    var s = state.settle.reg.sums || { count: 0, qty: 0, amount: 0, tax: 0, total: 0 };
+    $("stKpiCount").innerHTML = fmtInt(state.settle.reg.total) + "<small>건</small>";
+    $("stKpiQty").innerHTML = fmtInt(s.qty) + "<small>YDS</small>";
+    $("stKpiAmount").innerHTML = fmtMoney(s.amount) + "<small>원</small>";
+    $("stKpiTax").innerHTML = fmtMoney(s.tax) + "<small>원</small>";
+    $("stKpiTotal").innerHTML = fmtMoney(s.total) + "<small>원</small>";
+    var note = $("stSync");
+    if (s.capped && note) note.textContent = "합계는 최대 2만 건 기준";
+  }
+
+  /* ---------- 출고 연계 참고 ---------- */
+  async function stFetchOutbound(custId, from, to, itemId) {
+    var rows = [], start = 0, step = 1000;
+    while (start < ST_LINK_CAP) {
+      var q = state.sb.from("fabric_outbound")
+        .select("id,slip_no,lot_no,outbound_date,qty,rolls,product_item_id,customer_id,outbound_customer_id,note,memo")
+        .or("customer_id.eq." + custId + ",outbound_customer_id.eq." + custId);
+      if (from) q = q.gte("outbound_date", from);
+      if (to) q = q.lte("outbound_date", to);
+      if (itemId) q = q.eq("product_item_id", itemId);
+      var res = await q.order("outbound_date", { ascending: true })
+        .order("slip_no", { ascending: true }).range(start, start + step - 1);
+      if (res.error) throw res.error;
+      var got = res.data || [];
+      rows = rows.concat(got);
+      if (got.length < step) break;
+      start += step;
+    }
+    return rows;
+  }
+
+  function stLinkStats(rows, itemId) {
+    var all = { rows: 0, qty: 0, rolls: 0 }, mine = { rows: 0, qty: 0, rolls: 0 }, slips = {};
+    rows.forEach(function (r) {
+      all.rows++;
+      all.qty += Number(r.qty) || 0;
+      all.rolls += Number(r.rolls) || 0;
+      if (r.slip_no) slips[r.slip_no] = 1;
+      if (itemId && r.product_item_id === itemId) {
+        mine.rows++;
+        mine.qty += Number(r.qty) || 0;
+        mine.rolls += Number(r.rolls) || 0;
+      }
+    });
+    return { all: all, mine: mine, slips: Object.keys(slips).length, hasItem: !!itemId };
+  }
+
+  function renderSettleLink(stats) {
+    var item = $("sdItem").value;
+    var price = numOrNull($("sdUnitPrice").value);
+    var useQty = item ? stats.mine.qty : stats.all.qty;
+    var calc = price != null ? Math.round(price * useQty) : null;
+    var html = "";
+    html += '<div class="li"><dt>기간 내 출고 전표</dt><dd class="' + (stats.slips ? "" : "zero") + '">' +
+      fmtInt(stats.slips) + '전표<small>' + fmtInt(stats.all.rows) + '건</small></dd></div>';
+    html += '<div class="li"><dt>출고 수량 / 척수</dt><dd class="' + (stats.all.qty ? "" : "zero") + '">' +
+      fmtInt(stats.all.qty) + '<small>YDS · ' + fmtInt(stats.all.rolls) + '척</small></dd></div>';
+    html += '<div class="li"><dt>' + (item ? "같은 품목 출고" : "품목 선택 시") + '</dt><dd class="' + (item && stats.mine.qty ? "" : "zero") + '">' +
+      (item ? fmtInt(stats.mine.qty) + '<small>YDS · ' + fmtInt(stats.mine.rows) + '건</small>' : '품목 미선택<small>전체 수량 기준</small>') + '</dd></div>';
+    html += '<div class="li" style="grid-column:1/-1"><dt>단가 적용 참고 금액</dt><dd class="' + (calc ? "" : "zero") + '">' +
+      (calc != null ? fmtMoney(calc) + '<small>원 = ' + fmtMoney(price) + ' × ' + fmtInt(useQty) + '</small>'
+        : '단가를 입력하면 계산됩니다') + '</dd></div>';
+    $("sdLinkBody").innerHTML = html;
+    var btn = $("btnSdFillQty");
+    btn.disabled = !useQty;
+    btn.setAttribute("data-qty", String(useQty));
+  }
+
+  function stUpdateLink(force) {
+    var c = state.settle;
+    var cust = $("sdCust").value, item = $("sdItem").value;
+    var from = $("sdStart").value, to = $("sdEnd").value;
+    var body = $("sdLinkBody"), note = $("sdLinkNote");
+    if (!cust || !from || !to) {
+      body.innerHTML = '<div class="st-link-empty" style="grid-column:1/-1">거래처와 정산기간을 선택하면 그 기간 생지 출고에서 수량과 참고 금액을 계산합니다.</div>';
+      note.textContent = "거래처와 정산기간을 정하면 해당 기간 생지 출고를 조회합니다.";
+      $("btnSdFillQty").disabled = true;
+      c.link = null;
+      return;
+    }
+    var key = [cust, from, to, item].join("|");
+    if (!force && c.link && c.link.key === key) {
+      renderSettleLink(c.link.stats);
+      return;
+    }
+    if (PREVIEW) {
+      $("sdLinkBody").innerHTML = '<div class="st-link-empty" style="grid-column:1/-1">미리보기에서는 출고 잔량·수량을 계산하지 않습니다.</div>';
+      $("btnSdFillQty").disabled = true;
+      return;
+    }
+    note.textContent = "출고 조회 중…";
+    body.innerHTML = '<div class="st-link-empty" style="grid-column:1/-1">출고를 불러오는 중…</div>';
+    $("btnSdFillQty").disabled = true;
+    var token = (c.linkToken = (c.linkToken || 0) + 1);
+    stFetchOutbound(cust, from, to, item).then(function (rows) {
+      if (token !== state.settle.linkToken) return;
+      var stats = stLinkStats(rows, item);
+      state.settle.link = { key: key, stats: stats };
+      $("sdLinkNote").textContent = from + " ~ " + to + " 출고 " + fmtInt(stats.all.rows) + "건 기준 (참고)";
+      renderSettleLink(stats);
+    }).catch(function (err) {
+      if (token !== state.settle.linkToken) return;
+      $("sdLinkBody").innerHTML = '<div class="st-link-empty" style="grid-column:1/-1">출고를 불러오지 못했습니다. ' + esc(errorText(err)) + '</div>';
+      $("sdLinkNote").textContent = "";
+      $("btnSdFillQty").disabled = true;
+    });
+  }
+
+  /* ---------- 등록 · 수정 ---------- */
+  function clearSettleErrors() {
+    Array.prototype.forEach.call(document.querySelectorAll("#stForm [data-sterr]"), function (el) { el.textContent = ""; });
+    Array.prototype.forEach.call(document.querySelectorAll("#stForm .input.invalid"), function (el) { el.classList.remove("invalid"); });
+  }
+  function setSettleError(id, msg) {
+    var err = document.querySelector('#stForm [data-sterr="' + id + '"]');
+    if (err) err.textContent = msg;
+    var input = $(id);
+    if (input) { input.classList.add("invalid"); if (input.focus) input.focus(); }
+  }
+
+  async function nextSettleSeq(date) {
+    var d = String(date || todayStr());
+    var prefix = d.slice(2, 4) + d.slice(5, 7);
+    var res = await state.sb.from("monthly_settlements").select("seq_no")
+      .like("seq_no", prefix + "-%").order("seq_no", { ascending: false }).limit(1);
+    var n = 0;
+    if (!res.error && res.data && res.data[0] && res.data[0].seq_no) {
+      var m = String(res.data[0].seq_no).match(/(\d+)\s*$/);
+      if (m) n = parseInt(m[1], 10) || 0;
+    }
+    return prefix + "-" + pad(n + 1, 4);
+  }
+
+  async function fillSettleSeq() {
+    if (!$("sdDate").value) return;
+    if ($("sdSeq").value.trim()) return;
+    try {
+      var no = await nextSettleSeq($("sdDate").value);
+      if (!$("sdSeq").value.trim()) $("sdSeq").value = no;
+    } catch (e) {}
+  }
+
+  function openSettleEdit(rec) {
+    if (!canEdit()) { toast("등록 권한이 없습니다."); return; }
+    if (PREVIEW) { toast("미리보기 모드입니다. 실제 저장은 로그인 후 가능합니다."); return; }
+    var c = state.settle;
+    c.reg.editing = rec || null;
+    c.link = null;
+    c.linkToken = (c.linkToken || 0) + 1;
+    $("stEditTitle").textContent = rec ? "임직료 집계 수정" : "신규 임직료 집계";
+    $("stEditSub").textContent = rec
+      ? "정산일·일련번호·거래처·품목·금액을 고칠 수 있습니다. 정산일과 일련번호는 중복될 수 없습니다."
+      : "정산일 + 일련번호가 같은 회사 안에서 중복될 수 없습니다.";
+    var v = function (x) { return x == null ? "" : String(x); };
+    stFillCust($("sdCust"), rec ? rec.customer_id : c.customer, "— 거래처 선택 —");
+    stFillItem($("sdItem"), rec ? rec.product_item_id : c.item, "— 품목 선택 —");
+    stFillGubunList();
+    $("sdDate").value = rec ? v(rec.slip_date) : todayStr();
+    $("sdSeq").value = rec ? v(rec.seq_no) : "";
+    $("sdGubun").value = rec ? v(rec.billing_key) : "";
+    $("sdTmp").value = rec ? v(rec.tmp_memo) : "";
+    $("sdQty").value = rec && rec.qty != null ? rec.qty : "";
+    $("sdUnitPrice").value = rec && rec.unit_price != null ? rec.unit_price : "";
+    $("sdDensity").value = rec && rec.cost_amount != null ? rec.cost_amount : "";
+    $("sdAmount").value = rec && rec.amount != null ? rec.amount : "";
+    $("sdTax").value = rec && rec.tax_amount != null ? rec.tax_amount : "";
+    $("sdTotal").value = rec && rec.total_amount != null ? rec.total_amount : "";
+    $("sdStart").value = rec ? v(rec.start_date) : stMonthStart($("sdDate").value);
+    $("sdEnd").value = rec ? v(rec.end_date) : stMonthEnd($("sdDate").value);
+    $("sdInv1").value = rec ? v(rec.invoice_no1) : "";
+    $("sdInv2").value = rec ? v(rec.invoice_no2) : "";
+    $("sdInvDate").value = rec ? v(rec.invoice_date) : "";
+    $("sdNote").value = rec ? v(rec.note) : "";
+    $("sdMemo").value = rec ? v(rec.memo) : "";
+    $("sdCalcNote").textContent = "단가와 수량으로 계산한 값은 저장 전에 확인하세요.";
+    $("stFormNote").textContent = "";
+    clearSettleErrors();
+    $("stFormScroll").scrollTop = 0;
+    openModal("stEditModal");
+    setTimeout(function () { $("sdDate").focus(); }, 60);
+    if (!rec) fillSettleSeq();
+    stUpdateLink(true);
+  }
+
+  function stCalcAmount() {
+    var qty = numOrNull($("sdQty").value), price = numOrNull($("sdUnitPrice").value);
+    if (qty == null || price == null) {
+      $("sdCalcNote").textContent = "단가와 수량을 먼저 입력하세요.";
+      return false;
+    }
+    var amount = Math.round(price * qty);
+    var tax = Math.round(amount * 0.1);
+    $("sdAmount").value = amount;
+    $("sdTax").value = tax;
+    $("sdTotal").value = amount + tax;
+    $("sdCalcNote").textContent = fmtMoney(price) + " × " + fmtInt(qty) + " = " + fmtMoney(amount) +
+      "원 · 부가세 10% " + fmtMoney(tax) + "원 (저장 전 확인)";
+    return true;
+  }
+
+  function readSettleForm() {
+    return {
+      date: $("sdDate").value,
+      seq: $("sdSeq").value.trim(),
+      cust: $("sdCust").value,
+      gubun: $("sdGubun").value.trim(),
+      tmp: $("sdTmp").value.trim(),
+      item: $("sdItem").value,
+      qty: $("sdQty").value.trim(),
+      price: $("sdUnitPrice").value.trim(),
+      density: $("sdDensity").value.trim(),
+      amount: $("sdAmount").value.trim(),
+      tax: $("sdTax").value.trim(),
+      total: $("sdTotal").value.trim(),
+      start: $("sdStart").value,
+      end: $("sdEnd").value,
+      inv1: $("sdInv1").value.trim(),
+      inv2: $("sdInv2").value.trim(),
+      invDate: $("sdInvDate").value,
+      note: $("sdNote").value.trim(),
+      memo: $("sdMemo").value.trim()
+    };
+  }
+
+  function validateSettle(d) {
+    clearSettleErrors();
+    if (!d.date) return { id: "sdDate", msg: "정산일을 입력하세요." };
+    if (!d.cust) return { id: "sdCust", msg: "거래처를 선택하세요." };
+    if (d.seq && !/^[0-9A-Za-z가-힣_-]{1,20}$/.test(d.seq)) return { id: "sdSeq", msg: "일련번호는 영문·숫자·한글 20자 이내입니다." };
+    if (d.start && d.end && d.start > d.end) return { id: "sdEnd", msg: "정산기간 시작일이 종료일보다 늦습니다." };
+    if (d.tmp && d.tmp.length > 1) return { id: "sdTmp", msg: "임시값은 1자까지입니다." };
+    var ints = [["sdQty", d.qty, "수량"]];
+    for (var i = 0; i < ints.length; i++) {
+      if (ints[i][1] !== "" && (isNaN(Number(ints[i][1])) || Number(ints[i][1]) < 0)) {
+        return { id: ints[i][0], msg: ints[i][2] + "은 0 이상 숫자로 입력하세요." };
+      }
+    }
+    var nums = [["sdUnitPrice", d.price, "단가"], ["sdDensity", d.density, "밀도"],
+      ["sdAmount", d.amount, "공급가액"], ["sdTax", d.tax, "부가세"], ["sdTotal", d.total, "총금액"]];
+    for (var j = 0; j < nums.length; j++) {
+      if (nums[j][1] !== "" && (isNaN(Number(nums[j][1])) || Number(nums[j][1]) < 0)) {
+        return { id: nums[j][0], msg: nums[j][2] + "은 0 이상 숫자로 입력하세요." };
+      }
+    }
+    return null;
+  }
+
+  async function settleDuplicate(date, seq, exceptId) {
+    var res = await state.sb.from("monthly_settlements").select("id,seq_no,slip_date,customer_id")
+      .eq("slip_date", date).eq("seq_no", seq).limit(5);
+    if (res.error) throw res.error;
+    var rows = (res.data || []).filter(function (r) { return r.id !== exceptId; });
+    return rows[0] || null;
+  }
+
+  async function submitSettle(e) {
+    if (e) e.preventDefault();
+    if (PREVIEW) { toast("미리보기 모드입니다. 실제 저장은 로그인 후 가능합니다."); return; }
+    if (!canEdit()) { toast("등록 권한이 없습니다."); return; }
+    var d = readSettleForm();
+    var bad = validateSettle(d);
+    if (bad) { setSettleError(bad.id, bad.msg); toast(bad.msg); return; }
+    var btn = $("stFormSave");
+    btn.disabled = true; btn.textContent = "저장 중…";
+    try {
+      var editing = state.settle.reg.editing;
+      var seq = d.seq || (editing && editing.seq_no) || await nextSettleSeq(d.date);
+      var dup = await settleDuplicate(d.date, seq, editing ? editing.id : null);
+      if (dup) {
+        setSettleError("sdSeq", d.date + "에 일련번호 ‘" + seq + "’이(가) 이미 있습니다. 일련번호를 확인하세요.");
+        toast("같은 정산일·일련번호가 이미 있습니다.");
+        return;
+      }
+      var payload = {
+        slip_date: d.date,
+        seq_no: seq,
+        customer_id: d.cust || null,
+        product_item_id: d.item || null,
+        unit_price: numOrNull(d.price),
+        qty: intOrNull(d.qty),
+        amount: numOrNull(d.amount),
+        tax_amount: numOrNull(d.tax),
+        total_amount: numOrNull(d.total),
+        cost_amount: numOrNull(d.density),
+        start_date: d.start || null,
+        end_date: d.end || null,
+        invoice_no1: d.inv1 || null,
+        invoice_no2: d.inv2 || null,
+        invoice_date: d.invDate || null,
+        billing_key: d.gubun || null,
+        tmp_memo: d.tmp || null,
+        memo: d.memo || null,
+        note: d.note || null
+      };
+      if (editing) {
+        var up = await state.sb.from("monthly_settlements").update(payload).eq("id", editing.id);
+        if (up.error) throw up.error;
+        toast("임직료 집계를 수정했습니다 · " + seq);
+      } else {
+        payload.company_id = state.profile.company_id;
+        payload.created_by = state.user ? state.user.id : null;
+        var ins = await state.sb.from("monthly_settlements").insert(payload);
+        if (ins.error) throw ins.error;
+        toast("임직료 집계를 등록했습니다 · " + d.date + " / " + seq);
+      }
+      closeModal("stEditModal");
+      if ($("stDetailModal").classList.contains("open")) closeModal("stDetailModal");
+      state.settle.reg.editing = null;
+      state.settle.reg.selected = null;
+      await afterSettleChange();
+    } catch (err) {
+      if (err && err.code === "23505") {
+        setSettleError("sdSeq", "같은 정산일·일련번호가 이미 있습니다. 일련번호를 바꾸세요.");
+        toast("같은 정산일·일련번호가 이미 있습니다.");
+      } else if (err && err.code === "23503") {
+        toast("연결된 거래처·품목을 먼저 확인하세요.");
+      } else {
+        toast(errorText(err));
+      }
+    } finally {
+      btn.disabled = false; btn.textContent = "저장";
+    }
+  }
+
+  async function afterSettleChange() {
+    await loadSettleReg(true);
+    loadSettleGubuns();
+    if (state.settle.sheet.built) loadSettleSheet(true);
+  }
+
+  function settleFind(id) {
+    var pools = [state.settle.reg.rows, state.settle.previewRows || []];
+    for (var p = 0; p < pools.length; p++) {
+      for (var i = 0; i < pools[p].length; i++) if (pools[p][i].id === id) return pools[p][i];
+    }
+    return null;
+  }
+
+  function openSettleDetail(id) {
+    var r = settleFind(id);
+    if (!r) return;
+    state.settle.reg.selected = r;
+    $("stDetailTitle").textContent = "임직료 집계 " + (r.seq_no || "");
+    $("stDetailSub").textContent = (r.slip_date || "") + " · " + (stCustName(r.customer_id) || "거래처 없음") +
+      " · " + (stItemName(r.product_item_id) || "품목 없음");
+    function kv(label, val, cls) {
+      var shown = (val == null || val === "") ? "—" : val;
+      return '<div class="kv ' + (cls || "") + '"><dt>' + esc(label) + '</dt><dd class="' +
+        ((val == null || val === "") ? "empty" : "") + '">' + esc(String(shown)) + '</dd></div>';
+    }
+    var html = "";
+    html += '<div class="kv-section"><h4>전표 정보</h4><div class="kv-grid">' +
+      kv("정산일 (DAT)", r.slip_date) +
+      kv("일련번호 (SEQN_NUMB)", r.seq_no) +
+      kv("구분 (JKEY)", stGubunLabel(r.billing_key)) +
+      kv("거래처 (CUST_CODE)", stCustName(r.customer_id)) +
+      kv("생지품목 (IPUM_CODE)", stItemName(r.product_item_id)) +
+      kv("임시값 (tmp_Memo)", r.tmp_memo) +
+      '</div></div>';
+    html += '<div class="kv-section"><h4>수량 · 금액</h4><div class="kv-grid">' +
+      kv("수량 (QTY)", r.qty == null ? "" : fmtInt(r.qty)) +
+      kv("단가 (UNT)", stMoney(r.unit_price)) +
+      kv("밀도 (MIL)", stNum2(r.cost_amount)) +
+      kv("공급가액 (AMT)", stMoney(r.amount)) +
+      kv("부가세 (TAXAMT)", stMoney(r.tax_amount)) +
+      kv("총금액 (TUNT)", stMoney(stRowTotal(r))) +
+      '</div></div>';
+    html += '<div class="kv-section"><h4>정산기간 · 계산서</h4><div class="kv-grid">' +
+      kv("정산기간 시작 (SDAT)", r.start_date) +
+      kv("정산기간 종료 (EDAT)", r.end_date) +
+      kv("계산서 발행일 (MNO_DAT)", r.invoice_date) +
+      kv("계산서번호 1 (MNO1)", r.invoice_no1) +
+      kv("계산서번호 2 (MNO2)", r.invoice_no2) +
+      kv("등록일", fmtDateTime(r.created_at)) +
+      '</div></div>';
+    html += '<div class="kv-section"><h4>비고 · 메모</h4><div class="kv-grid">' +
+      kv("비고 (ETC)", r.note, "wide") +
+      kv("메모 (MEMO)", r.memo) +
+      '</div></div>';
+    html += '<div class="kv-meta">최근 수정 ' + esc(fmtDateTime(r.updated_at) || "—") + ' · 테이블 monthly_settlements</div>';
+    $("stDetailBody").innerHTML = html;
+    $("stDetailEdit").hidden = !canEdit();
+    $("stDetailDelete").hidden = !canDelete();
+    openModal("stDetailModal");
+  }
+
+  async function deleteSettle(id) {
+    var r = settleFind(id);
+    if (!r) return;
+    if (!canDelete()) { toast("삭제 권한이 없습니다."); return; }
+    if (PREVIEW) { toast("미리보기 모드입니다. 실제 삭제는 로그인 후 가능합니다."); return; }
+    var ok = await confirmDialog({
+      title: "임직료 집계 삭제",
+      message: r.slip_date + " 일련번호 " + r.seq_no + " (거래처 " + (stCustName(r.customer_id) || "없음") +
+        ") 전표를 DB에서 삭제할까요? 이 집계가 들어간 정산서 금액도 함께 바뀝니다.",
+      confirm: "삭제",
+      danger: true
+    });
+    if (!ok) return;
+    try {
+      var del = await state.sb.from("monthly_settlements").delete().eq("id", id);
+      if (del.error) throw del.error;
+      closeModal("stDetailModal");
+      state.settle.reg.selected = null;
+      toast("임직료 집계를 삭제했습니다 · " + r.seq_no);
+      await afterSettleChange();
+    } catch (err) {
+      if (err && err.code === "23503") toast("다른 전표가 참조 중이라 삭제할 수 없습니다.");
+      else toast(errorText(err));
+    }
+  }
+
+  /* ---------- CSV ---------- */
+  async function fetchSettleRows(max) {
+    var out = [], step = 1000, start = 0;
+    while (out.length < max) {
+      var res = await settleOrder(settleFilters(state.sb.from("monthly_settlements").select("*")))
+        .range(start, start + step - 1);
+      if (res.error) throw res.error;
+      var rows = res.data || [];
+      out = out.concat(rows);
+      if (rows.length < step) break;
+      start += step;
+    }
+    return out.slice(0, max);
+  }
+
+  async function exportSettleCsv() {
+    var rows = [];
+    if (PREVIEW) {
+      rows = previewSettleList();
+    } else {
+      try { rows = await fetchSettleRows(ST_CAP); } catch (err) { toast(errorText(err)); return; }
+    }
+    if (!rows.length) { toast("내보낼 임직료 집계가 없습니다."); return; }
+    var head = ["정산일", "일련번호", "거래처", "생지품목", "수량", "밀도(MIL)", "단가", "공급가액", "부가세", "총금액",
+      "정산기간시작", "정산기간종료", "계산서번호1", "계산서번호2", "계산서발행일", "구분", "임시값", "메모", "비고", "등록일", "수정일"];
+    var lines = [head].concat(rows.map(function (r) {
+      return [r.slip_date, r.seq_no, stCustName(r.customer_id), stItemName(r.product_item_id),
+        r.qty == null ? "" : r.qty, r.cost_amount, r.unit_price, r.amount, r.tax_amount, stRowTotal(r),
+        r.start_date, r.end_date, r.invoice_no1, r.invoice_no2, r.invoice_date,
+        stGubunLabel(r.billing_key), r.tmp_memo, r.memo, r.note,
+        fmtDateTime(r.created_at), fmtDateTime(r.updated_at)];
+    }));
+    var csv = "\uFEFF" + lines.map(function (line) { return line.map(csvCell).join(","); }).join("\r\n");
+    var blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "임직료집계_" + todayStr().replace(/-/g, "") + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    toast(rows.length + "건을 CSV로 내려받았습니다.");
+  }
+
+  /* ---------- 정산서 ---------- */
+  async function stFetchSettleRows(custId, from, to) {
+    var out = [], start = 0, step = 1000;
+    while (start < ST_CAP) {
+      var q = state.sb.from("monthly_settlements").select("*").eq("customer_id", custId);
+      if (from) q = q.gte("slip_date", from);
+      if (to) q = q.lte("slip_date", to);
+      var res = await q.order("slip_date", { ascending: true })
+        .order("seq_no", { ascending: true }).range(start, start + step - 1);
+      if (res.error) throw res.error;
+      var got = res.data || [];
+      out = out.concat(got);
+      if (got.length < step) break;
+      start += step;
+    }
+    return out;
+  }
+
+  async function stFetchConsumptions(custId, rows) {
+    var ids = {}, list = [];
+    rows.forEach(function (r) { if (r.product_item_id) ids[r.product_item_id] = 1; });
+    list = Object.keys(ids);
+    if (!list.length) return [];
+    var out = [], start = 0, step = 500;
+    while (out.length < 5000) {
+      var res = await state.sb.from("fabric_consumptions")
+        .select("id,product_item_id,yarn_item_id,consumption_type,consumption_gubun,seq_no,consumption,total_consumption,denier,tm,bon,note")
+        .eq("customer_id", custId).in("product_item_id", list)
+        .range(start, start + step - 1);
+      if (res.error) throw res.error;
+      var got = res.data || [];
+      out = out.concat(got);
+      if (got.length < step) break;
+      start += step;
+    }
+    return out;
+  }
+
+  function stGroupLines(rows) {
+    var map = {}, order = [];
+    rows.forEach(function (r) {
+      var key = String(r.product_item_id || "") + "|" + String(r.unit_price == null ? "" : r.unit_price);
+      if (!map[key]) {
+        map[key] = { item: r.product_item_id, price: r.unit_price, density: r.cost_amount,
+          qty: 0, amount: 0, tax: 0, total: 0, count: 0, note: [] };
+        order.push(key);
+      }
+      var g = map[key];
+      g.qty += Number(r.qty) || 0;
+      g.amount += Number(r.amount) || 0;
+      g.tax += Number(r.tax_amount) || 0;
+      g.total += Number(stRowTotal(r)) || 0;
+      g.count++;
+      if (g.density == null) g.density = r.cost_amount;
+      if (r.note) g.note.push(r.note);
+    });
+    return order.map(function (k) { return map[k]; });
+  }
+
+  var ST_WON_DIGITS = ["", "일", "이", "삼", "사", "오", "육", "칠", "팔", "구"];
+  var ST_WON_SMALL = ["", "십", "백", "천"];
+  var ST_WON_UNITS = ["", "만", "억", "조"];
+  function wonKorean(v) {
+    var n = Math.round(Math.abs(Number(v) || 0));
+    if (!n) return "영";
+    var out = "", i = 0;
+    while (n > 0 && i < ST_WON_UNITS.length) {
+      var part = n % 10000, s = "";
+      for (var j = 3; j >= 0; j--) {
+        var d = Math.floor(part / Math.pow(10, j)) % 10;
+        if (d) s += ST_WON_DIGITS[d] + ST_WON_SMALL[j];
+      }
+      if (s) out = s + ST_WON_UNITS[i] + out;
+      n = Math.floor(n / 10000);
+      i++;
+    }
+    return out;
+  }
+
+  function stDocMoney(v) {
+    if (v == null || v === "") return "—";
+    return "₩" + fmtMoney(v);
+  }
+
+  function renderSettleSheet() {
+    var c = state.settle;
+    var s = c.sheet;
+    if (c.tab === "reg") return;
+    if (!s.built) {
+      $("stPrintWrap").hidden = true;
+      $("stSheetEmpty").hidden = false;
+      $("stSheetInfo").innerHTML = "";
+      return;
+    }
+    $("stPrintWrap").hidden = false;
+    $("stSheetEmpty").hidden = true;
+  }
+
+  function renderSettleDoc() {
+    var s = state.settle.sheet;
+    var rows = s.rows || [];
+    var custName = stCustName(s.customer) || "거래처 미지정";
+    var lines = stGroupLines(rows);
+    var sumQty = 0, sumAmount = 0, sumTax = 0, sumTotal = 0;
+    lines.forEach(function (g) {
+      sumQty += g.qty; sumAmount += g.amount; sumTax += g.tax; sumTotal += g.total;
+    });
+    var first = rows[0] || {};
+    var co = s.company || {};
+    var coName = co.name || state.companyName || "한올텍스";
+    var period = (s.from || "—") + " ~ " + (s.to || "—");
+    var monthRef = String(s.to || s.from || "").slice(5, 7);
+    var stamp = s.to || s.from || todayStr();
+
+    $("stSheetInfo").innerHTML =
+      '<span class="chip">정산기간 <b>' + esc(period) + '</b></span>' +
+      '<span class="chip">청구 <b>' + fmtInt(lines.length) + '</b>품목 · <b>' + fmtInt(rows.length) + '</b>건</span>' +
+      '<span class="chip">공급가액 <b>' + fmtMoney(sumAmount) + '</b></span>' +
+      '<span class="chip">부가세 <b>' + fmtMoney(sumTax) + '</b></span>' +
+      '<span class="chip accent">합계 <b>' + fmtMoney(sumTotal) + '</b></span>' +
+      (first.invoice_no1 ? '<span class="chip">계산서 <b>' + esc(first.invoice_no1) + '</b></span>' : '') +
+      (first.invoice_date ? '<span class="chip">발행일 <b>' + esc(first.invoice_date) + '</b></span>' : '');
+
+    var cover = '<div class="doc doc-cover">' +
+      '<div class="doc-title">청 구 서</div>' +
+      '<div class="doc-to">' + esc(custName) + ' 귀중</div>' +
+      '<div class="doc-amount">一金 : ' + esc(wonKorean(sumTotal)) + '원정 (' + stDocMoney(sumTotal) + ')</div>' +
+      '<table class="doc-money">' +
+        '<tr><th>임가공료</th><td>' + stDocMoney(sumAmount) + '</td></tr>' +
+        '<tr><th>부 가 세</th><td>' + stDocMoney(sumTax) + '</td></tr>' +
+      '</table>' +
+      '<p class="doc-say">( ' + esc(monthRef || "—") + ' )월분 임가공료를 상기와 같이 청구합니다.</p>' +
+      '<p class="doc-date">' + esc(stDateKo(stamp)) + '</p>' +
+      '<table class="doc-issuer">' +
+        '<tr><th>청구자 주소</th><td>' + esc(co.address || "—") + '</td></tr>' +
+        '<tr><th>상 호</th><td>' + esc(coName) + (co.business_id ? " (사업자 " + esc(co.business_id) + ")" : "") + '</td></tr>' +
+        '<tr><th>대 표 자</th><td>' + esc(co.representative_name || "—") + '　(인)</td></tr>' +
+      '</table>' +
+      '<p class="doc-bank">은행명 : ' + esc(co.bank_name || "—") + '　　예금주 : ' + esc(co.bank_account_holder || coName) +
+        '　　계좌번호 : ' + esc(co.bank_account_number || "—") + '</p>' +
+    '</div>';
+
+    var lineRows = lines.length ? lines.map(function (g) {
+      return '<tr>' +
+        '<td>' + esc(stItemName(g.item) || "품목 없음") + '</td>' +
+        '<td class="num">' + fmtInt(g.qty) + '</td>' +
+        '<td class="num">' + stNum2(g.density) + '</td>' +
+        '<td class="num">' + stMoney(g.price) + '</td>' +
+        '<td class="num">' + fmtMoney(g.amount) + '</td>' +
+        '<td class="num">' + fmtMoney(g.tax) + '</td>' +
+        '<td class="num">' + fmtMoney(g.total) + '</td>' +
+        '<td>' + esc(g.note.join(" / ")) + '</td>' +
+      '</tr>';
+    }).join("") : '<tr class="none"><td colspan="8">이 기간에 등록된 임직료 집계가 없습니다.</td></tr>';
+
+    function consTable(type, label) {
+      var list = (s.consRows || []).filter(function (r) { return Number(r.consumption_type) === type; });
+      var body = list.length ? list.map(function (r) {
+        return '<tr>' +
+          '<td>' + esc(beamItemName(r.yarn_item_id) || "—") + '</td>' +
+          '<td class="c">' + (r.tm == null ? "" : esc(r.tm)) + '</td>' +
+          '<td class="c">' + (r.bon == null ? "" : fmtInt(r.bon)) + '</td>' +
+          '<td>' + esc(stItemName(r.product_item_id) || "—") + '</td>' +
+          '<td class="num">' + (r.consumption == null ? "—" : stNum2(r.consumption)) + '</td>' +
+          '<td class="num">' + (r.total_consumption == null ? "—" : stNum2(r.total_consumption)) + '</td>' +
+          '<td>' + esc(r.note || "") + '</td>' +
+        '</tr>';
+      }).join("") : '<tr class="none"><td colspan="7">' + label + ' 소요량 자료가 없습니다.</td></tr>';
+      var tTotal = 0;
+      list.forEach(function (r) { tTotal += Number(r.total_consumption) || 0; });
+      return '<table class="doc-table">' +
+        '<thead><tr><th>원사품명</th><th>T/M</th><th>본수</th><th>직물명</th><th>소요량</th><th>총소요량(Kg)</th><th>비고</th></tr></thead>' +
+        '<tbody>' + body + '</tbody>' +
+        (list.length ? '<tfoot><tr><td colspan="5">TOTAL</td><td class="num">' + stNum2(tTotal) + '</td><td></td></tr></tfoot>' : '') +
+      '</table>';
+    }
+
+    var outRows = s.outRows || [];
+    var outBody = outRows.length ? outRows.slice(0, 200).map(function (r) {
+      return '<tr>' +
+        '<td>' + esc(stItemName(r.product_item_id) || "—") + '</td>' +
+        '<td>' + esc(r.lot_no || "") + '</td>' +
+        '<td class="c">' + esc(r.outbound_date || "") + '</td>' +
+        '<td class="num">' + (r.qty == null ? "—" : fmtInt(r.qty)) + '</td>' +
+        '<td>' + esc(stCustName(r.outbound_customer_id) || stCustName(r.customer_id) || "—") + '</td>' +
+        '<td>' + esc(r.note || r.memo || "") + '</td>' +
+      '</tr>';
+    }).join("") : '<tr class="none"><td colspan="6">이 기간 원단 출고 자료가 없습니다.</td></tr>';
+    var outQty = 0;
+    outRows.forEach(function (r) { outQty += Number(r.qty) || 0; });
+    var outNote = outRows.length > 200 ? '<p class="doc-note">출고 내역은 최근 200건까지만 표시합니다 (총 ' + fmtInt(outRows.length) + '건).</p>' : '';
+
+    var detail = '<div class="doc doc-detail">' +
+      '<div class="doc-head"><h3>[ 임수탁 정산서 ]</h3>' +
+        '<p>' + esc(coName) + '　정산기간 : ' + esc(period) + ' (' + esc(custName) + ')</p></div>' +
+      '<div class="doc-sub">' +
+        '<span>계산서번호 <b>' + esc(first.invoice_no1 || "—") + (first.invoice_no2 ? " / " + esc(first.invoice_no2) : "") + '</b></span>' +
+        '<span>발행일 <b>' + esc(first.invoice_date || "—") + '</b></span>' +
+        '<span>구분 <b>' + esc(stGubunLabel(first.billing_key) || "—") + '</b></span>' +
+        '<span>출력일 <b>' + esc(todayStr()) + '</b></span>' +
+      '</div>' +
+      '<h4 class="doc-sec">1. 청구 내역</h4>' +
+      '<table class="doc-table"><thead><tr>' +
+        '<th>품명</th><th>수량</th><th>밀도</th><th>단가</th><th>공급가액</th><th>세액</th><th>합계</th><th>비고</th>' +
+      '</tr></thead><tbody>' + lineRows + '</tbody>' +
+      '<tfoot><tr><td>TOTAL</td><td class="num">' + fmtInt(sumQty) + '</td><td></td><td></td>' +
+        '<td class="num">' + fmtMoney(sumAmount) + '</td><td class="num">' + fmtMoney(sumTax) + '</td>' +
+        '<td class="num">' + fmtMoney(sumTotal) + '</td><td></td></tr></tfoot></table>' +
+      '<h4 class="doc-sec">2. 소요자재 정산 내역</h4>' +
+      '<p class="doc-note" style="margin-top:0">1) 경사 소요량 — fabric_consumptions 기준 소요량입니다. 실제 생산 실적과 다를 수 있습니다.</p>' +
+      consTable(1, "경사") +
+      '<p class="doc-note">2) 위사 소요량</p>' +
+      consTable(2, "위사") +
+      '<h4 class="doc-sec">3. 원단 출고 내역</h4>' +
+      '<table class="doc-table"><thead><tr><th>품명</th><th>LOT</th><th>일자</th><th>수량</th><th>출고처</th><th>비고</th></tr></thead>' +
+      '<tbody>' + outBody + '</tbody>' +
+      (outRows.length ? '<tfoot><tr><td colspan="3">TOTAL</td><td class="num">' + fmtInt(outQty) + '</td><td colspan="2"></td></tr></tfoot>' : '') +
+      '</table>' + outNote +
+      '<div class="doc-foot"><span>' + esc(coName) + ' · 임직료 정산</span><span>발행일 ' + esc(first.invoice_date || "—") + '</span></div>' +
+    '</div>';
+
+    $("stPrint").innerHTML = cover + detail;
+    $("stPrintWrap").hidden = false;
+    $("stSheetEmpty").hidden = true;
+    renderSettleSheet();
+  }
+
+  async function loadSettleSheet(quiet) {
+    var s = state.settle.sheet;
+    var cust = $("shCust").value, from = $("shFrom").value, to = $("shTo").value;
+    if (!cust) { toast("정산서를 만들 거래처를 선택하세요."); return; }
+    if (from && to && from > to) { toast("시작일이 종료일보다 늦습니다."); return; }
+    s.customer = cust; s.from = from; s.to = to;
+    if (PREVIEW) {
+      s.rows = (state.settle.previewRows || []).filter(function (r) {
+        if (r.customer_id !== cust) return false;
+        if (from && r.slip_date < from) return false;
+        if (to && r.slip_date > to) return false;
+        return true;
+      });
+      s.outRows = [];
+      s.consRows = [];
+      s.built = true;
+      renderSettleDoc();
+      return;
+    }
+    var btn = $("btnShBuild");
+    btn.disabled = true; btn.textContent = "만드는 중…";
+    try {
+      await loadSettleCompany();
+      s.rows = await stFetchSettleRows(cust, from, to);
+      s.outRows = await stFetchOutbound(cust, from, to, null);
+      s.consRows = await stFetchConsumptions(cust, s.rows);
+      s.built = true;
+      renderSettleDoc();
+      if (!quiet) toast("정산서를 만들었습니다 · " + fmtInt(s.rows.length) + "건");
+    } catch (err) {
+      if (isMissingSchema(err)) { showSetup("noschema"); return; }
+      toast(errorText(err));
+    } finally {
+      btn.disabled = false; btn.textContent = "정산서 만들기";
+    }
+  }
+
+  /* ============================================================
    *  CSV
    * ============================================================ */
   function exportCsv() {
@@ -10710,6 +12452,7 @@
     $("beamToday").textContent = text;
     $("prodToday").textContent = text;
     $("fabToday").textContent = text;
+    $("settleToday").textContent = text;
     $("custToday").textContent = text;
     $("itemToday").textContent = text;
     $("codeToday").textContent = text;
@@ -10745,6 +12488,7 @@
       else if (act === "beam") setView("beam");
       else if (act === "production") setView("production");
       else if (act === "fabric") setView("fabric");
+      else if (act === "settle") setView("settle");
       else if (act === "codes") setView("codes");
       else if (act === "customers") setView("customers");
       else if (act === "refresh") refreshAll(false);
@@ -11523,6 +13267,159 @@
       deleteFabSlip(r.slip_no);
     });
 
+    // 임직료 · 정산서
+    $("stTabs").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-sttab]");
+      if (!b) return;
+      var tab = b.getAttribute("data-sttab");
+      if (tab !== "reg" && tab !== "sheet") return;
+      if (state.settle.tab === tab) return;
+      state.settle.tab = tab;
+      renderSettle();
+      renderSettleSheet();
+      if (tab === "reg" && !state.settle.reg.loaded) loadSettleReg(true);
+    });
+    $("stFilterForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var c = state.settle;
+      var from = $("stFrom").value, to = $("stTo").value;
+      if (from && to && from > to) { toast("시작일이 종료일보다 늦습니다."); return; }
+      c.q = $("stq").value;
+      c.from = from;
+      c.to = to;
+      c.customer = $("stCust").value;
+      c.item = $("stItem").value;
+      c.gubun = $("stGubun").value;
+      var s = $("stSort").value.split(":");
+      c.reg.sort = ST_SORTS[s[0]] ? s[0] : "slip_date";
+      c.reg.dir = s[1] === "asc" ? "asc" : "desc";
+      c.reg.page = 1;
+      loadSettleReg(false);
+      if (isMobile()) document.querySelector("#viewSettle .card").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    $("btnStReset").addEventListener("click", function () {
+      var c = state.settle;
+      $("stq").value = ""; $("stFrom").value = ""; $("stTo").value = "";
+      $("stCust").value = ""; $("stItem").value = ""; $("stGubun").value = "";
+      $("stSort").value = "slip_date:desc";
+      c.q = ""; c.from = ""; c.to = ""; c.customer = ""; c.item = ""; c.gubun = "";
+      c.reg.sort = "slip_date"; c.reg.dir = "desc"; c.reg.page = 1;
+      loadSettleReg(true);
+    });
+    $("btnStRefresh").addEventListener("click", function () {
+      var c = state.settle;
+      stFillCust($("stCust"), c.customer, "전체");
+      stFillItem($("stItem"), c.item, "전체");
+      stFillGubunSelect();
+      stFillCust($("shCust"), c.sheet.customer, "— 거래처 선택 —");
+      loadSettleCompany();
+      loadSettleGubuns();
+      loadSettleTotals();
+      loadSettleReg(false);
+    });
+    $("btnStCsv").addEventListener("click", exportSettleCsv);
+    $("btnStNew").addEventListener("click", function () { openSettleEdit(null); });
+
+    Array.prototype.forEach.call(document.querySelectorAll("#stTable th.sortable"), function (th) {
+      th.addEventListener("click", function () {
+        var col = th.getAttribute("data-sort");
+        if (!ST_SORTS[col]) return;
+        var c = state.settle.reg;
+        if (c.sort === col) c.dir = c.dir === "asc" ? "desc" : "asc";
+        else { c.sort = col; c.dir = (col === "slip_date" || col === "qty" || col === "cost_amount" || col === "unit_price" || col === "amount" || col === "tax_amount" || col === "total_amount" || col === "invoice_date" || col === "updated_at") ? "desc" : "asc"; }
+        c.page = 1;
+        var want = col + ":" + c.dir, sel = $("stSort"), found = false;
+        Array.prototype.forEach.call(sel.options, function (o) { if (o.value === want) { found = true; sel.value = want; } });
+        if (!found) sel.value = "slip_date:desc";
+        loadSettleReg(true);
+      });
+    });
+
+    function openSettleFromTarget(target) {
+      var el = target.closest ? target.closest("[data-sid]") : null;
+      if (el) openSettleDetail(el.getAttribute("data-sid"));
+    }
+    $("stTbody").addEventListener("click", function (e) { openSettleFromTarget(e.target); });
+    $("stTbody").addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var tr = e.target.closest("tr[data-sid]");
+      if (tr) { e.preventDefault(); openSettleDetail(tr.getAttribute("data-sid")); }
+    });
+    $("stMList").addEventListener("click", function (e) { openSettleFromTarget(e.target); });
+    $("stMList").addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSettleFromTarget(e.target); }
+    });
+
+    $("stForm").addEventListener("submit", submitSettle);
+    $("stForm").addEventListener("input", function (e) {
+      var id = e.target && e.target.id;
+      if (!id) return;
+      var err = document.querySelector('#stForm [data-sterr="' + id + '"]');
+      if (err && err.textContent) err.textContent = "";
+      if (e.target.classList) e.target.classList.remove("invalid");
+    });
+    $("sdDate").addEventListener("change", function () {
+      if (!state.settle.reg.editing) {
+        $("sdSeq").value = "";
+        fillSettleSeq();
+        if (!$("sdStart").value) $("sdStart").value = stMonthStart(this.value);
+        if (!$("sdEnd").value) $("sdEnd").value = stMonthEnd(this.value);
+      }
+      stUpdateLink(true);
+    });
+    $("sdCust").addEventListener("change", function () { stUpdateLink(true); });
+    $("sdItem").addEventListener("change", function () { stUpdateLink(true); });
+    $("sdStart").addEventListener("change", function () { stUpdateLink(true); });
+    $("sdEnd").addEventListener("change", function () { stUpdateLink(true); });
+    $("sdUnitPrice").addEventListener("input", function () {
+      if (state.settle.link) renderSettleLink(state.settle.link.stats);
+    });
+    $("btnSdLink").addEventListener("click", function () { stUpdateLink(true); });
+    $("btnSdFillQty").addEventListener("click", function () {
+      var q = Number(this.getAttribute("data-qty") || 0);
+      if (!q) return;
+      $("sdQty").value = Math.round(q);
+      if (stCalcAmount()) toast("출고 수량 " + fmtInt(Math.round(q)) + "을(를) 채우고 금액을 계산했습니다. 저장 전 확인하세요.");
+      else toast("출고 수량 " + fmtInt(Math.round(q)) + "을(를) 수량에 넣었습니다.");
+    });
+    $("btnSdCalcAmount").addEventListener("click", function () {
+      if (!stCalcAmount()) toast("단가와 수량을 먼저 입력하세요.");
+    });
+    $("stDetailEdit").addEventListener("click", function () {
+      var r = state.settle.reg.selected;
+      if (!r) return;
+      closeModal("stDetailModal");
+      openSettleEdit(r);
+    });
+    $("stDetailDelete").addEventListener("click", function () {
+      var r = state.settle.reg.selected;
+      if (!r) return;
+      deleteSettle(r.id);
+    });
+    $("stDetailSheet").addEventListener("click", function () {
+      var r = state.settle.reg.selected;
+      if (!r) return;
+      if (!r.customer_id) { toast("거래처가 없는 전표는 정산서를 만들 수 없습니다."); return; }
+      closeModal("stDetailModal");
+      state.settle.tab = "sheet";
+      state.settle.sheet.customer = r.customer_id;
+      state.settle.sheet.from = r.start_date || $("shFrom").value;
+      state.settle.sheet.to = r.end_date || $("shTo").value;
+      $("shCust").value = r.customer_id;
+      $("shFrom").value = state.settle.sheet.from || "";
+      $("shTo").value = state.settle.sheet.to || "";
+      renderSettle();
+      loadSettleSheet(false);
+    });
+    $("stSheetForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      loadSettleSheet(false);
+    });
+    $("btnShPrint").addEventListener("click", function () {
+      if (!state.settle.sheet.built) { toast("먼저 정산서를 만드세요."); return; }
+      window.print();
+    });
+
     // 공통 닫기
     Array.prototype.forEach.call(document.querySelectorAll("[data-close]"), function (btn) {
       btn.addEventListener("click", function () { closeModal(btn.getAttribute("data-close")); });
@@ -11566,6 +13463,13 @@
     state.prod.preview.weave = previewProdWeave();
     state.fabric.previewOut = previewFabOut();
     state.fabric.previewBal = previewFabBal();
+    state.settle.previewRows = previewSettlements();
+    state.settle.sheet.company = {
+      name: "한올텍스", representative_name: "신명환",
+      address: "대구시 달서구 성서공단북로65길 24(갈산동)", business_id: "504-81-23456",
+      bank_name: "기업은행", bank_account_number: "370-023273-01-032", bank_account_holder: "한올텍스"
+    };
+    loadSettleGubuns();
     state.codes.all = previewCodes();
     state.codes.loaded = true;
     buildCodeGroups();
