@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>한올텍스 임직관리 시스템 · 임직원사 입고</title>
-<meta name="description" content="한올텍스 임직관리 시스템 — 임직원사 입고 등록·조회 웹·모바일 프로토타입">
+<title>한올텍스 임직관리 시스템 · 원사입고 · 업체관리</title>
+<meta name="description" content="한올텍스 임직관리 시스템 — 원사입고 등록·조회와 업체(거래처) 관리 웹·모바일">
 <style>
   :root{
     --brand:#1d4ed8;
@@ -426,6 +426,136 @@
     *{animation-duration:.01ms !important;transition-duration:.01ms !important}
   }
 
+  /* ============ 앱 내비게이션 ============ */
+  .app-nav{
+    max-width:1400px;margin:0 auto;padding:0 24px 10px;display:flex;align-items:center;gap:6px;
+    overflow-x:auto;scrollbar-width:none;
+  }
+  .app-nav::-webkit-scrollbar{display:none}
+  .nav-item{
+    height:32px;padding:0 13px;border:0;border-radius:9px;background:rgba(255,255,255,.07);
+    color:#c9dcf6;font-size:12.5px;font-weight:700;letter-spacing:-.15px;white-space:nowrap;
+    display:inline-flex;align-items:center;gap:6px;transition:background .15s ease,color .15s ease;
+  }
+  .nav-item:hover{background:rgba(255,255,255,.16);color:#fff}
+  .nav-item.active{background:#fff;color:#0f2c52;box-shadow:0 6px 14px -8px rgba(0,0,0,.5)}
+  .nav-soon{
+    height:32px;padding:0 11px;border-radius:9px;display:inline-flex;align-items:center;gap:5px;
+    color:#8fb0d8;font-size:12px;font-weight:600;white-space:nowrap;
+    border:1px dashed rgba(255,255,255,.22);
+  }
+  .nav-soon::after{
+    content:"준비 중";font-size:9.5px;font-weight:700;color:#a9c4e6;
+    background:rgba(255,255,255,.12);border-radius:4px;padding:1px 4px;
+  }
+
+  /* ============ 업체관리 ============ */
+  .cust-filter{
+    display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(118px,auto)) auto;
+    gap:10px;align-items:end;padding:14px 20px;background:#fbfcfe;border-bottom:1px solid var(--line);
+  }
+  .cust-filter .filter-actions{display:flex;gap:8px}
+  select.input{
+    appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:30px;
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 9px center;background-size:14px;
+  }
+  .cust-table{min-width:1060px}
+  .cust-table td.code{font-variant-numeric:tabular-nums;font-size:12px;color:#5b6b82}
+  .cust-table td.name{font-weight:700;max-width:280px;overflow:hidden;text-overflow:ellipsis}
+  .cust-table td.name .sub{display:block;font-weight:500;font-size:11px;color:#8a97aa}
+  .cust-table th.sortable{cursor:pointer;user-select:none}
+  .cust-table th.sortable:hover{color:#1d4ed8}
+  .cust-table th.sortable .arw{opacity:.35;font-size:10px;margin-left:3px}
+  .cust-table th.sortable.on{color:#1d4ed8}
+  .cust-table th.sortable.on .arw{opacity:1}
+  .badge-green{background:#e7f8ee;color:#127a3a}
+  .badge-red{background:#fdeceb;color:#b42318}
+  .pager{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 18px;
+    border-top:1px solid var(--line);background:#fbfcfe;font-size:12px;color:var(--muted);
+  }
+  .pager .spacer{flex:1}
+  .pager .page-btn{
+    width:32px;height:32px;border-radius:8px;border:1px solid #d7dfeb;background:#fff;
+    display:grid;place-items:center;color:#475569;
+  }
+  .pager .page-btn:hover:not(:disabled){background:#f1f5f9}
+  .pager .page-btn:disabled{opacity:.4;cursor:not-allowed}
+  .pager-info{font-variant-numeric:tabular-nums}
+  .pager .input{height:32px;width:auto;padding:0 9px;font-size:12px}
+
+  /* 상세 */
+  .modal-card.modal-xl{width:min(900px,100%)}
+  .modal-head-line{display:flex;align-items:flex-start;gap:12px;padding:20px 20px 12px;border-bottom:1px solid var(--line)}
+  .modal-head-line .mh-main{flex:1;min-width:0}
+  .modal-head-line h3{font-size:17px;font-weight:800;letter-spacing:-.3px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .modal-head-line p{margin-top:4px;font-size:12px;color:var(--muted)}
+  .detail-scroll{max-height:min(64vh,660px);overflow:auto;overscroll-behavior:contain}
+  .kv-section{padding:14px 20px 8px}
+  .kv-section + .kv-section{border-top:1px dashed var(--line)}
+  .kv-section h4{
+    display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;color:#1d4ed8;
+    margin:0 0 10px;letter-spacing:-.1px;
+  }
+  .kv-section h4::before{content:"";width:3px;height:12px;border-radius:2px;background:#3b82f6}
+  .kv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .kv{padding:8px 11px 9px;border:1px solid #eef2f8;border-radius:9px;background:#fcfdff;min-width:0}
+  .kv dt{font-size:10.5px;font-weight:700;color:#8a97aa}
+  .kv dd{margin:3px 0 0;font-size:13px;font-weight:600;color:#1f2a3d;word-break:break-word}
+  .kv dd.empty{font-weight:500;color:#b6c1d1}
+  .kv.wide{grid-column:span 2}
+  .kv.full{grid-column:1/-1}
+  .kv-meta{padding:0 20px 16px;font-size:11px;color:#94a3b8;line-height:1.6}
+
+  /* 등록·수정 폼 */
+  .form-section{padding:14px 20px 2px}
+  .form-section + .form-section{border-top:1px dashed var(--line)}
+  .form-section h4{
+    display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;color:#1d4ed8;
+    margin:0 0 11px;letter-spacing:-.1px;
+  }
+  .form-section h4::before{content:"";width:3px;height:12px;border-radius:2px;background:#3b82f6}
+  .form-grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .form-grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .opt-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
+  .opt-list{display:flex;flex-direction:column;gap:6px;margin-top:9px}
+  .opt-row{display:grid;grid-template-columns:minmax(120px,1.1fr) minmax(80px,1fr) 32px;gap:6px;align-items:center}
+  .opt-row .input{height:34px;font-size:12.5px}
+  .opt-empty{font-size:11.5px;color:var(--muted);padding:6px 0}
+  .opt-details{margin-top:9px}
+  .opt-details summary{cursor:pointer;font-size:11.5px;font-weight:600;color:#475569}
+  .opt-details p{margin:7px 0 0;font-size:11px;color:var(--muted);line-height:1.6}
+
+  @media (max-width:1200px){
+    .cust-filter{grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(110px,auto));row-gap:9px}
+    .cust-filter .filter-actions{grid-column:1/-1;justify-content:flex-end}
+    .kv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:900px){
+    .app-nav{padding:0 14px 9px}
+    .cust-filter{grid-template-columns:1fr 1fr;padding:12px 14px;gap:9px}
+    .cust-filter .field.search{grid-column:1/-1}
+    .cust-filter .filter-actions{grid-column:1/-1}
+    .cust-filter .filter-actions .btn{flex:1}
+    .pager{padding:11px 14px}
+    .modal-card.modal-xl{width:100%;height:100%;max-height:100%;border-radius:0}
+    .detail-scroll{max-height:none;flex:1}
+    .modal-x{display:flex;flex-direction:column;height:100%}
+    .form-grid.cols-3,.form-grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .kv-section{padding:12px 14px 6px}
+    .form-section{padding:12px 14px 2px}
+    .modal-head-line{padding:16px 14px 11px}
+    .kv-meta{padding:0 14px 14px}
+    .modal-foot.cust-foot{padding:12px 14px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff}
+  }
+  @media (max-width:560px){
+    .form-grid.cols-3,.form-grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .kv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .kv.wide{grid-column:1/-1}
+    .opt-row{grid-template-columns:minmax(100px,1fr) minmax(70px,1fr) 30px}
+  }
+
   /* ============ 로그인 ============ */
   .auth-wrap{
     min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 18px;
@@ -502,7 +632,7 @@
   .btn-master:hover{background:rgba(255,255,255,.18)}
   .env-badge.live{color:#bbf7d0;border-color:rgba(187,247,208,.45);background:rgba(34,197,94,.14)}
   .account-menu{
-    position:absolute;right:24px;top:64px;z-index:70;width:250px;display:none;
+    position:fixed;right:24px;top:74px;z-index:70;width:250px;display:none;
     background:#fff;border:1px solid var(--line);border-radius:14px;padding:7px;
     box-shadow:0 24px 50px -20px rgba(8,20,40,.45);
   }
@@ -550,7 +680,7 @@
     .setup-head{padding:18px 16px 14px}
     .setup-body{padding:2px 16px 0}
     .setup-foot{padding:0 16px 16px}
-    .account-menu{right:12px;top:58px;width:230px}
+    .account-menu{right:12px;top:64px;width:230px}
     .master-list{max-height:38vh}
     .master-edit-grid{grid-template-columns:1fr}
     .tabs{padding:10px 14px 0}
@@ -623,7 +753,6 @@
       </div>
       <div class="header-spacer"></div>
       <span class="env-badge" id="dbBadge">DB 연결</span>
-      <button type="button" class="env-badge btn-master" id="btnMaster" title="거래처·품목 관리">기초코드</button>
       <button type="button" class="user-chip" id="userChip" title="계정 메뉴">
         <span class="avatar" id="avatar">관</span>
         <span class="user-meta">
@@ -633,12 +762,21 @@
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </button>
     </div>
+    <nav class="app-nav" id="appNav" aria-label="주 메뉴">
+      <button type="button" class="nav-item active" data-view="yarn">원사입고</button>
+      <button type="button" class="nav-item" data-view="customers">업체관리</button>
+      <span class="nav-soon">품목관리</span>
+      <span class="nav-soon">빔입고</span>
+      <span class="nav-soon">생산등록</span>
+      <span class="nav-soon">임직료</span>
+    </nav>
     <div class="account-menu" id="accountMenu">
       <div class="account-head">
         <strong id="menuName">-</strong>
         <span id="menuEmail">-</span>
       </div>
-      <button type="button" data-menu="master">기초코드 관리</button>
+      <button type="button" data-menu="customers">업체관리</button>
+      <button type="button" data-menu="master">원사품목 관리</button>
       <button type="button" data-menu="refresh">DB에서 새로고침</button>
       <button type="button" data-menu="seed" id="menuSeed">샘플 26건 넣기</button>
       <div class="account-sep"></div>
@@ -646,7 +784,7 @@
     </div>
   </header>
 
-  <main class="app-main">
+  <main class="app-main" id="viewYarn">
     <div class="page-intro">
       <div>
         <h2>임직원사 입고 등록</h2>
@@ -890,6 +1028,137 @@
     </section>
   </main>
 
+  <!-- ================= 업체관리 ================= -->
+  <main class="app-main" id="viewCustomers" hidden>
+    <div class="page-intro">
+      <div>
+        <h2>업체관리</h2>
+        <p>거래처(업체) 마스터 — 매입처·매출처·실입고처를 등록하고 관리합니다.</p>
+      </div>
+      <span class="today-chip" id="custToday">오늘</span>
+    </div>
+
+    <section class="kpi-grid" aria-label="업체 현황">
+      <div class="kpi">
+        <div class="kpi-icon blue" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">전체 업체</div>
+          <div class="kpi-value" id="kpiCustTotal">0<small>곳</small></div>
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon teal" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">사용 중</div>
+          <div class="kpi-value" id="kpiCustActive">0<small>곳</small></div>
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon amber" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 9h6v6H9z"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">사용 중지</div>
+          <div class="kpi-value" id="kpiCustOff">0<small>곳</small></div>
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon violet" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M7 7v13h10V7M9 7V4h6v3"/><path d="M10 11v5M14 11v5"/></svg>
+        </div>
+        <div>
+          <div class="kpi-label">조회 결과</div>
+          <div class="kpi-value" id="kpiCustResult">0<small>건</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h3>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
+          업체 목록
+        </h3>
+        <span class="badge badge-gray" id="custCountBadge">0건</span>
+        <div class="spacer"></div>
+        <span class="sync-note" id="custSync"></span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnCustRefresh" title="DB에서 다시 조회">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          새로고침
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnCustCsv">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          CSV
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnCustNew">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          신규 업체
+        </button>
+      </div>
+
+      <form class="cust-filter" id="custFilterForm" autocomplete="off">
+        <div class="field search">
+          <label for="cq">검색</label>
+          <input class="input" id="cq" type="search" placeholder="업체명 · 약칭 · 코드 · 사업자번호 · 전화 · 담당자">
+        </div>
+        <div class="field">
+          <label for="cqClass">거래처 구분</label>
+          <select class="input" id="cqClass"><option value="">전체</option></select>
+        </div>
+        <div class="field">
+          <label for="cqActive">사용여부</label>
+          <select class="input" id="cqActive">
+            <option value="">전체</option>
+            <option value="Y">사용 중</option>
+            <option value="N">사용 중지</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cqSort">정렬</label>
+          <select class="input" id="cqSort">
+            <option value="name:asc">업체명 ↑</option>
+            <option value="name:desc">업체명 ↓</option>
+            <option value="code:asc">업체코드 ↑</option>
+            <option value="code:desc">업체코드 ↓</option>
+            <option value="updated_at:desc">최근 수정</option>
+          </select>
+        </div>
+        <div class="filter-actions">
+          <button type="submit" class="btn btn-primary" id="btnCustSearch">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+            조회
+          </button>
+          <button type="button" class="btn btn-secondary" id="btnCustReset">초기화</button>
+        </div>
+      </form>
+
+      <div class="table-wrap" id="custTableWrap">
+        <table class="data-table cust-table">
+          <thead>
+            <tr>
+              <th scope="col" class="sortable" data-sort="code">코드<span class="arw">↕</span></th>
+              <th scope="col" class="sortable" data-sort="name">업체명<span class="arw">↕</span></th>
+              <th scope="col" class="sortable" data-sort="partner_class">구분<span class="arw">↕</span></th>
+              <th scope="col" class="sortable" data-sort="business_id">사업자번호<span class="arw">↕</span></th>
+              <th scope="col" class="sortable" data-sort="representative_name">대표자<span class="arw">↕</span></th>
+              <th scope="col" class="sortable" data-sort="phone">연락처<span class="arw">↕</span></th>
+              <th scope="col">담당자</th>
+              <th scope="col">업태 / 종목</th>
+              <th scope="col" class="sortable" data-sort="is_active">사용<span class="arw">↕</span></th>
+            </tr>
+          </thead>
+          <tbody id="custTbody"></tbody>
+        </table>
+      </div>
+      <div class="m-list" id="custMList"></div>
+      <div class="pager" id="custPager"></div>
+    </section>
+  </main>
+
   <footer class="app-foot">
     <span>한올텍스 임직관리 시스템 · Supabase 실시간 연동</span>
     <span id="footNote">데이터는 Supabase 프로젝트에 저장됩니다.</span>
@@ -922,15 +1191,14 @@
 <div class="modal" id="masterModal" aria-hidden="true">
   <div class="modal-card modal-lg" role="dialog" aria-modal="true" aria-labelledby="masterTitle">
     <div class="card-head" style="border-bottom:0">
-      <h3 id="masterTitle">기초코드 관리</h3>
+      <h3 id="masterTitle">원사품목 관리</h3>
       <div class="spacer"></div>
       <button type="button" class="icon-btn" data-close="masterModal" aria-label="닫기">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
     </div>
     <div class="tabs">
-      <button type="button" class="tab active" data-tab="customers">거래처</button>
-      <button type="button" class="tab" data-tab="items">원사품목</button>
+      <button type="button" class="tab active" data-tab="items">원사품목</button>
     </div>
     <div class="master-search">
       <input class="input" id="masterSearch" type="search" placeholder="이름 또는 코드 검색">
@@ -942,6 +1210,212 @@
       <button type="button" class="btn btn-secondary" data-close="masterModal">닫기</button>
       <button type="button" class="btn btn-primary" id="masterAdd">새로 추가</button>
     </div>
+  </div>
+</div>
+
+<!-- 업체 상세 -->
+<div class="modal" id="custDetailModal" aria-hidden="true">
+  <div class="modal-card modal-xl modal-x" role="dialog" aria-modal="true" aria-labelledby="custDetailTitle">
+    <div class="modal-head-line">
+      <div class="mh-main">
+        <h3>
+          <span id="custDetailTitle">업체</span>
+          <span class="badge badge-blue" id="custDetailCode">0000</span>
+          <span class="badge badge-gray" id="custDetailState">사용 중</span>
+        </h3>
+        <p id="custDetailSub"></p>
+      </div>
+      <button type="button" class="icon-btn" data-close="custDetailModal" aria-label="닫기">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="detail-scroll" id="custDetailBody"></div>
+    <p class="kv-meta" id="custDetailMeta"></p>
+    <div class="modal-foot cust-foot">
+      <button type="button" class="btn btn-danger btn-sm" id="custDetailDelete">삭제</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="custDetailToggle">사용중지</button>
+      <div class="spacer"></div>
+      <button type="button" class="btn btn-secondary" data-close="custDetailModal">닫기</button>
+      <button type="button" class="btn btn-primary" id="custDetailEdit">수정</button>
+    </div>
+  </div>
+</div>
+
+<!-- 업체 등록·수정 -->
+<div class="modal" id="custEditModal" aria-hidden="true">
+  <div class="modal-card modal-xl modal-x" role="dialog" aria-modal="true" aria-labelledby="custEditTitle">
+    <div class="modal-head-line">
+      <div class="mh-main">
+        <h3 id="custEditTitle">신규 업체 등록</h3>
+        <p id="custEditSub">업체코드는 비워 두면 자동으로 채번합니다.</p>
+      </div>
+      <button type="button" class="icon-btn" data-close="custEditModal" aria-label="닫기">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="custForm" novalidate autocomplete="off" class="modal-x" style="min-height:0">
+      <div class="detail-scroll" id="custFormScroll">
+        <div class="form-section">
+          <h4>기본 정보</h4>
+          <div class="form-grid cols-3">
+            <div class="field">
+              <label for="ceCode">업체코드 <span class="req">*</span></label>
+              <input class="input" id="ceCode" maxlength="20" inputmode="numeric" placeholder="0000">
+              <p class="field-hint" data-cerr="ceCode"></p>
+            </div>
+            <div class="field" style="grid-column:span 2">
+              <label for="ceName">업체명(정식상호) <span class="req">*</span></label>
+              <input class="input" id="ceName" maxlength="100" placeholder="예) (주)동원텍스타일">
+              <p class="field-hint" data-cerr="ceName"></p>
+            </div>
+            <div class="field">
+              <label for="ceShort">약칭</label>
+              <input class="input" id="ceShort" maxlength="30" placeholder="목록·전표 표시용">
+              <p class="field-hint"></p>
+            </div>
+            <div class="field">
+              <label for="ceClass">거래처 구분</label>
+              <input class="input" id="ceClass" maxlength="20" list="custClassList" placeholder="원본 class 코드(예: 1)">
+              <p class="field-hint">원본 cust_tbl.class</p>
+            </div>
+            <div class="field">
+              <label for="ceBiz">사업자번호</label>
+              <input class="input" id="ceBiz" maxlength="16" inputmode="numeric" placeholder="000-00-00000">
+              <p class="field-hint" data-cerr="ceBiz"></p>
+            </div>
+            <div class="field">
+              <label for="ceRep">대표자</label>
+              <input class="input" id="ceRep" maxlength="30" placeholder="대표자명">
+              <p class="field-hint"></p>
+            </div>
+            <div class="field">
+              <label for="ceCategory">업태</label>
+              <input class="input" id="ceCategory" maxlength="50" placeholder="예) 제조업">
+              <p class="field-hint"></p>
+            </div>
+            <div class="field">
+              <label for="ceItem">종목</label>
+              <input class="input" id="ceItem" maxlength="50" placeholder="예) 직물">
+              <p class="field-hint"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h4>연락처</h4>
+          <div class="form-grid cols-3">
+            <div class="field">
+              <label for="cePhone">전화</label>
+              <input class="input" id="cePhone" maxlength="20" inputmode="tel" placeholder="053-000-0000">
+              <p class="field-hint"></p>
+            </div>
+            <div class="field">
+              <label for="ceFax">팩스</label>
+              <input class="input" id="ceFax" maxlength="20" inputmode="tel" placeholder="053-000-0000">
+              <p class="field-hint"></p>
+            </div>
+            <div class="field">
+              <label for="ceMobile">휴대폰</label>
+              <input class="input" id="ceMobile" maxlength="20" inputmode="tel" placeholder="010-0000-0000">
+              <p class="field-hint"></p>
+            </div>
+            <div class="field">
+              <label for="ceContact">담당자</label>
+              <input class="input" id="ceContact" maxlength="30" placeholder="담당자명">
+              <p class="field-hint"></p>
+            </div>
+            <div class="field" style="grid-column:span 2">
+              <label for="ceEmail">이메일</label>
+              <input class="input" id="ceEmail" type="email" maxlength="80" placeholder="name@company.com">
+              <p class="field-hint" data-cerr="ceEmail"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h4>주소</h4>
+          <div class="form-grid cols-3">
+            <div class="field">
+              <label for="cePost">우편번호</label>
+              <input class="input" id="cePost" maxlength="10" inputmode="numeric" placeholder="00000">
+              <p class="field-hint">사업장 주소</p>
+            </div>
+            <div class="field" style="grid-column:span 2">
+              <label for="ceAddr">주소</label>
+              <input class="input" id="ceAddr" maxlength="200" placeholder="사업장 주소">
+              <p class="field-hint"></p>
+            </div>
+            <div class="field">
+              <label for="cePost2">우편번호2</label>
+              <input class="input" id="cePost2" maxlength="10" inputmode="numeric" placeholder="00000">
+              <p class="field-hint">우편 발송 주소</p>
+            </div>
+            <div class="field" style="grid-column:span 2">
+              <label for="ceAddr2">주소2</label>
+              <input class="input" id="ceAddr2" maxlength="200" placeholder="우편물 발송 주소">
+              <p class="field-hint"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h4>거래 조건</h4>
+          <div class="form-grid cols-3">
+            <div class="field">
+              <label for="ceTerm">여신(결제)일수</label>
+              <div class="input-unit">
+                <input class="input" id="ceTerm" type="number" min="0" step="1" inputmode="numeric" placeholder="0">
+                <span>일</span>
+              </div>
+              <p class="field-hint" data-cerr="ceTerm"></p>
+            </div>
+            <div class="field">
+              <label for="ceTax">세율</label>
+              <div class="input-unit">
+                <input class="input" id="ceTax" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="0.00">
+                <span>%</span>
+              </div>
+              <p class="field-hint" data-cerr="ceTax"></p>
+            </div>
+            <div class="field">
+              <label>사용여부</label>
+              <label class="check-line"><input type="checkbox" id="ceActive" checked> 사용 중</label>
+              <p class="field-hint">중지는 삭제 대신 보존합니다</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h4>비고</h4>
+          <div class="form-grid">
+            <div class="field span-4">
+              <textarea class="input" id="ceNote" rows="2" maxlength="500" placeholder="특이사항·거래 메모"></textarea>
+              <p class="field-hint"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h4>원본 옵션 (options)</h4>
+          <div class="opt-head">
+            <span class="field-hint">원본 cust_tbl의 1자 플래그를 jsonb로 이관한 항목입니다.</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="ceAddOption">옵션 추가</button>
+          </div>
+          <div class="opt-list" id="ceOptions"></div>
+          <p class="opt-empty" id="ceOptEmpty">설정된 옵션이 없습니다.</p>
+          <details class="opt-details">
+            <summary>원본 화면의 정산방법 항목 보기</summary>
+            <p>소요량정산법 (1 실제소요량 · 2 ORDER량) / 가공료정산법 (1 실제가공료 · 2 ORDER량) / MTS-YDS환산법 (1 0.9144 · 2 1.0936) / 소수점자리수 (1·2·3) / 소수점정리방법 (1 반올림 · 2 올림 · 3 버림) / 소요구분 (1 생산기준 · 2 출고기준) / 빔수불방법 (1 Kg · 2 Yds) / 창구내역 유무 · 부자재 합계</p>
+          </details>
+        </div>
+      </div>
+      <div class="modal-foot cust-foot">
+        <span class="sync-note" id="custFormNote"></span>
+        <div class="spacer"></div>
+        <button type="button" class="btn btn-secondary" data-close="custEditModal">취소</button>
+        <button type="submit" class="btn btn-primary" id="custFormSave">저장</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -990,6 +1464,8 @@
 <datalist id="partnerList"></datalist>
 <datalist id="siteList"></datalist>
 <datalist id="yarnList"></datalist>
+<datalist id="custClassList"></datalist>
+<datalist id="custOptKeys"></datalist>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
@@ -1020,6 +1496,7 @@
     user: null,
     profile: null,
     companyName: "한올텍스",
+    view: "yarn",
     customers: [],
     items: [],
     rows: [],
@@ -1028,7 +1505,12 @@
     selectedId: null,
     loading: false,
     truncated: false,
-    master: { tab: "customers", q: "", editing: null }
+    master: { tab: "items", q: "", editing: null },
+    cust: {
+      rows: [], total: 0, page: 1, size: 20, q: "", cls: "", active: "",
+      sort: "name", dir: "asc", classes: [], loaded: false, loading: false,
+      selected: null, editing: null, preview: null
+    }
   };
 
   /* ============================================================
@@ -1100,6 +1582,24 @@
   function showApp() {
     hideAll();
     $("appView").hidden = false;
+    setView(state.view || "yarn");
+  }
+
+  /* ---------- 뷰 전환 ---------- */
+  function setView(v) {
+    state.view = v === "customers" ? "customers" : "yarn";
+    $("viewYarn").hidden = state.view !== "yarn";
+    $("viewCustomers").hidden = state.view !== "customers";
+    Array.prototype.forEach.call(document.querySelectorAll("#appNav .nav-item"), function (b) {
+      b.classList.toggle("active", b.getAttribute("data-view") === state.view);
+    });
+    $("fab").hidden = !canEdit() || state.view !== "yarn";
+    if (state.view === "customers" && !state.cust.loaded) {
+      loadCustomers(true);
+      loadCustStats();
+      loadCustClasses();
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
   function showSetup(mode) {
     hideAll();
@@ -1197,6 +1697,8 @@
     showApp();
     applyIdentity();
     await refreshAll(true);
+    loadCustStats();
+    loadCustClasses();
     resetForm();
     $("companyLine").textContent = "임직원사 입고 등록 · 조회";
     if (isMobile() && canEdit()) closeForm();
@@ -1214,6 +1716,9 @@
     state.user = null; state.profile = null;
     state.rows = []; state.customers = []; state.items = [];
     state.editingId = null; state.selectedId = null;
+    state.cust.rows = []; state.cust.total = 0; state.cust.page = 1;
+    state.cust.loaded = false; state.cust.selected = null; state.cust.editing = null;
+    state.view = "yarn";
     $("accountMenu").classList.remove("open");
     showAuth();
     toast("로그아웃했습니다.");
@@ -1421,6 +1926,10 @@
       render();
       if (badge) badge.textContent = state.truncated ? "최근 1,000건" : "";
       if (!quiet) toast("DB에서 새로 불러왔습니다 · " + state.rows.length + "건");
+      if (state.view === "customers") {
+        await loadCustomers(true);
+        await loadCustStats();
+      }
     } catch (err) {
       if (badge) badge.textContent = "";
       if (isMissingSchema(err)) { showSetup("noschema"); return; }
@@ -1452,7 +1961,9 @@
     $("dbBadge").textContent = PREVIEW ? "미리보기" : "DB 연결";
     $("dbBadge").className = "env-badge" + (PREVIEW ? "" : " live");
     $("menuSeed").hidden = !canEdit();
-    $("btnMaster").hidden = !canEdit();
+    Array.prototype.forEach.call(document.querySelectorAll("#appNav .nav-item"), function (b) {
+      b.hidden = false;
+    });
     $("footNote").textContent = PREVIEW
       ? "미리보기 모드입니다. 실제 저장은 로그인 후 가능합니다."
       : "데이터는 Supabase 프로젝트에 저장됩니다. · 열람 최대 1,000건";
@@ -1463,7 +1974,7 @@
     var editable = canEdit();
     $("formCard").hidden = !editable;
     $("lockedCard").hidden = editable;
-    $("fab").hidden = !editable;
+    $("fab").hidden = !editable || state.view !== "yarn";
     $("btnDelete").hidden = !canDelete();
     if (!editable) {
       $("lockedTitle").textContent = "조회 전용 계정입니다";
@@ -2094,6 +2605,697 @@
   }
 
   /* ============================================================
+   *  업체관리 (customers)
+   * ============================================================ */
+  var CUST_OPT_KEYS = ["SOGU", "TQTYWAY", "UNTWAY", "RNDKEY", "WIGU", "YMKEY", "JAIP", "GERLIST", "HOGI", "WHOUSE",
+    "DGU1", "DGU2", "DGU3", "DGU4", "DGU5", "DGU6", "DGU7", "DGU8", "BIMGU", "DYEGU", "INGGU", "CHUNGGU", "CHUNGGU1"];
+
+  var CUST_REFS = [
+    ["yarn_transactions", ["customer_id", "receipt_customer_id"], "원사입고 전표"],
+    ["items", ["supplier_id"], "품목(공급처)"],
+    ["consumption_standards", ["customer_id"], "소요량 기준"],
+    ["yarn_balances", ["customer_id"], "원사 수불"],
+    ["yarn_consumptions", ["customer_id"], "원사 소요"],
+    ["yarn_losses", ["customer_id"], "원사 로스"],
+    ["beam_transactions", ["customer_id", "receipt_customer_id", "scheduled_customer_id"], "빔 전표"],
+    ["sub_material_transactions", ["customer_id", "receipt_customer_id"], "부자재 전표"],
+    ["fabric_outbound", ["customer_id", "outbound_customer_id", "scheduled_customer_id"], "생지 출고"],
+    ["fabric_consumptions", ["customer_id"], "생지 소요"],
+    ["fabric_memos", ["customer_id"], "생지 메모"],
+    ["monthly_settlements", ["customer_id"], "임직료 정산"]
+  ];
+
+  function digits(v) { return String(v == null ? "" : v).replace(/\D/g, ""); }
+  function fmtBiz(v) {
+    var d = digits(v);
+    if (d.length === 10) return d.slice(0, 3) + "-" + d.slice(3, 5) + "-" + d.slice(5);
+    return String(v == null ? "" : v).trim();
+  }
+  function fmtDateTime(v) {
+    if (!v) return "";
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return String(v);
+    var p = function (n) { return String(n).padStart(2, "0"); };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+  function custFind(id) {
+    var pools = [state.cust.rows, state.cust.preview || [], state.customers];
+    for (var p = 0; p < pools.length; p++) {
+      for (var i = 0; i < pools[p].length; i++) if (pools[p][i].id === id) return pools[p][i];
+    }
+    return null;
+  }
+  function custPhone(r) { return r.phone || r.mobile || ""; }
+  function custCat(r) {
+    var parts = [];
+    if (r.business_category) parts.push(r.business_category);
+    if (r.business_item) parts.push(r.business_item);
+    return parts.join(" / ");
+  }
+  function custSanitize(s) {
+    return String(s == null ? "" : s).replace(/[%,()*"\\]/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  /* ---------- 미리보기 샘플 ---------- */
+  function previewCustomers() {
+    var base = { created_at: "2026-12-02T09:12:00+09:00", updated_at: "2026-12-05T18:40:00+09:00", is_active: true, options: {} };
+    var rows = [
+      { id: "pv-1", code: "0001", name: "(주)동원텍스타일", short_name: "동원", partner_class: "1", business_id: "5141031234", representative_name: "김동원", business_category: "제조업", business_item: "직물", phone: "053-351-3300", fax: "053-351-3301", mobile: "010-2504-1180", email: "sales@dwtextile.co.kr", contact_name: "박상현", postal_code: "41059", address: "대구 동구 팔공로 120", payment_term_days: 30, tax_rate: 10, note: "원사 주 공급처", options: { SOGU: "1", UNTWAY: "1", NEGO_DAY: "30" } },
+      { id: "pv-2", code: "0002", name: "홍덕물산", short_name: "홍덕", partner_class: "2", business_id: "5123409876", representative_name: "정영훈", business_category: "도소매", business_item: "원사", phone: "053-756-1122", fax: "053-756-1123", mobile: "010-4512-7788", email: "hd@hongduk.co.kr", contact_name: "이수민", postal_code: "42712", address: "대구 달서구 성서공단로 88", payment_term_days: 45, tax_rate: 10, note: "", options: { SOGU: "2" } },
+      { id: "pv-3", code: "0003", name: "다온다이텍", short_name: "다온", partner_class: "2", business_id: "6018204455", representative_name: "최진호", business_category: "제조업", business_item: "염색가공", phone: "053-581-2200", fax: "", mobile: "010-3388-9012", email: "dye@daondye.com", contact_name: "임재현", postal_code: "42984", address: "대구 달성군 다사읍 세천로 33", payment_term_days: 30, tax_rate: 10, note: "실입고처 겸용" },
+      { id: "pv-4", code: "0004", name: "희원섬유", short_name: "희원", partner_class: "1", business_id: "5041267788", representative_name: "강대철", business_category: "제조업", business_item: "직물 제조", phone: "053-962-4400", fax: "053-962-4401", mobile: "", email: "hw@heewontex.kr", contact_name: "배정민", postal_code: "41234", address: "경북 경산시 진량읍 공단5로 22", payment_term_days: 60, tax_rate: 10, note: "" },
+      { id: "pv-5", code: "0005", name: "현대실업", short_name: "현대", partner_class: "3", business_id: "3128156677", representative_name: "서동욱", business_category: "섬유", business_item: "생지", phone: "02-3472-8800", fax: "02-3472-8801", mobile: "010-7745-1122", email: "hd.silk@example.co.kr", contact_name: "김나연", postal_code: "06252", address: "서울 강남구 테헤란로 154", payment_term_days: 30, tax_rate: 10, note: "서울 본사", options: { UNTWAY: "2" } },
+      { id: "pv-6", code: "0006", name: "미연텍스", short_name: "미연", partner_class: "1", business_id: "5097731223", representative_name: "노미연", business_category: "제조업", business_item: "원사", phone: "053-354-7700", fax: "053-354-7701", mobile: "010-2233-4455", email: "", contact_name: "오세훈", postal_code: "41022", address: "대구 동구 이노밸리로 45", payment_term_days: 30, tax_rate: 10, note: "" },
+      { id: "pv-7", code: "0007", name: "월트레이드", short_name: "월트", partner_class: "4", business_id: "1234567890", representative_name: "김월", business_category: "무역", business_item: "수입 원사", phone: "070-8800-1122", fax: "", mobile: "010-9988-7766", email: "import@worldtrade.vn", contact_name: "Nguyen Van A", postal_code: "", address: "Ho Chi Minh City, Vietnam", payment_term_days: 90, tax_rate: 0, note: "수입 거래처 · 달러 결제", options: { SOGU: "1", WIGU: "1" } },
+      { id: "pv-8", code: "0008", name: "희성(H.S)텍스", short_name: "희성", partner_class: "1", business_id: "5076623311", representative_name: "문희성", business_category: "제조업", business_item: "직물", phone: "053-811-9900", fax: "053-811-9901", mobile: "", email: "hs@hstex.co.kr", contact_name: "", postal_code: "42700", address: "대구 달서구 월배로 210", payment_term_days: 30, tax_rate: 10, note: "" },
+      { id: "pv-9", code: "0009", name: "진솔텍스", short_name: "진솔", partner_class: "1", business_id: "5194412200", representative_name: "장진솔", business_category: "제조업", business_item: "원단", phone: "054-742-3300", fax: "054-742-3301", mobile: "010-5512-3388", email: "js@jinsoltex.com", contact_name: "권도현", postal_code: "39523", address: "경북 구미시 산동읍 첨단기업로 12", payment_term_days: 45, tax_rate: 10, note: "", options: { SOGU: "2", RNDKEY: "1" } },
+      { id: "pv-10", code: "0010", name: "부국섬유", short_name: "부국", partner_class: "3", business_id: "6011122288", representative_name: "류부국", business_category: "제조업", business_item: "방적", phone: "053-980-1200", fax: "", mobile: "", email: "", contact_name: "", postal_code: "41200", address: "경산시 압량읍", payment_term_days: null, tax_rate: null, note: "거래 종료(사용 중지)", is_active: false }
+    ];
+    return rows.map(function (r) {
+      return Object.assign({}, base, r, {
+        created_at: r.created_at || base.created_at,
+        updated_at: r.updated_at || base.updated_at,
+        options: r.options || {}
+      });
+    });
+  }
+
+  function previewCustPage() {
+    var c = state.cust;
+    var list = (c.preview || []).filter(function (r) {
+      if (c.cls && String(r.partner_class || "") !== c.cls) return false;
+      if (c.active === "Y" && r.is_active === false) return false;
+      if (c.active === "N" && r.is_active !== false) return false;
+      var t = c.q.trim().toLowerCase();
+      if (!t) return true;
+      var hay = [r.code, r.name, r.short_name, r.partner_class, r.business_id, r.representative_name,
+        r.business_category, r.business_item, r.phone, r.fax, r.mobile, r.email, r.contact_name, r.note].join(" ").toLowerCase();
+      return hay.indexOf(t) > -1 || (digits(t) && digits(hay).indexOf(digits(t)) > -1);
+    });
+    list.sort(function (a, b) {
+      var av = a[c.sort], bv = b[c.sort];
+      if (av == null) av = "";
+      if (bv == null) bv = "";
+      if (typeof av === "boolean") { av = av ? 1 : 0; bv = bv ? 1 : 0; }
+      if (av < bv) return c.dir === "desc" ? 1 : -1;
+      if (av > bv) return c.dir === "desc" ? -1 : 1;
+      return 0;
+    });
+    c.total = list.length;
+    var from = (c.page - 1) * c.size;
+    return list.slice(from, from + c.size);
+  }
+
+  /* ---------- 조회 ---------- */
+  function custFilters(q) {
+    var c = state.cust;
+    var t = custSanitize(c.q);
+    if (t) {
+      var like = "%" + t + "%";
+      var fields = ["code", "name", "short_name", "partner_class", "business_id", "representative_name",
+        "business_category", "business_item", "phone", "fax", "mobile", "email", "contact_name", "note"];
+      var conds = fields.map(function (f) { return f + ".ilike." + like; });
+      var d = digits(t);
+      if (d && d.length >= 3 && d !== t) {
+        conds.push("business_id.ilike.%" + d + "%", "phone.ilike.%" + d + "%",
+          "mobile.ilike.%" + d + "%", "fax.ilike.%" + d + "%");
+      }
+      q = q.or(conds.join(","));
+    }
+    if (c.cls) q = q.eq("partner_class", c.cls);
+    if (c.active === "Y") q = q.eq("is_active", true);
+    else if (c.active === "N") q = q.eq("is_active", false);
+    return q;
+  }
+  function custOrder(q) {
+    var c = state.cust;
+    q = q.order(c.sort, { ascending: c.dir !== "desc", nullsFirst: false });
+    if (c.sort !== "code") q = q.order("code", { ascending: true });
+    return q;
+  }
+
+  async function loadCustomers(quiet) {
+    var c = state.cust;
+    if (!state.profile) return;
+    if (PREVIEW) {
+      c.rows = previewCustPage();
+      c.loaded = true;
+      renderCustomers();
+      return;
+    }
+    c.loading = true;
+    var note = $("custSync");
+    if (note) note.textContent = "불러오는 중…";
+    try {
+      var from = (c.page - 1) * c.size;
+      var res = await custOrder(custFilters(state.sb.from("customers").select("*", { count: "exact" })))
+        .range(from, from + c.size - 1);
+      if (res.error) throw res.error;
+      c.rows = res.data || [];
+      c.total = typeof res.count === "number" ? res.count : c.rows.length;
+      if (!c.rows.length && c.page > 1) {
+        c.page = Math.max(1, Math.ceil(c.total / c.size));
+        return loadCustomers(quiet);
+      }
+      c.loaded = true;
+      renderCustomers();
+      if (note) note.textContent = "";
+      if (!quiet) toast("업체 " + fmtInt(c.total) + "곳을 불러왔습니다.");
+    } catch (err) {
+      if (note) note.textContent = "";
+      if (isMissingSchema(err)) { showSetup("noschema"); return; }
+      toast(errorText(err));
+    } finally {
+      c.loading = false;
+    }
+  }
+
+  async function loadCustStats() {
+    if (!state.profile) return;
+    if (PREVIEW) {
+      var all = state.cust.preview || [];
+      var on = all.filter(function (r) { return r.is_active !== false; }).length;
+      $("kpiCustTotal").innerHTML = fmtInt(all.length) + "<small>곳</small>";
+      $("kpiCustActive").innerHTML = fmtInt(on) + "<small>곳</small>";
+      $("kpiCustOff").innerHTML = fmtInt(all.length - on) + "<small>곳</small>";
+      return;
+    }
+    try {
+      var res = await Promise.all([
+        state.sb.from("customers").select("id", { count: "exact", head: true }),
+        state.sb.from("customers").select("id", { count: "exact", head: true }).eq("is_active", true)
+      ]);
+      if (res[0].error || res[1].error) return;
+      var total = res[0].count || 0, active = res[1].count || 0;
+      $("kpiCustTotal").innerHTML = fmtInt(total) + "<small>곳</small>";
+      $("kpiCustActive").innerHTML = fmtInt(active) + "<small>곳</small>";
+      $("kpiCustOff").innerHTML = fmtInt(total - active) + "<small>곳</small>";
+    } catch (e) {}
+  }
+
+  async function loadCustClasses() {
+    if (!state.profile) return;
+    if (PREVIEW) { buildCustClassOptions(["1", "2", "3"]); return; }
+    try {
+      var res = await state.sb.from("customers").select("partner_class").not("partner_class", "is", null).limit(5000);
+      if (res.error) return;
+      var seen = {}, list = [];
+      (res.data || []).forEach(function (r) {
+        var v = String(r.partner_class || "").trim();
+        if (v && !seen[v]) { seen[v] = true; list.push(v); }
+      });
+      list.sort(function (a, b) { return a.localeCompare(b, "ko"); });
+      state.cust.classes = list;
+      buildCustClassOptions(list);
+    } catch (e) {}
+  }
+
+  function buildCustClassOptions(list) {
+    var cur = state.cust.cls;
+    $("cqClass").innerHTML = '<option value="">전체</option>' + list.map(function (v) {
+      return '<option value="' + esc(v) + '">' + esc(v) + '</option>';
+    }).join("");
+    $("cqClass").value = cur;
+    $("custClassList").innerHTML = list.map(function (v) {
+      return '<option value="' + esc(v) + '"></option>';
+    }).join("");
+  }
+
+  /* ---------- 목록 렌더 ---------- */
+  function renderCustomers() {
+    var c = state.cust;
+    Array.prototype.forEach.call(document.querySelectorAll(".cust-table th.sortable"), function (th) {
+      var on = th.getAttribute("data-sort") === c.sort;
+      th.classList.toggle("on", on);
+      var arw = th.querySelector(".arw");
+      if (arw) arw.textContent = on ? (c.dir === "desc" ? "↓" : "↑") : "↕";
+    });
+    $("custCountBadge").textContent = fmtInt(c.total) + "건";
+    $("kpiCustResult").innerHTML = fmtInt(c.total) + "<small>건</small>";
+    $("btnCustNew").hidden = !canEdit();
+    renderCustTable();
+    renderCustCards();
+    renderCustPager();
+  }
+
+  function custEmptyRow(colspan) {
+    var terms = state.cust.q || state.cust.cls || state.cust.active;
+    return '<tr class="empty-row"><td colspan="' + colspan + '"><div class="empty-state">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>' +
+      '<strong>' + (terms ? "조건에 맞는 업체가 없습니다" : "등록된 업체가 없습니다") + '</strong>' +
+      '<span>' + (terms ? "검색어나 필터를 바꿔 보세요." : "[신규 업체]로 첫 거래처를 등록하세요.") + '</span></div></td></tr>';
+  }
+
+  function renderCustTable() {
+    var rows = state.cust.rows;
+    if (!rows.length) { $("custTbody").innerHTML = custEmptyRow(9); return; }
+    $("custTbody").innerHTML = rows.map(function (r) {
+      return '<tr data-cid="' + esc(r.id) + '" tabindex="0">' +
+        '<td class="code nowrap">' + esc(r.code) + '</td>' +
+        '<td class="name nowrap">' + esc(r.name) + (r.short_name ? '<span class="sub">' + esc(r.short_name) + '</span>' : '') + '</td>' +
+        '<td class="nowrap">' + esc(r.partner_class || "—") + '</td>' +
+        '<td class="nowrap">' + esc(fmtBiz(r.business_id) || "—") + '</td>' +
+        '<td class="nowrap">' + esc(r.representative_name || "—") + '</td>' +
+        '<td class="nowrap">' + esc(custPhone(r) || "—") + '</td>' +
+        '<td class="nowrap">' + esc(r.contact_name || "—") + '</td>' +
+        '<td class="nowrap muted">' + esc(custCat(r) || "—") + '</td>' +
+        '<td class="nowrap">' + (r.is_active === false
+          ? '<span class="badge badge-red">중지</span>'
+          : '<span class="badge badge-green">사용</span>') + '</td>' +
+      '</tr>';
+    }).join("");
+  }
+
+  function renderCustCards() {
+    var rows = state.cust.rows;
+    if (!rows.length) {
+      var terms = state.cust.q || state.cust.cls || state.cust.active;
+      $("custMList").innerHTML = '<div class="empty-state" style="background:#fff;border:1px dashed #dfe6f1;border-radius:13px">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>' +
+        '<strong>' + (terms ? "조건에 맞는 업체가 없습니다" : "등록된 업체가 없습니다") + '</strong>' +
+        '<span>' + (terms ? "검색어나 필터를 바꿔 보세요." : "[신규 업체]로 첫 거래처를 등록하세요.") + '</span></div>';
+      return;
+    }
+    $("custMList").innerHTML = rows.map(function (r) {
+      return '<article class="m-card" data-cid="' + esc(r.id) + '" role="button" tabindex="0" aria-label="' + esc(r.name) + '">' +
+        '<div class="m-top">' +
+          '<span class="m-date">' + esc(r.code) + '</span>' +
+          (r.is_active === false ? '<span class="badge badge-red">사용 중지</span>' : '<span class="badge badge-green">사용 중</span>') +
+        '</div>' +
+        '<div class="m-yarn">' + esc(r.name) + (r.short_name ? ' <span style="font-size:12px;color:#8a97aa;font-weight:500">' + esc(r.short_name) + '</span>' : '') + '</div>' +
+        '<div class="m-route">' +
+          (r.representative_name ? '<span>' + esc(r.representative_name) + '</span>' : '') +
+          (r.business_id ? '<span class="arrow">·</span><span>' + esc(fmtBiz(r.business_id)) + '</span>' : '') +
+          (r.partner_class ? '<span class="arrow">·</span><span>구분 ' + esc(r.partner_class) + '</span>' : '') +
+        '</div>' +
+        '<div class="m-stats">' +
+          (custPhone(r) ? '<span class="chip">☎ <b>' + esc(custPhone(r)) + '</b></span>' : '') +
+          (r.contact_name ? '<span class="chip">담당 <b>' + esc(r.contact_name) + '</b></span>' : '') +
+          (r.payment_term_days != null ? '<span class="chip">여신 <b>' + fmtInt(r.payment_term_days) + '</b>일</span>' : '') +
+        '</div>' +
+        '<div class="m-foot"><span>' + esc(r.address || custCat(r) || "주소·업태 미등록") + '</span><span>' + esc(r.email || "") + '</span></div>' +
+      '</article>';
+    }).join("");
+  }
+
+  function renderCustPager() {
+    var c = state.cust;
+    var pages = Math.max(1, Math.ceil(c.total / c.size));
+    var start = c.total ? (c.page - 1) * c.size + 1 : 0;
+    var end = Math.min(c.total, c.page * c.size);
+    $("custPager").innerHTML =
+      '<span class="pager-info">' + (c.total ? start + "–" + end + " / " : "") + fmtInt(c.total) + '건</span>' +
+      '<span class="spacer"></span>' +
+      '<label class="sync-note" for="custPageSize">표시</label>' +
+      '<select class="input" id="custPageSize">' + [20, 50, 100].map(function (n) {
+        return '<option value="' + n + '"' + (n === c.size ? " selected" : "") + '>' + n + '건</option>';
+      }).join("") + '</select>' +
+      '<button type="button" class="page-btn" id="custPrev" aria-label="이전 페이지"' + (c.page <= 1 ? " disabled" : "") + '>‹</button>' +
+      '<span class="pager-info">' + c.page + ' / ' + pages + '</span>' +
+      '<button type="button" class="page-btn" id="custNext" aria-label="다음 페이지"' + (c.page >= pages ? " disabled" : "") + '>›</button>';
+    $("custPrev").addEventListener("click", function () { if (state.cust.page > 1) { state.cust.page--; loadCustomers(true); } });
+    $("custNext").addEventListener("click", function () { if (state.cust.page < pages) { state.cust.page++; loadCustomers(true); } });
+    $("custPageSize").addEventListener("change", function () {
+      state.cust.size = toInt(this.value) || 20;
+      state.cust.page = 1;
+      loadCustomers(true);
+    });
+  }
+
+  /* ---------- 상세 ---------- */
+  function kvCell(label, value, cls) {
+    var v = String(value == null ? "" : value).trim();
+    return '<div class="kv ' + (cls || "") + '"><dt>' + esc(label) + '</dt><dd class="' + (v ? "" : "empty") + '">' +
+      (v ? esc(v) : "—") + '</dd></div>';
+  }
+
+  async function openCustDetail(id) {
+    var r = custFind(id);
+    if (!r) return;
+    state.cust.selected = r;
+    $("custDetailTitle").textContent = r.name || "업체";
+    $("custDetailCode").textContent = r.code || "—";
+    $("custDetailState").textContent = r.is_active === false ? "사용 중지" : "사용 중";
+    $("custDetailState").className = "badge " + (r.is_active === false ? "badge-red" : "badge-green");
+    $("custDetailSub").textContent = [r.short_name, r.partner_class ? "구분 " + r.partner_class : "", fmtBiz(r.business_id)].filter(Boolean).join(" · ") || "업체 상세";
+
+    var optKeys = r.options && typeof r.options === "object" ? Object.keys(r.options) : [];
+    var optText = optKeys.length ? optKeys.map(function (k) { return k + ":" + r.options[k]; }).join("  ·  ") : "";
+
+    $("custDetailBody").innerHTML =
+      '<div class="kv-section"><h4>기본 정보</h4><div class="kv-grid">' +
+        kvCell("업체코드", r.code) +
+        kvCell("업체명", r.name, "wide") +
+        kvCell("약칭", r.short_name) +
+        kvCell("거래처 구분", r.partner_class) +
+        kvCell("사업자번호", fmtBiz(r.business_id)) +
+        kvCell("대표자", r.representative_name) +
+        kvCell("업태", r.business_category) +
+        kvCell("종목", r.business_item) +
+      '</div></div>' +
+      '<div class="kv-section"><h4>연락처</h4><div class="kv-grid">' +
+        kvCell("전화", r.phone) +
+        kvCell("팩스", r.fax) +
+        kvCell("휴대폰", r.mobile) +
+        kvCell("담당자", r.contact_name) +
+        kvCell("이메일", r.email, "wide") +
+      '</div></div>' +
+      '<div class="kv-section"><h4>주소</h4><div class="kv-grid">' +
+        kvCell("우편번호", r.postal_code) +
+        kvCell("주소", r.address, "wide") +
+        kvCell("우편번호2", r.postal_code2) +
+        kvCell("주소2", r.address2, "wide") +
+      '</div></div>' +
+      '<div class="kv-section"><h4>거래 조건</h4><div class="kv-grid">' +
+        kvCell("여신(결제)일수", r.payment_term_days != null ? fmtInt(r.payment_term_days) + "일" : "") +
+        kvCell("세율", r.tax_rate != null ? Number(r.tax_rate) + "%" : "") +
+        kvCell("사용여부", r.is_active === false ? "사용 중지" : "사용 중") +
+      '</div></div>' +
+      (optKeys.length ? '<div class="kv-section"><h4>원본 옵션</h4><div class="kv-grid">' + kvCell("options", optText, "full") + '</div></div>' : "") +
+      '<div class="kv-section"><h4>비고</h4><div class="kv-grid">' + kvCell("비고", r.note, "full") + '</div></div>';
+
+    $("custDetailMeta").textContent = "등록 " + fmtDateTime(r.created_at) + " · 최근 수정 " + fmtDateTime(r.updated_at);
+    $("custDetailDelete").hidden = !canDelete();
+    $("custDetailEdit").hidden = !canEdit();
+    $("custDetailToggle").hidden = !canEdit();
+    $("custDetailToggle").textContent = r.is_active === false ? "사용 재개" : "사용중지";
+    openModal("custDetailModal");
+
+    if (!PREVIEW) {
+      var refs = await custReferences(r.id);
+      var total = refs.reduce(function (n, x) { return n + x.count; }, 0);
+      r._refs = total;
+      var line = total
+        ? total + "건에서 참조 중 (" + refs.filter(function (x) { return x.count; }).map(function (x) { return x.label + " " + x.count; }).join(" · ") + ")"
+        : "참조하는 전표가 없습니다";
+      var meta = $("custDetailMeta");
+      if (meta && state.cust.selected && state.cust.selected.id === r.id) {
+        meta.textContent = "등록 " + fmtDateTime(r.created_at) + " · 최근 수정 " + fmtDateTime(r.updated_at) + " · " + line;
+      }
+    }
+  }
+
+  async function custReferences(id) {
+    if (PREVIEW) return [];
+    var jobs = CUST_REFS.map(function (ref) {
+      var filter = ref[1].map(function (col) { return col + ".eq." + id; }).join(",");
+      return state.sb.from(ref[0]).select("id", { count: "exact", head: true }).or(filter)
+        .then(function (res) { return { label: ref[2], count: res.error ? 0 : (res.count || 0) }; })
+        .catch(function () { return { label: ref[2], count: 0 }; });
+    });
+    var out = await Promise.all(jobs);
+    return out.filter(function (x) { return x.count > 0; });
+  }
+
+  /* ---------- 등록·수정 폼 ---------- */
+  var CE_FIELDS = ["ceCode", "ceName", "ceShort", "ceClass", "ceBiz", "ceRep", "ceCategory", "ceItem",
+    "cePhone", "ceFax", "ceMobile", "ceEmail", "ceContact", "cePost", "ceAddr", "cePost2", "ceAddr2",
+    "ceTerm", "ceTax", "ceNote"];
+
+  function clearCustErrors() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-cerr]"), function (el) { el.textContent = ""; });
+    Array.prototype.forEach.call(document.querySelectorAll("#custForm .input.invalid"), function (el) { el.classList.remove("invalid"); });
+  }
+  function setCustError(id, msg) {
+    var err = document.querySelector('[data-cerr="' + id + '"]');
+    if (err) err.textContent = msg;
+    var input = $(id);
+    if (input && input.focus) input.focus();
+  }
+
+  function custOptionRow(key, val) {
+    var row = document.createElement("div");
+    row.className = "opt-row";
+    row.innerHTML = '<input class="input" data-opt="key" list="custOptKeys" placeholder="키 (예: SOGU)" value="' + esc(key || "") + '">' +
+      '<input class="input" data-opt="val" placeholder="값 (예: 1)" value="' + esc(val == null ? "" : val) + '">' +
+      '<button type="button" class="icon-btn" data-opt="del" aria-label="옵션 삭제">' +
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>';
+    return row;
+  }
+
+  function renderCustOptions(options) {
+    var box = $("ceOptions");
+    box.innerHTML = "";
+    var keys = options && typeof options === "object" ? Object.keys(options) : [];
+    keys.forEach(function (k) { box.appendChild(custOptionRow(k, options[k])); });
+    $("ceOptEmpty").hidden = keys.length > 0;
+  }
+
+  function readCustOptions() {
+    var out = {};
+    Array.prototype.forEach.call(document.querySelectorAll("#ceOptions .opt-row"), function (row) {
+      var k = row.querySelector('[data-opt="key"]').value.trim();
+      var v = row.querySelector('[data-opt="val"]').value.trim();
+      if (k) out[k] = v;
+    });
+    return out;
+  }
+
+  function openCustEdit(rec) {
+    if (!canEdit()) { toast("등록 권한이 없습니다."); return; }
+    if (PREVIEW) { toast("미리보기 모드입니다. 실제 저장은 로그인 후 가능합니다."); return; }
+    state.cust.editing = rec || null;
+    $("custEditTitle").textContent = rec ? "업체 수정" : "신규 업체 등록";
+    $("custEditSub").textContent = rec
+      ? "업체코드는 입고 전표에서 참조합니다. 필요할 때만 바꾸세요."
+      : "업체코드를 비워 두면 다음 번호로 자동 채번합니다.";
+    $("custFormNote").textContent = rec ? rec.code + " · " + rec.name : "";
+    $("ceCode").value = rec ? rec.code || "" : "";
+    $("ceName").value = rec ? rec.name || "" : "";
+    $("ceShort").value = rec ? rec.short_name || "" : "";
+    $("ceClass").value = rec ? rec.partner_class || "" : "";
+    $("ceBiz").value = rec ? fmtBiz(rec.business_id) : "";
+    $("ceRep").value = rec ? rec.representative_name || "" : "";
+    $("ceCategory").value = rec ? rec.business_category || "" : "";
+    $("ceItem").value = rec ? rec.business_item || "" : "";
+    $("cePhone").value = rec ? rec.phone || "" : "";
+    $("ceFax").value = rec ? rec.fax || "" : "";
+    $("ceMobile").value = rec ? rec.mobile || "" : "";
+    $("ceEmail").value = rec ? rec.email || "" : "";
+    $("ceContact").value = rec ? rec.contact_name || "" : "";
+    $("cePost").value = rec ? rec.postal_code || "" : "";
+    $("ceAddr").value = rec ? rec.address || "" : "";
+    $("cePost2").value = rec ? rec.postal_code2 || "" : "";
+    $("ceAddr2").value = rec ? rec.address2 || "" : "";
+    $("ceTerm").value = rec && rec.payment_term_days != null ? rec.payment_term_days : "";
+    $("ceTax").value = rec && rec.tax_rate != null ? rec.tax_rate : "";
+    $("ceActive").checked = rec ? rec.is_active !== false : true;
+    $("ceNote").value = rec ? rec.note || "" : "";
+    renderCustOptions(rec ? rec.options : null);
+    clearCustErrors();
+    $("custFormScroll").scrollTop = 0;
+    openModal("custEditModal");
+    setTimeout(function () { $("ceName").focus(); }, 60);
+  }
+
+  function readCustForm() {
+    return {
+      code: $("ceCode").value.trim(),
+      name: $("ceName").value.trim(),
+      short: $("ceShort").value.trim(),
+      cls: $("ceClass").value.trim(),
+      biz: $("ceBiz").value.trim(),
+      rep: $("ceRep").value.trim(),
+      cat: $("ceCategory").value.trim(),
+      item: $("ceItem").value.trim(),
+      phone: $("cePhone").value.trim(),
+      fax: $("ceFax").value.trim(),
+      mobile: $("ceMobile").value.trim(),
+      email: $("ceEmail").value.trim(),
+      contact: $("ceContact").value.trim(),
+      post: $("cePost").value.trim(),
+      addr: $("ceAddr").value.trim(),
+      post2: $("cePost2").value.trim(),
+      addr2: $("ceAddr2").value.trim(),
+      term: String($("ceTerm").value).trim(),
+      tax: String($("ceTax").value).trim(),
+      active: $("ceActive").checked,
+      note: $("ceNote").value.trim(),
+      options: readCustOptions()
+    };
+  }
+
+  function validateCust(d) {
+    clearCustErrors();
+    if (d.code && !/^[0-9A-Za-z_-]{1,20}$/.test(d.code)) return { id: "ceCode", msg: "업체코드는 영문·숫자 20자 이내입니다." };
+    if (!d.name) return { id: "ceName", msg: "업체명을 입력하세요." };
+    if (d.name.length > 100) return { id: "ceName", msg: "업체명은 100자 이내입니다." };
+    if (d.biz && digits(d.biz).length !== 10) return { id: "ceBiz", msg: "사업자번호는 숫자 10자리입니다." };
+    if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return { id: "ceEmail", msg: "이메일 형식을 확인하세요." };
+    if (d.term !== "" && (isNaN(Number(d.term)) || Number(d.term) < 0)) return { id: "ceTerm", msg: "여신일수는 0 이상 숫자입니다." };
+    if (d.tax !== "" && (isNaN(Number(d.tax)) || Number(d.tax) < 0 || Number(d.tax) > 100)) return { id: "ceTax", msg: "세율은 0~100 사이입니다." };
+    return null;
+  }
+
+  async function submitCustomer(e) {
+    if (e) e.preventDefault();
+    if (PREVIEW) { toast("미리보기 모드입니다. 실제 저장은 로그인 후 가능합니다."); return; }
+    if (!canEdit()) { toast("등록 권한이 없습니다."); return; }
+    var d = readCustForm();
+    var bad = validateCust(d);
+    if (bad) { setCustError(bad.id, bad.msg); toast(bad.msg); return; }
+
+    var btn = $("custFormSave");
+    btn.disabled = true;
+    btn.textContent = "저장 중…";
+    try {
+      var code = d.code || await nextCode("customers", 4);
+      var payload = {
+        code: code,
+        name: d.name,
+        short_name: d.short || null,
+        partner_class: d.cls || null,
+        business_id: digits(d.biz) || null,
+        representative_name: d.rep || null,
+        business_category: d.cat || null,
+        business_item: d.item || null,
+        phone: d.phone || null,
+        fax: d.fax || null,
+        mobile: d.mobile || null,
+        email: d.email || null,
+        contact_name: d.contact || null,
+        postal_code: d.post || null,
+        address: d.addr || null,
+        postal_code2: d.post2 || null,
+        address2: d.addr2 || null,
+        payment_term_days: d.term === "" ? null : toInt(d.term),
+        tax_rate: d.tax === "" ? null : Math.round(toNum(d.tax) * 100) / 100,
+        is_active: d.active,
+        note: d.note || null,
+        options: d.options
+      };
+      if (state.cust.editing) {
+        var up = await state.sb.from("customers").update(payload).eq("id", state.cust.editing.id);
+        if (up.error) throw up.error;
+        toast("업체를 수정했습니다 · " + code + " " + d.name);
+      } else {
+        payload.company_id = state.profile.company_id;
+        payload.created_by = state.user ? state.user.id : null;
+        var ins = await state.sb.from("customers").insert(payload);
+        if (ins.error) throw ins.error;
+        toast("업체를 등록했습니다 · " + code + " " + d.name);
+      }
+      closeModal("custEditModal");
+      if ($("custDetailModal").classList.contains("open")) closeModal("custDetailModal");
+      state.cust.editing = null;
+      state.cust.selected = null;
+      await afterCustChange();
+    } catch (err) {
+      if (err && err.code === "23505") {
+        setCustError("ceCode", "이미 등록된 업체코드입니다. 다른 코드를 쓰세요.");
+        toast("이미 등록된 업체코드입니다.");
+      } else {
+        toast(errorText(err));
+      }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "저장";
+    }
+  }
+
+  async function afterCustChange() {
+    await Promise.all([loadCustomers(true), loadCustStats(), loadCustClasses()]);
+    try { await loadMasters(); } catch (e) {}
+  }
+
+  async function setCustActive(id, active) {
+    try {
+      var up = await state.sb.from("customers").update({ is_active: active }).eq("id", id);
+      if (up.error) throw up.error;
+      toast(active ? "사용을 재개했습니다." : "사용중지로 바꿨습니다. 기존 전표는 그대로 남습니다.");
+      await afterCustChange();
+      if ($("custDetailModal").classList.contains("open")) {
+        var r = custFind(id);
+        if (r) openCustDetail(id); else closeModal("custDetailModal");
+      }
+    } catch (err) { toast(errorText(err)); }
+  }
+
+  async function offerDeactivate(r, refs) {
+    var detail = refs && refs.length
+      ? refs.map(function (x) { return x.label + " " + fmtInt(x.count) + "건"; }).join(" · ")
+      : "다른 전표";
+    var ok = await confirmDialog({
+      title: "삭제 대신 사용중지",
+      message: "‘" + r.name + "’은(는) " + detail + "에서 참조 중이라 삭제할 수 없습니다. 대신 ‘사용 중지’로 바꾸면 기존 데이터는 그대로 두고 신규 선택에서만 빠집니다.",
+      confirm: "사용중지",
+      danger: false
+    });
+    if (ok) await setCustActive(r.id, false);
+  }
+
+  async function deleteCustomer(id) {
+    var r = custFind(id);
+    if (!r) return;
+    if (!canDelete()) { toast("삭제 권한이 없습니다."); return; }
+    if (PREVIEW) { toast("미리보기 모드입니다. 실제 삭제는 로그인 후 가능합니다."); return; }
+    var refs = await custReferences(id);
+    var total = refs.reduce(function (n, x) { return n + x.count; }, 0);
+    if (total > 0) { await offerDeactivate(r, refs); return; }
+    var ok = await confirmDialog({
+      title: "업체 삭제",
+      message: "‘" + r.name + "’(" + r.code + ") 업체를 DB에서 삭제할까요? 참조하는 전표가 없어 깨끗이 지워집니다.",
+      confirm: "삭제",
+      danger: true
+    });
+    if (!ok) return;
+    try {
+      var del = await state.sb.from("customers").delete().eq("id", id);
+      if (del.error) throw del.error;
+      closeModal("custDetailModal");
+      state.cust.selected = null;
+      toast("업체를 삭제했습니다 · " + r.code + " " + r.name);
+      await afterCustChange();
+    } catch (err) {
+      if (err && err.code === "23503") await offerDeactivate(r, refs);
+      else toast(errorText(err));
+    }
+  }
+
+  /* ---------- CSV ---------- */
+  function csvCell(v) {
+    var s = String(v == null ? "" : v);
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  async function exportCustCsv() {
+    var rows = [];
+    if (PREVIEW) {
+      rows = (state.cust.preview || []).slice();
+    } else {
+      try {
+        var res = await custOrder(custFilters(state.sb.from("customers").select("*"))).limit(5000);
+        if (res.error) throw res.error;
+        rows = res.data || [];
+      } catch (err) { toast(errorText(err)); return; }
+    }
+    if (!rows.length) { toast("내보낼 업체가 없습니다."); return; }
+    var head = ["업체코드", "업체명", "약칭", "거래처구분", "사업자번호", "대표자", "업태", "종목",
+      "전화", "팩스", "휴대폰", "이메일", "담당자", "우편번호", "주소", "우편번호2", "주소2",
+      "여신일수", "세율", "사용여부", "비고", "옵션", "등록일", "수정일"];
+    var lines = [head].concat(rows.map(function (r) {
+      var opts = r.options && typeof r.options === "object" && Object.keys(r.options).length
+        ? Object.keys(r.options).map(function (k) { return k + ":" + r.options[k]; }).join(" ")
+        : "";
+      return [r.code, r.name, r.short_name, r.partner_class, fmtBiz(r.business_id), r.representative_name,
+        r.business_category, r.business_item, r.phone, r.fax, r.mobile, r.email, r.contact_name,
+        r.postal_code, r.address, r.postal_code2, r.address2, r.payment_term_days, r.tax_rate,
+        r.is_active === false ? "중지" : "사용", r.note, opts, fmtDateTime(r.created_at), fmtDateTime(r.updated_at)];
+    }));
+    var csv = "\uFEFF" + lines.map(function (line) { return line.map(csvCell).join(","); }).join("\r\n");
+    var blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "업체목록_" + todayStr().replace(/-/g, "") + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    toast(rows.length + "곳을 CSV로 내려받았습니다.");
+  }
+
+  /* ============================================================
    *  CSV
    * ============================================================ */
   function exportCsv() {
@@ -2159,7 +3361,9 @@
 
   function renderToday() {
     var d = new Date(), days = ["일", "월", "화", "수", "목", "금", "토"];
-    $("todayLabel").textContent = d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + days[d.getDay()] + ")";
+    var text = d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + days[d.getDay()] + ")";
+    $("todayLabel").textContent = text;
+    $("custToday").textContent = text;
   }
 
   /* ============================================================
@@ -2189,11 +3393,15 @@
       $("accountMenu").classList.remove("open");
       if (act === "logout") doLogout();
       else if (act === "master") openMaster();
+      else if (act === "customers") setView("customers");
       else if (act === "refresh") refreshAll(false);
       else if (act === "seed") seedSamples();
     });
 
-    $("btnMaster").addEventListener("click", openMaster);
+    Array.prototype.forEach.call(document.querySelectorAll("#appNav .nav-item"), function (b) {
+      b.addEventListener("click", function () { setView(b.getAttribute("data-view")); });
+    });
+
     $("btnRefresh").addEventListener("click", function () { refreshAll(false); });
 
     $("entryForm").addEventListener("submit", handleSubmit);
@@ -2297,6 +3505,99 @@
       state.master.q = this.value;
       renderMaster();
     });
+
+    // 업체관리
+    $("custFilterForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var c = state.cust;
+      c.q = $("cq").value;
+      c.cls = $("cqClass").value;
+      c.active = $("cqActive").value;
+      var s = $("cqSort").value.split(":");
+      c.sort = s[0] || "name";
+      c.dir = s[1] || "asc";
+      c.page = 1;
+      loadCustomers(false);
+    });
+    $("btnCustReset").addEventListener("click", function () {
+      $("cq").value = "";
+      $("cqClass").value = "";
+      $("cqActive").value = "";
+      $("cqSort").value = "name:asc";
+      state.cust.q = ""; state.cust.cls = ""; state.cust.active = "";
+      state.cust.sort = "name"; state.cust.dir = "asc"; state.cust.page = 1;
+      loadCustomers(true);
+      if (PREVIEW) renderCustomers();
+    });
+    $("btnCustRefresh").addEventListener("click", function () {
+      loadCustomers(false);
+      loadCustStats();
+      loadCustClasses();
+    });
+    $("btnCustCsv").addEventListener("click", exportCustCsv);
+    $("btnCustNew").addEventListener("click", function () { openCustEdit(null); });
+
+    Array.prototype.forEach.call(document.querySelectorAll(".cust-table th.sortable"), function (th) {
+      th.addEventListener("click", function () {
+        var col = th.getAttribute("data-sort");
+        var c = state.cust;
+        if (c.sort === col) c.dir = c.dir === "asc" ? "desc" : "asc";
+        else { c.sort = col; c.dir = "asc"; }
+        c.page = 1;
+        var sel = $("cqSort");
+        var want = col + ":" + c.dir;
+        Array.prototype.forEach.call(sel.options, function (o) { if (o.value === want) sel.value = want; });
+        loadCustomers(true);
+      });
+    });
+
+    function openCustFromTarget(target) {
+      var el = target.closest ? target.closest("[data-cid]") : null;
+      if (el) openCustDetail(el.getAttribute("data-cid"));
+    }
+    $("custTbody").addEventListener("click", function (e) { openCustFromTarget(e.target); });
+    $("custTbody").addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCustFromTarget(e.target); }
+    });
+    $("custMList").addEventListener("click", function (e) { openCustFromTarget(e.target); });
+    $("custMList").addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCustFromTarget(e.target); }
+    });
+
+    $("custForm").addEventListener("submit", submitCustomer);
+    $("ceAddOption").addEventListener("click", function () {
+      $("ceOptions").appendChild(custOptionRow("", ""));
+      $("ceOptEmpty").hidden = true;
+      var rows = $("ceOptions").querySelectorAll(".opt-row");
+      if (rows.length) rows[rows.length - 1].querySelector('[data-opt="key"]').focus();
+    });
+    $("ceOptions").addEventListener("click", function (e) {
+      var del = e.target.closest('[data-opt="del"]');
+      if (!del) return;
+      var row = del.closest(".opt-row");
+      if (row) row.remove();
+      $("ceOptEmpty").hidden = $("ceOptions").querySelector(".opt-row") != null;
+    });
+    $("ceBiz").addEventListener("blur", function () {
+      if (this.value.trim()) this.value = fmtBiz(this.value);
+    });
+
+    $("custDetailEdit").addEventListener("click", function () {
+      var r = state.cust.selected;
+      if (!r) return;
+      closeModal("custDetailModal");
+      openCustEdit(r);
+    });
+    $("custDetailToggle").addEventListener("click", function () {
+      var r = state.cust.selected;
+      if (!r) return;
+      setCustActive(r.id, r.is_active === false);
+    });
+    $("custDetailDelete").addEventListener("click", function () {
+      var r = state.cust.selected;
+      if (!r) return;
+      deleteCustomer(r.id);
+    });
     $("masterModal").addEventListener("click", function (e) {
       var c = e.target.closest("[data-close]");
       if (c) closeModal(c.getAttribute("data-close"));
@@ -2336,15 +3637,21 @@
     state.rows = seedView();
     state.customers = [];
     state.items = [];
+    state.cust.preview = previewCustomers();
+    state.cust.classes = ["1", "2", "3", "4"];
+    buildCustClassOptions(state.cust.classes);
     showApp();
     applyIdentity();
     render();
+    loadCustStats();
+    loadCustomers(true);
     resetForm();
   }
 
   async function boot() {
     renderToday();
     bindEvents();
+    $("custOptKeys").innerHTML = CUST_OPT_KEYS.map(function (k) { return '<option value="' + esc(k) + '"></option>'; }).join("");
     if (PREVIEW) { startPreview(); return; }
     if (!window.supabase || !window.supabase.createClient) {
       showAuth();
