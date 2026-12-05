@@ -556,6 +556,9 @@
     .opt-row{grid-template-columns:minmax(100px,1fr) minmax(70px,1fr) 30px}
   }
 
+  /* 확인 다이얼로그는 상세·편집 모달 위에 뜨도록 */
+  #confirmModal{z-index:130}
+
   /* ============ 로그인 ============ */
   .auth-wrap{
     min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 18px;
@@ -2986,7 +2989,7 @@
       var total = refs.reduce(function (n, x) { return n + x.count; }, 0);
       r._refs = total;
       var line = total
-        ? total + "건에서 참조 중 (" + refs.filter(function (x) { return x.count; }).map(function (x) { return x.label + " " + x.count; }).join(" · ") + ")"
+        ? total + "건에서 참조 중 (" + refs.filter(function (x) { return x.count; }).map(function (x) { return x.label + " " + x.count + "건"; }).join(" · ") + ")"
         : "참조하는 전표가 없습니다";
       var meta = $("custDetailMeta");
       if (meta && state.cust.selected && state.cust.selected.id === r.id) {
